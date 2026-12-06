@@ -107,7 +107,7 @@
         .header-btn { background: none; border: none; color: var(--primary); font-size: 1.2rem; cursor: pointer; padding: 5px; opacity: 0.9; transition: var(--transition); }
         
         main { flex: 1; padding: calc(var(--header-height) + 20px) 20px calc(var(--tab-bar-height) + 20px) 20px; overflow-y: auto; scroll-behavior: smooth; }
-        .section-container { display: none; max-width: 1000px; margin: 0 auto; position: relative; padding-bottom: 60px; }
+        .section-container { display: none; max-width: 1050px; margin: 0 auto; position: relative; padding-bottom: 60px; }
         .section-container.active { display: block; animation: fadeIn 0.2s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -123,9 +123,9 @@
         .card { background-color: var(--surface); border-radius: var(--border-radius); padding: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); margin-bottom: 20px; scroll-margin-top: 85px; }
         .form-group { margin-bottom: 14px; }
         
-        /* Grelhas Personalizadas Desktop (Tudo na mesma linha) */
+        /* Grelhas Personalizadas Desktop */
         .form-row { display: grid; gap: 8px; align-items: start; }
-        .grid-registos { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) minmax(70px, 80px) 1fr; }
+        .grid-registos { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) minmax(70px, 80px) 1fr minmax(105px, 120px); }
         .grid-despesas { grid-template-columns: minmax(80px, 95px) 1.2fr 2fr; }
         .grid-agenda { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) 1fr; }
 
@@ -133,6 +133,43 @@
         input, select { width: 100%; padding: 10px 8px; border: 1px solid var(--input-border); border-radius: var(--border-radius-sm); font-family: inherit; font-size: 0.95rem; background-color: var(--input-bg); color: var(--text-main); -webkit-appearance: none; appearance: none; }
         input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
         
+        /* Checkbox Pago no formulário */
+        .pago-check-box {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            height: 41px; padding: 0 10px;
+            border: 1px solid var(--input-border); border-radius: var(--border-radius-sm);
+            background-color: var(--input-bg); cursor: pointer; user-select: none;
+            font-size: 0.85rem; font-weight: 600; transition: var(--transition);
+        }
+        .pago-check-box input[type="checkbox"] {
+            width: 17px; height: 17px; padding: 0; margin: 0;
+            -webkit-appearance: checkbox; appearance: checkbox;
+            accent-color: var(--secondary); cursor: pointer;
+        }
+        .pago-check-box.is-paid {
+            border-color: var(--secondary);
+            background-color: rgba(52, 199, 89, 0.12);
+            color: var(--secondary);
+        }
+
+        /* Badge clicável na tabela */
+        .badge-pago {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 10px; border-radius: 14px; font-size: 0.76rem; font-weight: 600;
+            border: 1px solid transparent; cursor: pointer; transition: var(--transition);
+        }
+        .badge-pago.pago {
+            background-color: rgba(52, 199, 89, 0.15);
+            color: var(--secondary);
+            border-color: rgba(52, 199, 89, 0.3);
+        }
+        .badge-pago.pendente {
+            background-color: rgba(255, 149, 0, 0.14);
+            color: var(--warning);
+            border-color: rgba(255, 149, 0, 0.3);
+        }
+        .badge-pago:active { transform: scale(0.95); }
+
         .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; width: 100%; padding: 12px; border-radius: var(--border-radius-sm); font-size: 0.95rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: var(--transition); }
         .btn-primary { background-color: var(--primary); color: #FFF; }
         .btn-cancel { background-color: var(--surface); color: var(--text-main); border-color: var(--border-light); box-shadow: var(--shadow-sm); }
@@ -160,21 +197,31 @@
 
         /* --- PAINÉIS E TABELAS --- */
         .summary-panel, .finance-panel { display: grid; gap: 10px; background: var(--surface); padding: 20px; border-radius: var(--border-radius); border: 1px solid var(--border-light); margin-bottom: 20px; box-shadow: var(--shadow-sm); }
-        .summary-panel { grid-template-columns: repeat(3, 1fr); padding: 0; gap: 0;}
-        .summary-item { display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--border-light); padding: 16px 10px; }
+        .summary-panel { grid-template-columns: repeat(5, 1fr); padding: 0; gap: 0;}
+        .summary-item { display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--border-light); padding: 14px 8px; text-align: center; }
         .summary-item:last-child { border-right: none; }
-        .summary-item .val { font-size: 1.4rem; font-weight: 700; }
-        .summary-item .lab { font-size: 0.7rem; color: var(--text-muted); font-weight: 500;}
+        .summary-item .val { font-size: 1.25rem; font-weight: 700; }
+        .summary-item .lab { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; margin-top: 2px;}
         .finance-panel { grid-template-columns: repeat(5, 1fr); align-items: center; text-align: center; }
         .finance-item input { width: 80%; padding: 6px; font-weight: 600; text-align: center; margin-top:5px; }
         .finance-item .lab { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
         .finance-item .val { font-size: 1rem; font-weight: 600; margin-top: 5px; display: block; }
         .finance-item.highlight .val { color: var(--primary); font-size: 1.2rem; font-weight: 700;}
         
-        .filter-panel { display: flex; gap: 10px; margin-bottom: 15px; }
+        .filter-panel { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filter-panel select { flex: 1; min-width: 140px; }
+        .btn-marcar-todos {
+            background-color: rgba(52, 199, 89, 0.14); color: var(--secondary);
+            border: 1px solid rgba(52, 199, 89, 0.35); border-radius: var(--border-radius-sm);
+            padding: 10px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            white-space: nowrap; transition: var(--transition);
+        }
+        .btn-marcar-todos:hover { background-color: var(--secondary); color: #fff; }
+
         .table-container { overflow-x: auto; background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; margin-bottom: 20px; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.85rem; white-space: nowrap; }
+        th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border-light); font-size: 0.85rem; white-space: nowrap; }
         th { background: var(--bg-color); color: var(--text-muted); font-weight: 500; font-size: 0.75rem; }
         .action-btns { display: flex; gap: 14px; justify-content: flex-end; }
         .edit-btn { background: none; border: none; color: var(--primary); cursor: pointer; font-size: 1.1rem; }
@@ -213,8 +260,10 @@
 
         /* RESPONSIVIDADE (MOBILE OVERRIDES) */
         @media (max-width: 800px) {
-            .summary-panel { grid-template-columns: 1fr 1fr; }
-            .summary-item:last-child { grid-column: span 2; border-top: 1px solid var(--border-light); border-right: none; }
+            .summary-panel { grid-template-columns: repeat(3, 1fr); }
+            .summary-item:nth-child(3) { border-right: none; }
+            .summary-item:nth-child(4) { grid-column: span 1; border-top: 1px solid var(--border-light); }
+            .summary-item:nth-child(5) { grid-column: span 2; border-top: 1px solid var(--border-light); border-right: none; }
             
             /* Ajustes Financeiros Mobile */
             .finance-panel { grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px; }
@@ -223,11 +272,12 @@
             .finance-item.highlight { grid-column: 1 / -1; border-top: 1px solid var(--border-light); padding-top: 15px; margin-top: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
             
             .dashboard-grid { grid-template-columns: 1fr; }
-            .filter-panel { flex-direction: column; gap: 0;}
+            .filter-panel { flex-direction: column; gap: 8px;}
             
             /* Ajustes de Grelha Exclusivos para Mobile */
             .grid-registos { grid-template-columns: 1fr 1fr 0.85fr; }
-            .item-cliente { grid-column: 1 / -1; }
+            .item-cliente { grid-column: 1 / 3; }
+            .item-pago { grid-column: 3 / 4; }
             
             .grid-despesas { grid-template-columns: 0.8fr 1.2fr; }
             .item-descricao { grid-column: 1 / -1; }
@@ -283,7 +333,6 @@
                 </svg>
             </div>
             <h1 class="login-title">Insira o seu código</h1>
-            <!--p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 25px;">Introduza o seu código</p-->
             <div class="pin-display">
                 <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
             </div>
@@ -341,7 +390,9 @@
                 <div class="summary-panel">
                     <div class="summary-item"><span class="val" id="total_dias">0</span><span class="lab">Dias</span></div>
                     <div class="summary-item"><span class="val" id="total_horas">0h</span><span class="lab">Horas</span></div>
-                    <div class="summary-item"><span class="val" id="total_ganho">0 €</span><span class="lab">Faturação</span></div>
+                    <div class="summary-item"><span class="val" id="total_ganho">0 €</span><span class="lab">Total Faturado</span></div>
+                    <div class="summary-item"><span class="val" id="total_pago" style="color: var(--secondary);">0 €</span><span class="lab">Já Pago</span></div>
+                    <div class="summary-item"><span class="val" id="total_pendente" style="color: var(--warning);">0 €</span><span class="lab">Por Receber</span></div>
                 </div>
 
                 <div class="finance-panel" id="painel-financas">
@@ -382,6 +433,13 @@
                             <input type="text" id="cliente" list="lista_clientes" autocomplete="off">
                             <datalist id="lista_clientes"></datalist>
                         </div>
+                        <div class="form-group item-pago">
+                            <label>Estado</label>
+                            <label class="pago-check-box" id="box_pago_form" for="registo_pago">
+                                <input type="checkbox" id="registo_pago" onchange="atualizarVisualCheckboxPago()">
+                                <span id="lbl_pago_form">Por Pagar</span>
+                            </label>
+                        </div>
                     </div>
 
                     <div style="display: flex; gap: 10px; margin-top: 5px;">
@@ -393,11 +451,19 @@
                 <div class="filter-panel">
                     <select id="filtro_mes" onchange="redefinirPagina()"><option value="todos">Mês: Todos</option></select>
                     <select id="filtro_cliente" onchange="redefinirPagina()"><option value="todos">Cliente: Todos</option></select>
+                    <select id="filtro_pagamento" onchange="redefinirPagina()">
+                        <option value="todos">Pagamento: Todos</option>
+                        <option value="pago">Pagos</option>
+                        <option value="pendente">Por Pagar</option>
+                    </select>
+                    <button type="button" class="btn-marcar-todos" onclick="pedirMarcarFiltradosPagos()" title="Marcar todos os turnos visíveis neste filtro como Pagos">
+                        <i class="fa-solid fa-check-double"></i> Marcar Filtro Pago
+                    </button>
                 </div>
 
                 <div class="table-container">
                     <table>
-                        <thead><tr><th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Duração</th><th>Valor/h</th><th>Total</th><th style="text-align:right">Ações</th></tr></thead>
+                        <thead><tr><th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Duração</th><th>Valor/h</th><th>Total</th><th>Estado</th><th style="text-align:right">Ações</th></tr></thead>
                         <tbody id="tabela_registos"></tbody>
                     </table>
                     <div class="pagination">
@@ -633,7 +699,6 @@
         // COLOQUE AQUI O SEU LINK DO WEB APP DO GOOGLE APPS SCRIPT
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVH0G37R6Mf-UPmB4HLty3rF5LhqBYGjchyBZbc8sWnl57dFU-mdQW-WdCudbjNyhX8w/exec";
         
-        // Listas explícitas em português para garantir formatação perfeita em qualquer telemóvel/computador
         const NOME_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
         const NOME_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -888,13 +953,20 @@
         }
         function sairApp() { pinApp = ''; localStorage.removeItem('app_pin'); location.reload(); }
 
+        function isRegistoPago(r) {
+            return r && (r.pago === true || String(r.pago).toLowerCase() === 'true' || String(r.pago).toLowerCase() === 'sim' || String(r.pago) === '1');
+        }
+
         async function carregarDadosDoGoogle() {
             try {
                 const res = await fetch(`${GOOGLE_SCRIPT_URL}?nocache=${Date.now()}&pin=${pinApp}`);
                 const json = await res.json();
                 if (json.erro) return false;
                 const fix = (r) => { if(r.data && String(r.data).includes('T')) r.data = String(r.data).split('T')[0]; }; 
-                if(json.registos){ json.registos.forEach(fix); registos = json.registos; } 
+                if(json.registos){
+                    json.registos.forEach(r => { fix(r); r.pago = isRegistoPago(r); });
+                    registos = json.registos;
+                } 
                 if(json.despesas){ json.despesas.forEach(fix); despesasRegistadas = json.despesas; } 
                 if(json.agenda){ json.agenda.forEach(fix); agendaRegistada = json.agenda; } 
                 atualizarFiltros(); return true;
@@ -931,7 +1003,20 @@
             document.getElementById('modal-confirm').classList.add('show');
         }
 
-        // ======================= LÓGICA HORAS =======================
+        // ======================= LÓGICA HORAS & ESTADO PAGO =======================
+        function atualizarVisualCheckboxPago() {
+            const chk = document.getElementById('registo_pago');
+            const box = document.getElementById('box_pago_form');
+            const lbl = document.getElementById('lbl_pago_form');
+            if (chk.checked) {
+                box.classList.add('is-paid');
+                lbl.innerText = 'Pago';
+            } else {
+                box.classList.remove('is-paid');
+                lbl.innerText = 'Por Pagar';
+            }
+        }
+
         function formatHora(h) { 
             if(!h) return '--:--'; const s=String(h);
             if(s.includes('T')) { const dt=new Date(s); if(!isNaN(dt.getTime())) return dt.getHours().toString().padStart(2,'0')+':'+dt.getMinutes().toString().padStart(2,'0'); } 
@@ -947,17 +1032,46 @@
             const sM = document.getElementById('filtro_mes'); const valM = sM.value; sM.innerHTML = '<option value="todos">Mês: Todos</option>' + mss.map(m=>{ const [a, ms]=m.split('-'); return `<option value="${m}">${NOME_MESES[parseInt(ms)-1]} ${a}</option>`; }).join(''); if(mss.includes(valM)) sM.value = valM;
         }
 
+        function getRegistosFiltrados() {
+            const fM = document.getElementById('filtro_mes').value;
+            const fC = document.getElementById('filtro_cliente').value;
+            const fP = document.getElementById('filtro_pagamento').value;
+
+            return [...registos]
+                .sort((a,b)=>new Date(b.data)-new Date(a.data))
+                .filter(r => {
+                    if (fM !== 'todos' && (!r.data || String(r.data).substring(0,7) !== fM)) return false;
+                    if (fC !== 'todos' && r.cliente !== fC) return false;
+                    const pago = isRegistoPago(r);
+                    if (fP === 'pago' && !pago) return false;
+                    if (fP === 'pendente' && pago) return false;
+                    return true;
+                });
+        }
+
         function redefinirPagina() { paginaAtual=1; renderizarTabelaRegistos(); renderizarDespesas(); renderizarAgenda(); }
         function mudarPagina(d) { paginaAtual+=d; renderizarTabelaRegistos(); document.getElementById('main-scroll-area').scrollTop=0; }
 
         function renderizarTabelaRegistos() {
             const tb = document.getElementById('tabela_registos'); tb.innerHTML = '';
-            const fM = document.getElementById('filtro_mes').value, fC = document.getElementById('filtro_cliente').value; 
-            const todos = registos.sort((a,b)=>new Date(b.data)-new Date(a.data)).filter(r=>(fM==='todos'||(r.data&&String(r.data).substring(0,7)===fM)) && (fC==='todos'||r.cliente===fC));
+            const todos = getRegistosFiltrados();
             
-            let sMin=0, sVal=0; const dias=new Set(); 
-            todos.forEach(r=>{ if(r.data)dias.add(r.data); sMin+=parseInt(r.minutosTotais||0); sVal+=parseFloat(r.valorGasto||0); });
-            document.getElementById('total_dias').innerText=dias.size; document.getElementById('total_horas').innerText=`${Math.floor(sMin/60)}h ${(sMin%60).toString().padStart(2,'0')}m`; document.getElementById('total_ganho').innerText=`${sVal.toFixed(2)} €`;
+            let sMin=0, sVal=0, sPago=0, sPendente=0;
+            const dias=new Set(); 
+            todos.forEach(r => {
+                if(r.data) dias.add(r.data);
+                sMin += parseInt(r.minutosTotais||0);
+                const val = parseFloat(r.valorGasto||0);
+                sVal += val;
+                if (isRegistoPago(r)) sPago += val;
+                else sPendente += val;
+            });
+
+            document.getElementById('total_dias').innerText = dias.size;
+            document.getElementById('total_horas').innerText = `${Math.floor(sMin/60)}h ${(sMin%60).toString().padStart(2,'0')}m`;
+            document.getElementById('total_ganho').innerText = `${sVal.toFixed(2)} €`;
+            document.getElementById('total_pago').innerText = `${sPago.toFixed(2)} €`;
+            document.getElementById('total_pendente').innerText = `${sPendente.toFixed(2)} €`;
             
             const totalP = Math.ceil(todos.length/ITENS_POR_PAGINA)||1; 
             if(paginaAtual<1)paginaAtual=1; if(paginaAtual>totalP)paginaAtual=totalP;
@@ -965,16 +1079,67 @@
             document.getElementById('btn_pag_ant').disabled = (paginaAtual===1); document.getElementById('btn_pag_prox').disabled = (paginaAtual===totalP);
 
             const slice = todos.slice((paginaAtual-1)*ITENS_POR_PAGINA, paginaAtual*ITENS_POR_PAGINA);
-            if(slice.length===0) tb.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 20px; color:var(--text-muted);">Sem registos.</td></tr>';
+            if(slice.length===0) tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 20px; color:var(--text-muted);">Sem registos.</td></tr>';
             slice.forEach(r => { 
                 const dBr = r.data ? String(r.data).split('-').reverse().join('/') : '--';
-                tb.innerHTML += `<tr><td data-label="Data">${dBr}</td><td data-label="Cliente"><strong>${r.cliente||'--'}</strong></td><td data-label="Início">${formatHora(r.inicio)}</td><td data-label="Fim">${formatHora(r.fim)}</td><td data-label="Duração"><span style="background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:12px; font-weight: 500; font-size:0.8rem;">${r.duracaoTexto}</span></td><td data-label="Val/h">${parseFloat(r.taxaUsada).toFixed(2)}€</td><td data-label="Total" style="font-weight:600;">${parseFloat(r.valorGasto).toFixed(2)}€</td><td class="action-btns"><button class="edit-btn" onclick="editarRegisto('${r.id}')"><i class="fa-solid fa-pen"></i></button><button class="delete-btn" onclick="apagarAPI('${r.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`; 
+                const pago = isRegistoPago(r);
+                const badgeHtml = pago
+                    ? `<button type="button" class="badge-pago pago" onclick="alternarPagoRegisto('${r.id}')" title="Clique para marcar como Por Pagar"><i class="fa-solid fa-circle-check"></i> Pago</button>`
+                    : `<button type="button" class="badge-pago pendente" onclick="alternarPagoRegisto('${r.id}')" title="Clique para marcar como Pago"><i class="fa-regular fa-clock"></i> Por Pagar</button>`;
+
+                tb.innerHTML += `<tr>
+                    <td data-label="Data">${dBr}</td>
+                    <td data-label="Cliente"><strong>${r.cliente||'--'}</strong></td>
+                    <td data-label="Início">${formatHora(r.inicio)}</td>
+                    <td data-label="Fim">${formatHora(r.fim)}</td>
+                    <td data-label="Duração"><span style="background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:12px; font-weight: 500; font-size:0.8rem;">${r.duracaoTexto}</span></td>
+                    <td data-label="Val/h">${parseFloat(r.taxaUsada).toFixed(2)}€</td>
+                    <td data-label="Total" style="font-weight:600;">${parseFloat(r.valorGasto).toFixed(2)}€</td>
+                    <td data-label="Estado">${badgeHtml}</td>
+                    <td class="action-btns"><button class="edit-btn" onclick="editarRegisto('${r.id}')"><i class="fa-solid fa-pen"></i></button><button class="delete-btn" onclick="apagarAPI('${r.id}')"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`; 
             });
             calcularFinancas();
         }
 
+        async function alternarPagoRegisto(id) {
+            const idx = registos.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            registos[idx].pago = !isRegistoPago(registos[idx]);
+            renderizarTabelaRegistos();
+            const r = registos[idx];
+            sincronizarAPI(
+                { pin: pinApp, tipo: 'registo', ...r },
+                r.pago ? "Turno marcado como Pago!" : "Turno marcado como Por Pagar"
+            );
+        }
+
+        function pedirMarcarFiltradosPagos() {
+            const pendentes = getRegistosFiltrados().filter(r => !isRegistoPago(r));
+            if (pendentes.length === 0) {
+                showToast("Não existem turnos por pagar neste filtro.", "info");
+                return;
+            }
+            const totalValor = pendentes.reduce((acc, r) => acc + parseFloat(r.valorGasto || 0), 0);
+            confirmarAcao(
+                "Marcar Turnos como Pagos",
+                `Pretende marcar ${pendentes.length} turno(s) (${totalValor.toFixed(2)} €) como Pagos?`,
+                false,
+                "Marcar Pagos",
+                async () => {
+                    for (const r of pendentes) {
+                        r.pago = true;
+                        sincronizarAPI({ pin: pinApp, tipo: 'registo', ...r }, null);
+                    }
+                    renderizarTabelaRegistos();
+                    showToast(`${pendentes.length} turno(s) marcados como Pagos!`);
+                }
+            );
+        }
+
         async function adicionarRegisto() {
             const d=document.getElementById('data').value, cli=document.getElementById('cliente').value, i=document.getElementById('hora_inicio').value, f=document.getElementById('hora_fim').value, t=parseFloat(document.getElementById('taxa_hora').value); 
+            const pago = document.getElementById('registo_pago').checked;
             if(!d||!i||!f||isNaN(t)){showToast("Preencha todos", "error");return;} 
             
             let sobrep = false;
@@ -982,7 +1147,7 @@
             if(sobrep) showToast("Aviso: Sobreposição de horas", "warning");
 
             const c = calcDiferenca(i,f); const id = idEmEdicao || 'R_'+Date.now();
-            const novo = { id: id, data: d, cliente: cli, inicio: i, fim: f, duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec*t };
+            const novo = { id: id, data: d, cliente: cli, inicio: i, fim: f, duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec*t, pago: pago };
             
             if(idEmEdicao){ const ix = registos.findIndex(x=>x.id===idEmEdicao); if(ix!==-1) registos[ix]=novo; } else registos.unshift(novo);
             cancelarEdicaoRegisto(); atualizarFiltros(); renderizarTabelaRegistos();
@@ -996,6 +1161,8 @@
             document.getElementById('data').value = r.data; 
             const p = r.data.split('-'); renderizarCarrosselMes('container-data-horas', 'data', new Date(p[0], p[1]-1, p[2]));
             document.getElementById('cliente').value=r.cliente||''; document.getElementById('hora_inicio').value=formatHora(r.inicio); document.getElementById('hora_fim').value=formatHora(r.fim); document.getElementById('taxa_hora').value=r.taxaUsada; 
+            document.getElementById('registo_pago').checked = isRegistoPago(r);
+            atualizarVisualCheckboxPago();
             document.getElementById('btn_cancelar_registo').style.display='block'; 
             
             setTimeout(() => { document.getElementById('cartao_form_registo').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
@@ -1003,6 +1170,8 @@
         function cancelarEdicaoRegisto() { 
             idEmEdicao=null; document.getElementById('titulo_form_registo').innerHTML='<i class="fa-solid fa-stopwatch" style="color: var(--primary); margin-right: 6px;"></i>Novo Serviço'; 
             document.getElementById('btn_cancelar_registo').style.display='none'; ['cliente','hora_inicio','hora_fim'].forEach(x=>document.getElementById(x).value=''); 
+            document.getElementById('registo_pago').checked = false;
+            atualizarVisualCheckboxPago();
             irParaHoje('container-data-horas', 'data'); 
         }
 
@@ -1108,38 +1277,56 @@
 
         // ======================= EXPORTAÇÃO =======================
         function pedirConfirmacaoCSV() {
-            confirmarAcao("Exportar Excel (CSV)", "Tem a certeza que deseja gerar um ficheiro CSV com todos os seus dados?", false, "Exportar Agora", () => {
+            confirmarAcao("Exportar Excel (CSV)", "Tem a certeza que deseja gerar um ficheiro CSV com os registos visíveis?", false, "Exportar Agora", () => {
                 iniciarBackupCSV();
             });
         }
 
         function iniciarBackupCSV() { 
-            const f = registos; if(f.length===0){showToast("Vazio", "error");return;} 
-            let c = "\uFEFFData;Cliente;Inicio;Fim;Duracao;Valor Hora;Valor\n"; 
-            f.forEach(r => c += `${(r.data||'')};${r.cliente||''};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)}\n`); 
+            const f = getRegistosFiltrados(); if(f.length===0){showToast("Vazio", "error");return;} 
+            let c = "\uFEFFData;Cliente;Inicio;Fim;Duracao;Valor Hora;Valor;Estado\n"; 
+            f.forEach(r => {
+                const estado = isRegistoPago(r) ? 'Pago' : 'Por Pagar';
+                c += `${(r.data||'')};${r.cliente||''};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)};${estado}\n`;
+            }); 
             const a = document.createElement("a"); a.href=URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download="Registos.csv"; a.click(); showToast("CSV Transferido"); 
         }
 
         function preVisualizarPDF() { 
-            const d = registos; if(d.length===0){showToast("Vazio", "error");return;} 
+            const d = getRegistosFiltrados(); if(d.length===0){showToast("Vazio", "error");return;} 
             const { jsPDF } = window.jspdf; const doc = new jsPDF();
             
             const rootStyle = getComputedStyle(document.documentElement);
             const hexCor = rootStyle.getPropertyValue('--primary').trim();
             doc.setFillColor(hexCor); doc.rect(0, 0, 210, 35, 'F');
-            doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("RELATÓRIO", 14, 22);
+            doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("RELATÓRIO DE HORAS", 14, 22);
             doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.text(`Emitido em: ${new Date().toLocaleDateString('pt-PT')}`, 14, 48);
             
             doc.autoTable({
-                startY: 55, head: [['Data', 'Cliente', 'Início', 'Fim', 'Duração', 'Valor', 'Total']],
-                body: d.map(r => [r.data?String(r.data).split('-').reverse().join('/'):'', r.cliente || '-', formatHora(r.inicio), formatHora(r.fim), r.duracaoTexto, parseFloat(r.taxaUsada).toFixed(2)+'€', parseFloat(r.valorGasto).toFixed(2)+'€']),
+                startY: 55, head: [['Data', 'Cliente', 'Início', 'Fim', 'Duração', 'Valor', 'Total', 'Estado']],
+                body: d.map(r => [
+                    r.data?String(r.data).split('-').reverse().join('/'):'',
+                    r.cliente || '-',
+                    formatHora(r.inicio),
+                    formatHora(r.fim),
+                    r.duracaoTexto,
+                    parseFloat(r.taxaUsada).toFixed(2)+'€',
+                    parseFloat(r.valorGasto).toFixed(2)+'€',
+                    isRegistoPago(r) ? 'Pago' : 'Por Pagar'
+                ]),
                 theme: 'plain', headStyles: { fillColor: [242, 242, 247], textColor: [0, 0, 0], fontStyle: 'bold' },
-                styles: { font: 'helvetica', fontSize: 9, cellPadding: 4, borderBottomWidth: 0.1, borderBottomColor: [198, 198, 200] }
+                styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 3.5, borderBottomWidth: 0.1, borderBottomColor: [198, 198, 200] }
             });
             
-            doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(0, 0, 0);
-            doc.text(`Total Faturado: ${document.getElementById('total_ganho').innerText}`, 14, (doc.lastAutoTable.finalY || 55) + 15);
-            documentoPDFFinal = doc; nomePDFFinal = "Relatorio.pdf"; 
+            const finalY = (doc.lastAutoTable.finalY || 55) + 14;
+            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(0, 0, 0);
+            doc.text(`Total Faturado: ${document.getElementById('total_ganho').innerText}`, 14, finalY);
+            doc.setTextColor(36, 138, 61);
+            doc.text(`Já Pago: ${document.getElementById('total_pago').innerText}`, 14, finalY + 7);
+            doc.setTextColor(178, 80, 0);
+            doc.text(`Por Receber: ${document.getElementById('total_pendente').innerText}`, 14, finalY + 14);
+
+            documentoPDFFinal = doc; nomePDFFinal = "Relatorio_Horas.pdf"; 
             document.getElementById('pdf-preview-frame').src = URL.createObjectURL(doc.output('blob')); 
             document.getElementById('modal-pdf').classList.add('show');
         }
@@ -1147,3 +1334,194 @@
     </script>
 </body>
 </html>
+```
+
+```javascript:Código.gs — Gestão de Horas (com Estado Pago):codigo_gestao_horas.gs
+// ATENÇÃO: Defina o seu PIN aqui
+const PIN_SECRETO = "1234";
+
+function configurarFolhas() {
+    const doc = SpreadsheetApp.getActiveSpreadsheet();
+    const sheets = {
+        // Coluna J (10ª coluna) adicionada: "Pago"
+        "Registos": ["ID", "Data", "Cliente", "Início", "Fim", "Duração", "Minutos Totais", "Valor Hora", "Valor Gasto", "Pago"],
+        "Despesas": ["ID", "Data", "Categoria", "Descrição", "Valor"],
+        "Agenda": ["ID", "Data", "Hora Início", "Hora Fim", "Evento", "CalEventId"] 
+    };
+
+    for (let nome in sheets) {
+        let sheet = doc.getSheetByName(nome);
+        if (!sheet) {
+            sheet = doc.insertSheet(nome);
+            sheet.appendRow(sheets[nome]);
+        } else if (nome === "Registos") {
+            // Garante o cabeçalho "Pago" na coluna J caso a folha já exista
+            const headerPago = sheet.getRange(1, 10).getValue();
+            if (!headerPago) {
+                sheet.getRange(1, 10).setValue("Pago");
+            }
+        }
+    }
+}
+
+function doPost(e) {
+    try {
+        const dados = JSON.parse(e.postData.contents);
+
+        if (dados.pin !== PIN_SECRETO) {
+            return ContentService.createTextOutput(JSON.stringify({sucesso: false, erro: "PIN incorreto"})).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        configurarFolhas();
+        const doc = SpreadsheetApp.getActiveSpreadsheet();
+
+        if (dados.id) apagarRegisto(dados.id);
+
+        let sheet;
+        if (dados.tipo === 'despesa') {
+            sheet = doc.getSheetByName("Despesas");
+            sheet.appendRow([dados.id, dados.data, dados.categoria, dados.descricao, dados.valor]);
+        } else if (dados.tipo === 'agenda') {
+            sheet = doc.getSheetByName("Agenda");
+            let calId = "";
+            try {
+                let partesData = dados.data.split('-');
+                
+                let partesInicio = dados.horaInicio ? dados.horaInicio.split(':') : ['00', '00'];
+                let hInicio = parseInt(partesInicio[0], 10);
+                let mInicio = parseInt(partesInicio[1], 10);
+                
+                let partesFim = dados.horaFim ? dados.horaFim.split(':') : ['00', '00'];
+                let hFim = parseInt(partesFim[0], 10);
+                let mFim = parseInt(partesFim[1], 10);
+
+                let dataInicio = new Date(partesData[0], partesData[1] - 1, partesData[2], hInicio, mInicio);
+                let dataFim = new Date(partesData[0], partesData[1] - 1, partesData[2], hFim, mFim);
+                
+                if (dataFim <= dataInicio) {
+                    dataFim.setDate(dataFim.getDate() + 1);
+                }
+
+                let eventoCal = CalendarApp.getDefaultCalendar().createEvent(dados.titulo, dataInicio, dataFim);
+                calId = eventoCal.getId();
+            } catch(err) {
+                console.log("Erro no calendário: " + err);
+            }
+            sheet.appendRow([dados.id, dados.data, dados.horaInicio, dados.horaFim, dados.titulo, calId]);
+        } else {
+            sheet = doc.getSheetByName("Registos");
+            const estadoPago = (dados.pago === true || String(dados.pago).toLowerCase() === 'true' || String(dados.pago).toLowerCase() === 'sim') ? "Sim" : "Não";
+            sheet.appendRow([
+                dados.id,
+                dados.data,
+                dados.cliente,
+                dados.inicio,
+                dados.fim,
+                dados.duracaoTexto,
+                dados.minutosTotais,
+                dados.taxaUsada,
+                dados.valorGasto,
+                estadoPago
+            ]);
+        }
+
+        return ContentService.createTextOutput(JSON.stringify({sucesso: true})).setMimeType(ContentService.MimeType.JSON);
+    } catch (erro) {
+        return ContentService.createTextOutput(JSON.stringify({sucesso: false, erro: erro.toString()})).setMimeType(ContentService.MimeType.JSON);
+    }
+}
+
+function doGet(e) {
+    if (e.parameter.pin !== PIN_SECRETO) {
+        return ContentService.createTextOutput(JSON.stringify({sucesso: false, erro: "PIN incorreto"})).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    configurarFolhas();
+
+    if (e.parameter.apagar) {
+        apagarRegisto(e.parameter.apagar);
+        return ContentService.createTextOutput(JSON.stringify({sucesso: true})).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const doc = SpreadsheetApp.getActiveSpreadsheet();
+
+    const formatarValor = (val, tipo) => {
+        if (!val) return "";
+        let d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        if (tipo === 'data') return Utilities.formatDate(d, Session.getScriptTimeZone(), "yyyy-MM-dd");
+        if (tipo === 'hora') return Utilities.formatDate(d, Session.getScriptTimeZone(), "HH:mm");
+        return String(val);
+    };
+
+    const carregarDados = (nome, mapear) => {
+        const sheet = doc.getSheetByName(nome);
+        if(!sheet) return [];
+        const dados = sheet.getDataRange().getValues();
+        if (dados.length <= 1) return [];
+        return dados.slice(1).filter(r => r[0] !== "").map(r => mapear(r, formatarValor));
+    };
+
+    const jsonResposta = {
+        registos: carregarDados("Registos", (r, fmt) => {
+            const valPago = String(r[9] || "").trim().toLowerCase();
+            const isPago = (valPago === "sim" || valPago === "true" || valPago === "1" || r[9] === true);
+            return {
+                id: r[0],
+                data: fmt(r[1], 'data'),
+                cliente: r[2],
+                inicio: fmt(r[3], 'hora'),
+                fim: fmt(r[4], 'hora'),
+                duracaoTexto: r[5],
+                minutosTotais: r[6],
+                taxaUsada: r[7],
+                valorGasto: r[8],
+                pago: isPago
+            };
+        }),
+        despesas: carregarDados("Despesas", (r, fmt) => ({
+            id: r[0], data: fmt(r[1], 'data'), categoria: r[2], descricao: r[3], valor: r[4]
+        })),
+        agenda: carregarDados("Agenda", (r, fmt) => ({
+            id: r[0], data: fmt(r[1], 'data'), horaInicio: fmt(r[2], 'hora'), horaFim: fmt(r[3], 'hora'), titulo: r[4]
+        }))
+    };
+
+    return ContentService.createTextOutput(JSON.stringify(jsonResposta)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function apagarRegisto(id) {
+    const doc = SpreadsheetApp.getActiveSpreadsheet();
+
+    ["Registos", "Despesas", "Agenda"].forEach(nome => {
+        let sheet = doc.getSheetByName(nome);
+        if (!sheet) return;
+
+        let dados = sheet.getDataRange().getValues();
+        for (let i = 1; i < dados.length; i++) {
+            if (String(dados[i][0]) === String(id)) {
+                if (nome === "Agenda") {
+                    let calId = dados[i][5]; 
+                    if (calId) {
+                        try {
+                            let evento = CalendarApp.getDefaultCalendar().getEventById(calId);
+                            if (evento) evento.deleteEvent();
+                        } catch(e) {
+                            console.log("Erro a remover evento existente: " + e);
+                        }
+                    }
+                }
+                sheet.deleteRow(i + 1);
+                return;
+            }
+        }
+    });
+}
+```
+
+### O que foi atualizado na **Gestão de Horas**:
+1. **Alternância Rápida na Tabela (`Pago` / `Por Pagar`):** Na coluna **Estado** de cada turno, basta clicares na etiqueta verde (**Pago**) ou âmbar (**Por Pagar**) para alternares o estado e sincronizares logo com a folha de cálculo.
+2. **Caixa `Pago` no Formulário:** Podes definir logo se o turno já está pago ao registar ou ao editar.
+3. **Resumo Superior Completo:** Além dos *Dias*, *Horas* e *Total Faturado*, passas a ver imediatamente o total **Já Pago** (verde) e o valor **Por Receber** (âmbar) do mês/filtro selecionado.
+4. **Filtro por Pagamento + Ação em Lote (`Marcar Filtro Pago`):** Permite filtrar apenas os turnos *Por Pagar* de um determinado mês ou hospital/cliente e marcá-los todos como pagos de uma só vez quando recebes o pagamento mensal, incluindo também o estado nas exportações **CSV** e **PDF**.
+5. **Nota de Implementação no Apps Script:** Ao atualizares o `Código.gs` na folha de cálculo, lembra-te de alterar o `PIN_SECRETO` se usavas um código diferente de `"1234"` e publicar uma **Nova versão** (*Implementar → Gerir implementações → Editar → Nova versão*) para que o URL existente assuma a nova coluna `Pago` na coluna **J**.
