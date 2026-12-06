@@ -1090,16 +1090,24 @@
                 });
                 const data = await res.json();
                 if(data.sucesso) {
+                    if (payload.tipo === 'registo' && data.versao !== 'v3-pago') {
+                        setEstadoSync('error', 'Script Desatualizado');
+                        showToast("Atenção: O URL na Google Drive ainda está na versão antiga. Publique uma Nova Versão no Apps Script!", "error");
+                        return false;
+                    }
                     setEstadoSync('synced', 'Sincronizado');
                     if(sucessoMsg) showToast(sucessoMsg);
+                    return true;
                 } else {
                     setEstadoSync('error', 'Erro Nuvem');
                     showToast("Erro: " + (data.erro || "Falha ao gravar"), "error");
+                    return false;
                 }
             } catch(e) { 
                 filaSync.push({ payload, sucessoMsg }); localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
                 setEstadoSync('error', 'Erro Rede');
                 if(sucessoMsg) showToast("Sem rede. Guardado fila.", "warning"); 
+                return false;
             }
         }
         window.addEventListener('online', async () => {
@@ -1220,13 +1228,18 @@
         async function alternarPagoRegisto(id) {
             const idx = registos.findIndex(x => String(x.id) === String(id));
             if (idx === -1) return;
-            registos[idx].pago = !isRegistoPago(registos[idx]);
+            const estadoAnterior = isRegistoPago(registos[idx]);
+            registos[idx].pago = !estadoAnterior;
             renderizarTabelaRegistos();
             const r = { ...registos[idx] };
-            await sincronizarAPI(
+            const ok = await sincronizarAPI(
                 { pin: pinApp, tipo: 'registo', ...r },
                 r.pago ? "Turno marcado como Pago!" : "Turno marcado como Por Pagar"
             );
+            if (!ok && navigator.onLine) {
+                registos[idx].pago = estadoAnterior;
+                renderizarTabelaRegistos();
+            }
         }
 
         function pedirMarcarFiltradosPagos() {
