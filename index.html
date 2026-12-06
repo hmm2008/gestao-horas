@@ -1021,7 +1021,11 @@
         function sairApp() { pinApp = ''; localStorage.removeItem('app_pin'); location.reload(); }
 
         function isRegistoPago(r) {
-            return r && (r.pago === true || String(r.pago).toLowerCase() === 'true' || String(r.pago).toLowerCase() === 'sim' || String(r.pago) === '1');
+            if (!r) return false;
+            if (r.pago === true) return true;
+            if (r.pago === false || r.pago === null || r.pago === undefined) return false;
+            const v = String(r.pago).trim().toLowerCase();
+            return (v === 'true' || v === 'sim' || v === '1' || v === 'pago');
         }
 
         // Garante que cada registo tem um ID único (evita colisões em registos antigos sem ID)
@@ -1040,7 +1044,11 @@
         async function carregarDadosDoGoogle() {
             setEstadoSync('syncing', 'A ler...');
             try {
-                const res = await fetch(`${getScriptUrl()}?nocache=${Date.now()}&pin=${pinApp}`, { redirect: 'follow' });
+                const res = await fetch(`${getScriptUrl()}?nocache=${Date.now()}&pin=${encodeURIComponent(pinApp)}`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    redirect: 'follow'
+                });
                 const json = await res.json();
                 if (json.erro) {
                     setEstadoSync('error', 'Erro PIN');
@@ -1075,6 +1083,7 @@
             try {
                 const res = await fetch(getScriptUrl(), {
                     method: 'POST',
+                    cache: 'no-store',
                     redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
