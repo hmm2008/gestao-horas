@@ -106,6 +106,23 @@
         .header-title { flex: 2; text-align: center; font-size: 1.35rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.5px; }
         .header-btn { background: none; border: none; color: var(--primary); font-size: 1.2rem; cursor: pointer; padding: 5px; opacity: 0.9; transition: var(--transition); }
         
+        .sync-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
+            background: var(--bg-color); border: 1px solid var(--border-light);
+            color: var(--text-muted); cursor: pointer; transition: var(--transition);
+            white-space: nowrap;
+        }
+        .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+        .sync-pill.synced { background: rgba(52, 199, 89, 0.14); color: var(--secondary); border-color: rgba(52, 199, 89, 0.3); }
+        .sync-pill.synced .dot { background: var(--secondary); }
+        .sync-pill.syncing { background: var(--primary-light); color: var(--primary); border-color: rgba(0, 122, 255, 0.3); }
+        .sync-pill.syncing .dot { background: var(--primary); animation: pulseSync 1s infinite; }
+        .sync-pill.error { background: rgba(255, 149, 0, 0.15); color: var(--warning); border-color: rgba(255, 149, 0, 0.35); }
+        .sync-pill.error .dot { background: var(--warning); }
+        @keyframes pulseSync { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+        @media (max-width: 520px) { .sync-pill-text { display: none; } .sync-pill { padding: 6px 8px; } }
+        
         main { flex: 1; padding: calc(var(--header-height) + 20px) 20px calc(var(--tab-bar-height) + 20px) 20px; overflow-y: auto; scroll-behavior: smooth; }
         .section-container { display: none; max-width: 1050px; margin: 0 auto; position: relative; padding-bottom: 60px; }
         .section-container.active { display: block; animation: fadeIn 0.2s ease-out; }
@@ -367,8 +384,12 @@
             <div class="header-title" id="main-title">Gestão de Horas</div>
             
             <div class="header-side right">
+                <button type="button" id="sync-status-pill" class="sync-pill" onclick="mudarSeparador('configuracoes')" title="Estado da ligação à Google Drive (Clique para configurar)">
+                    <span class="dot"></span>
+                    <span class="sync-pill-text" id="sync-status-label">Local</span>
+                </button>
                 <button class="header-btn" onclick="alternarTemaSistema()" title="Dark/Light"><i class="fa-solid fa-circle-half-stroke" id="theme-icon"></i></button>
-                <button class="header-btn" onclick="atualizarDados(true)" title="Sincronizar"><i class="fa-solid fa-arrow-rotate-right"></i></button>
+                <button class="header-btn" onclick="atualizarDados(true)" title="Sincronizar agora com a Google Drive"><i class="fa-solid fa-arrow-rotate-right" id="sync-icon"></i></button>
                 <button class="header-btn" onclick="sairApp()" title="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
             </div>
         </header>
@@ -593,6 +614,22 @@
             <!-- SEPARADOR 5: CONFIGURAÇÕES -->
             <section id="configuracoes" class="section-container">
                 <div class="card">
+                    <h3><i class="fa-solid fa-database" style="color: var(--primary); margin-right: 6px;"></i>Ligação à Base de Dados (Google Drive)</h3>
+                    <div class="form-group">
+                        <label>URL da Web App do Google Apps Script</label>
+                        <input type="url" id="cfg_script_url" placeholder="https://script.google.com/macros/s/.../exec">
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
+                            Cole aqui o link terminado em <strong>/exec</strong> gerado ao implementar a nova versão do <code>Código.gs</code> na sua folha de cálculo.
+                        </p>
+                    </div>
+                    <div style="display:flex; gap:10px; margin-top: 12px;">
+                        <button type="button" class="btn btn-primary" onclick="guardarUrlBaseDados()">
+                            <i class="fa-solid fa-plug-circle-check"></i> Guardar Link & Testar Ligação
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
                     <h3><i class="fa-solid fa-gear" style="color: var(--primary); margin-right: 6px;"></i>Preferências Visuais</h3>
                     
                     <div class="form-group">
@@ -696,8 +733,26 @@
 
     <!-- SCRIPTS -->
     <script>
-        // COLOQUE AQUI O SEU LINK DO WEB APP DO GOOGLE APPS SCRIPT
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVH0G37R6Mf-UPmB4HLty3rF5LhqBYGjchyBZbc8sWnl57dFU-mdQW-WdCudbjNyhX8w/exec";
+        // URL padrão (pode ser alterado diretamente nas Configurações da aplicação)
+        const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVH0G37R6Mf-UPmB4HLty3rF5LhqBYGjchyBZbc8sWnl57dFU-mdQW-WdCudbjNyhX8w/exec";
+        
+        function getScriptUrl() {
+            const saved = localStorage.getItem('gestao_horas_script_url');
+            return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SCRIPT_URL;
+        }
+
+        function setEstadoSync(estado, texto) {
+            const pill = document.getElementById('sync-status-pill');
+            const lbl = document.getElementById('sync-status-label');
+            const icon = document.getElementById('sync-icon');
+            if (!pill || !lbl) return;
+            pill.className = 'sync-pill ' + estado;
+            lbl.innerText = texto;
+            if (icon) {
+                if (estado === 'syncing') icon.classList.add('fa-spin');
+                else icon.classList.remove('fa-spin');
+            }
+        }
         
         const NOME_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
         const NOME_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -729,8 +784,20 @@
             document.getElementById('cfg_tamanho').value = cfg.tamanho || defaultConfigs.tamanho;
             document.getElementById('cfg_fonte').value = cfg.fonte || defaultConfigs.fonte;
             document.getElementById('cfg_btn_guardar').value = cfg.btnGuardar || defaultConfigs.btnGuardar;
+            const urlInp = document.getElementById('cfg_script_url');
+            if (urlInp) urlInp.value = getScriptUrl();
             
             aplicarConfigs(cfg);
+        }
+
+        async function guardarUrlBaseDados() {
+            const url = document.getElementById('cfg_script_url').value.trim();
+            if (!url || !url.startsWith('http')) {
+                showToast("Insira um URL válido terminado em /exec", "error");
+                return;
+            }
+            localStorage.setItem('gestao_horas_script_url', url);
+            await atualizarDados(true);
         }
 
         function pedirConfirmacaoConfigs() {
@@ -958,10 +1025,14 @@
         }
 
         async function carregarDadosDoGoogle() {
+            setEstadoSync('syncing', 'A ler...');
             try {
-                const res = await fetch(`${GOOGLE_SCRIPT_URL}?nocache=${Date.now()}&pin=${pinApp}`);
+                const res = await fetch(`${getScriptUrl()}?nocache=${Date.now()}&pin=${pinApp}`, { redirect: 'follow' });
                 const json = await res.json();
-                if (json.erro) return false;
+                if (json.erro) {
+                    setEstadoSync('error', 'Erro PIN');
+                    return false;
+                }
                 const fix = (r) => { if(r.data && String(r.data).includes('T')) r.data = String(r.data).split('T')[0]; }; 
                 if(json.registos){
                     json.registos.forEach(r => { fix(r); r.pago = isRegistoPago(r); });
@@ -969,22 +1040,42 @@
                 } 
                 if(json.despesas){ json.despesas.forEach(fix); despesasRegistadas = json.despesas; } 
                 if(json.agenda){ json.agenda.forEach(fix); agendaRegistada = json.agenda; } 
-                atualizarFiltros(); return true;
-            } catch(e) { showToast("Modo Offline Ativo", "warning"); return false; }
+                atualizarFiltros();
+                setEstadoSync('synced', 'Sincronizado');
+                return true;
+            } catch(e) {
+                setEstadoSync('error', 'Offline / Erro');
+                showToast("Modo Offline Ativo", "warning");
+                return false;
+            }
         }
-        async function atualizarDados(m=false) { if(m)setCarregando(true); await carregarDadosDoGoogle(); if(m){setCarregando(false); redefinirPagina(); showToast("Atualizado");} }
+        async function atualizarDados(m=false) { if(m)setCarregando(true); const ok = await carregarDadosDoGoogle(); if(m){setCarregando(false); redefinirPagina(); if(ok) showToast("Sincronizado com sucesso!");} }
 
         async function sincronizarAPI(payload, sucessoMsg) {
             if (!navigator.onLine) {
                 filaSync.push({ payload, sucessoMsg }); localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
+                setEstadoSync('error', 'Offline');
                 if(sucessoMsg) showToast("Offline: Guardado local", "warning"); return;
             }
+            setEstadoSync('syncing', 'A gravar...');
             try {
-                const res = await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+                const res = await fetch(getScriptUrl(), {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
                 const data = await res.json();
-                if(data.sucesso && sucessoMsg) showToast(sucessoMsg); else if(sucessoMsg) showToast("Erro nuvem", "error");
+                if(data.sucesso) {
+                    setEstadoSync('synced', 'Sincronizado');
+                    if(sucessoMsg) showToast(sucessoMsg);
+                } else {
+                    setEstadoSync('error', 'Erro Nuvem');
+                    showToast("Erro: " + (data.erro || "Falha ao gravar"), "error");
+                }
             } catch(e) { 
                 filaSync.push({ payload, sucessoMsg }); localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
+                setEstadoSync('error', 'Erro Rede');
                 if(sucessoMsg) showToast("Sem rede. Guardado fila.", "warning"); 
             }
         }
@@ -1251,8 +1342,8 @@
         function apagarAPI(id) {
             confirmarAcao("Eliminar", `Pretende apagar permanentemente?`, true, "Apagar", () => {
                 registos = registos.filter(x=>x.id!==id); despesasRegistadas = despesasRegistadas.filter(x=>x.id!==id); agendaRegistada = agendaRegistada.filter(x=>x.id!==id); redefinirPagina();
-                if(!navigator.onLine){ showToast("Apagado localmente", "warning"); fetch(`${GOOGLE_SCRIPT_URL}?apagar=${id}&pin=${pinApp}&nocache=${Date.now()}`).catch(()=>{}); } 
-                else { fetch(`${GOOGLE_SCRIPT_URL}?apagar=${id}&pin=${pinApp}&nocache=${Date.now()}`).then(()=>showToast("Eliminado")).catch(()=>showToast("Pendente", "warning")); }
+                if(!navigator.onLine){ showToast("Apagado localmente", "warning"); fetch(`${getScriptUrl()}?apagar=${id}&pin=${pinApp}&nocache=${Date.now()}`, { redirect: 'follow' }).catch(()=>{}); } 
+                else { fetch(`${getScriptUrl()}?apagar=${id}&pin=${pinApp}&nocache=${Date.now()}`, { redirect: 'follow' }).then(()=>showToast("Eliminado")).catch(()=>showToast("Pendente", "warning")); }
             });
         }
 
@@ -1334,3 +1425,194 @@
     </script>
 </body>
 </html>
+```
+
+```javascript:Código.gs — Gestão de Horas (com Estado Pago):codigo_gestao_horas.gs
+// ATENÇÃO: Defina o seu PIN aqui
+const PIN_SECRETO = "1234";
+
+function configurarFolhas() {
+    const doc = SpreadsheetApp.getActiveSpreadsheet();
+    const sheets = {
+        // Coluna J (10ª coluna) adicionada: "Pago"
+        "Registos": ["ID", "Data", "Cliente", "Início", "Fim", "Duração", "Minutos Totais", "Valor Hora", "Valor Gasto", "Pago"],
+        "Despesas": ["ID", "Data", "Categoria", "Descrição", "Valor"],
+        "Agenda": ["ID", "Data", "Hora Início", "Hora Fim", "Evento", "CalEventId"] 
+    };
+
+    for (let nome in sheets) {
+        let sheet = doc.getSheetByName(nome);
+        if (!sheet) {
+            sheet = doc.insertSheet(nome);
+            sheet.appendRow(sheets[nome]);
+        } else if (nome === "Registos") {
+            // Garante o cabeçalho "Pago" na coluna J caso a folha já exista
+            const headerPago = sheet.getRange(1, 10).getValue();
+            if (!headerPago) {
+                sheet.getRange(1, 10).setValue("Pago");
+            }
+        }
+    }
+}
+
+function doPost(e) {
+    try {
+        const dados = JSON.parse(e.postData.contents);
+
+        if (dados.pin !== PIN_SECRETO) {
+            return ContentService.createTextOutput(JSON.stringify({sucesso: false, erro: "PIN incorreto"})).setMimeType(ContentService.MimeType.JSON);
+        }
+
+        configurarFolhas();
+        const doc = SpreadsheetApp.getActiveSpreadsheet();
+
+        if (dados.id) apagarRegisto(dados.id);
+
+        let sheet;
+        if (dados.tipo === 'despesa') {
+            sheet = doc.getSheetByName("Despesas");
+            sheet.appendRow([dados.id, dados.data, dados.categoria, dados.descricao, dados.valor]);
+        } else if (dados.tipo === 'agenda') {
+            sheet = doc.getSheetByName("Agenda");
+            let calId = "";
+            try {
+                let partesData = dados.data.split('-');
+                
+                let partesInicio = dados.horaInicio ? dados.horaInicio.split(':') : ['00', '00'];
+                let hInicio = parseInt(partesInicio[0], 10);
+                let mInicio = parseInt(partesInicio[1], 10);
+                
+                let partesFim = dados.horaFim ? dados.horaFim.split(':') : ['00', '00'];
+                let hFim = parseInt(partesFim[0], 10);
+                let mFim = parseInt(partesFim[1], 10);
+
+                let dataInicio = new Date(partesData[0], partesData[1] - 1, partesData[2], hInicio, mInicio);
+                let dataFim = new Date(partesData[0], partesData[1] - 1, partesData[2], hFim, mFim);
+                
+                if (dataFim <= dataInicio) {
+                    dataFim.setDate(dataFim.getDate() + 1);
+                }
+
+                let eventoCal = CalendarApp.getDefaultCalendar().createEvent(dados.titulo, dataInicio, dataFim);
+                calId = eventoCal.getId();
+            } catch(err) {
+                console.log("Erro no calendário: " + err);
+            }
+            sheet.appendRow([dados.id, dados.data, dados.horaInicio, dados.horaFim, dados.titulo, calId]);
+        } else {
+            sheet = doc.getSheetByName("Registos");
+            const estadoPago = (dados.pago === true || String(dados.pago).toLowerCase() === 'true' || String(dados.pago).toLowerCase() === 'sim') ? "Sim" : "Não";
+            sheet.appendRow([
+                dados.id,
+                dados.data,
+                dados.cliente,
+                dados.inicio,
+                dados.fim,
+                dados.duracaoTexto,
+                dados.minutosTotais,
+                dados.taxaUsada,
+                dados.valorGasto,
+                estadoPago
+            ]);
+        }
+
+        return ContentService.createTextOutput(JSON.stringify({sucesso: true})).setMimeType(ContentService.MimeType.JSON);
+    } catch (erro) {
+        return ContentService.createTextOutput(JSON.stringify({sucesso: false, erro: erro.toString()})).setMimeType(ContentService.MimeType.JSON);
+    }
+}
+
+function doGet(e) {
+    if (e.parameter.pin !== PIN_SECRETO) {
+        return ContentService.createTextOutput(JSON.stringify({sucesso: false, erro: "PIN incorreto"})).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    configurarFolhas();
+
+    if (e.parameter.apagar) {
+        apagarRegisto(e.parameter.apagar);
+        return ContentService.createTextOutput(JSON.stringify({sucesso: true})).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const doc = SpreadsheetApp.getActiveSpreadsheet();
+
+    const formatarValor = (val, tipo) => {
+        if (!val) return "";
+        let d = new Date(val);
+        if (isNaN(d.getTime())) return String(val);
+        if (tipo === 'data') return Utilities.formatDate(d, Session.getScriptTimeZone(), "yyyy-MM-dd");
+        if (tipo === 'hora') return Utilities.formatDate(d, Session.getScriptTimeZone(), "HH:mm");
+        return String(val);
+    };
+
+    const carregarDados = (nome, mapear) => {
+        const sheet = doc.getSheetByName(nome);
+        if(!sheet) return [];
+        const dados = sheet.getDataRange().getValues();
+        if (dados.length <= 1) return [];
+        return dados.slice(1).filter(r => r[0] !== "").map(r => mapear(r, formatarValor));
+    };
+
+    const jsonResposta = {
+        registos: carregarDados("Registos", (r, fmt) => {
+            const valPago = String(r[9] || "").trim().toLowerCase();
+            const isPago = (valPago === "sim" || valPago === "true" || valPago === "1" || r[9] === true);
+            return {
+                id: r[0],
+                data: fmt(r[1], 'data'),
+                cliente: r[2],
+                inicio: fmt(r[3], 'hora'),
+                fim: fmt(r[4], 'hora'),
+                duracaoTexto: r[5],
+                minutosTotais: r[6],
+                taxaUsada: r[7],
+                valorGasto: r[8],
+                pago: isPago
+            };
+        }),
+        despesas: carregarDados("Despesas", (r, fmt) => ({
+            id: r[0], data: fmt(r[1], 'data'), categoria: r[2], descricao: r[3], valor: r[4]
+        })),
+        agenda: carregarDados("Agenda", (r, fmt) => ({
+            id: r[0], data: fmt(r[1], 'data'), horaInicio: fmt(r[2], 'hora'), horaFim: fmt(r[3], 'hora'), titulo: r[4]
+        }))
+    };
+
+    return ContentService.createTextOutput(JSON.stringify(jsonResposta)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function apagarRegisto(id) {
+    const doc = SpreadsheetApp.getActiveSpreadsheet();
+
+    ["Registos", "Despesas", "Agenda"].forEach(nome => {
+        let sheet = doc.getSheetByName(nome);
+        if (!sheet) return;
+
+        let dados = sheet.getDataRange().getValues();
+        for (let i = 1; i < dados.length; i++) {
+            if (String(dados[i][0]) === String(id)) {
+                if (nome === "Agenda") {
+                    let calId = dados[i][5]; 
+                    if (calId) {
+                        try {
+                            let evento = CalendarApp.getDefaultCalendar().getEventById(calId);
+                            if (evento) evento.deleteEvent();
+                        } catch(e) {
+                            console.log("Erro a remover evento existente: " + e);
+                        }
+                    }
+                }
+                sheet.deleteRow(i + 1);
+                return;
+            }
+        }
+    });
+}
+```
+
+### O que foi atualizado na **Gestão de Horas**:
+1. **Alternância Rápida na Tabela (`Pago` / `Por Pagar`):** Na coluna **Estado** de cada turno, basta clicares na etiqueta verde (**Pago**) ou âmbar (**Por Pagar**) para alternares o estado e sincronizares logo com a folha de cálculo.
+2. **Caixa `Pago` no Formulário:** Podes definir logo se o turno já está pago ao registar ou ao editar.
+3. **Resumo Superior Completo:** Além dos *Dias*, *Horas* e *Total Faturado*, passas a ver imediatamente o total **Já Pago** (verde) e o valor **Por Receber** (âmbar) do mês/filtro selecionado.
+4. **Filtro por Pagamento + Ação em Lote (`Marcar Filtro Pago`):** Permite filtrar apenas os turnos *Por Pagar* de um determinado mês ou hospital/cliente e marcá-los todos como pagos de uma só vez quando recebes o pagamento mensal, incluindo também o estado nas exportações **CSV** e **PDF**.
+5. **Nota de Implementação no Apps Script:** Ao atualizares o `Código.gs` na folha de cálculo, lembra-te de alterar o `PIN_SECRETO` se usavas um código diferente de `"1234"` e publicar uma **Nova versão** (*Implementar → Gerir implementações → Editar → Nova versão*) para que o URL existente assuma a nova coluna `Pago` na coluna **J**.
