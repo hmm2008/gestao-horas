@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title id="app-title">Gestão de Horas</title>
+    <title id="app-title">Gestão de Horas — Versão Melhorada</title>
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -62,64 +62,55 @@
         body.tema-minimal {
             --primary: #111111; --primary-light: rgba(17, 17, 17, 0.05); --bg-color: #FAFAFA; --surface: #FFFFFF; --text-main: #111111; --text-muted: #666666; --border-light: #EEEEEE; --font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; --border-radius: 2px; --border-radius-sm: 2px; --shadow-sm: none; --shadow: none;
         }
-        body.tema-premium {
-            --bg-color: #ffffff; --surface: #ffffff; --border-light: #000000; --input-border: #000000; --border-radius: 0px; --border-radius-sm: 0px; --border-radius-lg: 0px; --border-radius-xl: 0px; --shadow-sm: 4px 4px 0px 0px rgba(0,0,0,1); --shadow: 6px 6px 0px 0px rgba(0,0,0,1); --shadow-lg: 8px 8px 0px 0px rgba(0,0,0,1);
-        }
-        body.tema-premium .card, body.tema-premium .modal-content, body.tema-premium .btn, body.tema-premium input, body.tema-premium select, body.tema-premium .day-nav-btn, body.tema-premium .nav-btn { border: 2px solid #000000; }
-        body.tema-premium .btn:active { transform: translate(2px, 2px); box-shadow: none !important; }
-        
-        body.tema-glass {
-            --bg-color: transparent; --surface: rgba(255, 255, 255, 0.45); --surface-glass: rgba(255, 255, 255, 0.55); --border-light: rgba(255, 255, 255, 0.5); --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05); --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
-        }
-        body.tema-glass::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); z-index: -1; }
-        body.tema-glass .card, body.tema-glass header, body.tema-glass nav.tab-bar, body.tema-glass .modal-content, body.tema-glass .summary-card, body.tema-glass .finance-wrapper, body.tema-glass .table-container { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-        
         body.tema-bento {
-            --bg-color: #f1f5f9; --surface: #ffffff; --border-light: transparent; --border-radius: 22px; --border-radius-sm: 14px; --border-radius-lg: 26px; --border-radius-xl: 32px; --shadow-sm: 0 10px 30px -5px rgba(0, 0, 0, 0.06); --shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+            --bg-color: #f1f5f9; --surface: #ffffff; --border-light: transparent; --border-radius: 22px; --border-radius-sm: 14px; --border-radius-lg: 26px; --shadow-sm: 0 10px 30px -5px rgba(0, 0, 0, 0.06);
         }
-        body.tema-bento .card, body.tema-bento .summary-card, body.tema-bento .finance-wrapper, body.tema-bento .table-container { box-shadow: var(--shadow-sm); border: none; }
 
-        [data-theme="dark"]:not(.tema-rustico):not(.tema-minimal):not(.tema-premium):not(.tema-glass):not(.tema-bento) {
+        [data-theme="dark"] {
             --primary: #0A84FF; --primary-light: rgba(10, 132, 255, 0.16); --bg-color: #000000; --surface: #1C1C1E; --surface-glass: rgba(28, 28, 30, 0.85); --border: #38383A; --border-light: #2C2C2E; --text-main: #FFFFFF; --text-muted: #98989D; --input-bg: #2C2C2E; --input-border: #38383A; color-scheme: dark;
         }
 
-        /* --- TELA DE LOGIN --- */
-        #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s ease-out; }
-        .login-card { background-color: var(--surface); padding: 40px 30px; border-radius: var(--border-radius-xl); box-shadow: var(--shadow-lg); width: 90%; max-width: 360px; text-align: center; border: 1px solid var(--border-light); }
-        .login-title { font-size: 1.3rem; margin-bottom: 4px; font-weight: 700; }
-        .pin-display { display: flex; justify-content: center; gap: 16px; margin-bottom: 30px; margin-top: 20px; }
-        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--primary); background-color: transparent; transition: var(--transition); }
-        .pin-dot.filled { background-color: var(--primary); transform: scale(1.1); }
-        .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
-        .tecla { background-color: var(--surface); border: 1px solid var(--border-light); border-radius: var(--border-radius-lg); font-size: 1.5rem; font-weight: 400; padding: 12px 0; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: var(--transition); user-select: none; box-shadow: var(--shadow-sm); }
-        .tecla:active { background-color: var(--border-light); transform: scale(0.96); }
-        .tecla.tecla-acao { background-color: var(--bg-color); color: var(--text-muted); font-size: 1.1rem; }
-        .btn-entrar { width: 100%; background-color: var(--primary); color: white; border: none; padding: 14px; border-radius: var(--border-radius-sm); font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
-        .btn-entrar:disabled { background-color: var(--border-light); cursor: not-allowed; color: var(--text-muted); }
+        /* --- BANNER DE DEMONSTRAÇÃO --- */
+        .demo-banner {
+            background: linear-gradient(135deg, rgba(0, 122, 255, 0.12), rgba(52, 199, 89, 0.12));
+            border: 1px solid rgba(0, 122, 255, 0.25);
+            border-radius: var(--border-radius);
+            padding: 11px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.81rem;
+        }
+        .demo-banner strong { color: var(--primary); }
+        .btn-demo-reset {
+            background: var(--surface); border: 1px solid var(--border-light); color: var(--text-main);
+            padding: 6px 12px; border-radius: 16px; font-size: 0.75rem; font-weight: 600;
+            cursor: pointer; transition: var(--transition); white-space: nowrap;
+        }
+        .btn-demo-reset:hover { border-color: var(--primary); color: var(--primary); }
 
         /* --- APP PRINCIPAL E HEADER --- */
-        #app-content { display: none; flex-direction: column; height: 100vh; width: 100%; }
+        #app-content { display: flex; flex-direction: column; height: 100vh; width: 100%; }
         header { background-color: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: var(--text-main); height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; border-bottom: 1px solid var(--border-light); }
         .header-side { flex: 1; display: flex; align-items: center; }
         .header-side.left { justify-content: flex-start; gap: 12px; }
         .header-side.right { justify-content: flex-end; gap: 12px; }
-        .header-title { flex: 2; text-align: center; font-size: 1.25rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.4px; }
+        .header-title { flex: 2; text-align: center; font-size: 1.2rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.4px; }
         .header-btn { background: none; border: none; color: var(--primary); font-size: 1.15rem; cursor: pointer; padding: 6px; opacity: 0.9; transition: var(--transition); }
         
         .sync-pill {
             display: inline-flex; align-items: center; gap: 6px;
             padding: 5px 11px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
-            background: var(--bg-color); border: 1px solid var(--border-light);
-            color: var(--text-muted); cursor: pointer; transition: var(--transition);
+            background: rgba(52, 199, 89, 0.14); border: 1px solid rgba(52, 199, 89, 0.3);
+            color: var(--secondary); cursor: pointer; transition: var(--transition);
             white-space: nowrap;
         }
-        .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
-        .sync-pill.synced { background: rgba(52, 199, 89, 0.14); color: var(--secondary); border-color: rgba(52, 199, 89, 0.3); }
-        .sync-pill.synced .dot { background: var(--secondary); }
+        .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--secondary); }
         .sync-pill.syncing { background: var(--primary-light); color: var(--primary); border-color: rgba(0, 122, 255, 0.3); }
-        .sync-pill.syncing .dot { background: var(--primary); animation: pulseSync 0.9s infinite; }
-        .sync-pill.error { background: rgba(255, 149, 0, 0.15); color: var(--warning); border-color: rgba(255, 149, 0, 0.35); }
-        .sync-pill.error .dot { background: var(--warning); }
+        .sync-pill.syncing .dot { background: var(--primary); animation: pulseSync 0.8s infinite; }
         @keyframes pulseSync { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
         @media (max-width: 520px) { .sync-pill-text { display: none; } .sync-pill { padding: 6px 8px; } }
         
@@ -137,19 +128,19 @@
         .desktop-only { display: none !important; }
 
         /* --- CARTÕES E FORMULÁRIOS --- */
-        .card { background-color: var(--surface); border-radius: var(--border-radius); padding: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); margin-bottom: 16px; scroll-margin-top: 85px; }
+        .card { background-color: var(--surface); border-radius: var(--border-radius); padding: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); margin-bottom: 16px; }
         .form-group { margin-bottom: 12px; }
         
         .form-row { display: grid; gap: 8px; align-items: start; }
         .grid-registos { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) minmax(70px, 85px) 1fr minmax(115px, 130px); }
         .grid-despesas { grid-template-columns: minmax(80px, 95px) 1.2fr 2fr; }
-        .grid-agenda { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) 1fr; }
+        .grid-pdf-filtros { grid-template-columns: repeat(4, 1fr); gap: 10px; }
 
         label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--text-muted); font-size: 0.72rem; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--input-border); border-radius: var(--border-radius-sm); font-family: inherit; font-size: 0.92rem; background-color: var(--input-bg); color: var(--text-main); -webkit-appearance: none; appearance: none; }
         input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-
-        /* Atalhos Rápidos de Horário & Preview em Tempo Real */
+        
+        /* Atalhos Rápidos de Horário */
         .preset-bar {
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
@@ -166,7 +157,7 @@
             font-size: 0.78rem; font-weight: 600; color: var(--primary);
             background: var(--primary-light); padding: 5px 11px; border-radius: 16px;
         }
-        
+
         /* Checkbox Pago no formulário */
         .pago-check-box {
             display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -185,6 +176,43 @@
             background-color: rgba(52, 199, 89, 0.14);
             color: var(--secondary);
         }
+
+        /* Grelha de Checkboxes para Opções de PDF */
+        .pdf-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .pdf-opt-item {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 11px; border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light); background: var(--bg-color);
+            font-size: 0.8rem; font-weight: 500; color: var(--text-main);
+            cursor: pointer; user-select: none; transition: var(--transition);
+            margin-bottom: 0;
+        }
+        .pdf-opt-item:hover { border-color: var(--primary); }
+        .pdf-opt-item input[type="checkbox"] {
+            width: 16px; height: 16px; padding: 0; margin: 0; flex-shrink: 0;
+            -webkit-appearance: checkbox; appearance: checkbox;
+            accent-color: var(--primary); cursor: pointer;
+        }
+        .pdf-summary-strip {
+            background: var(--primary-light);
+            border: 1px solid rgba(0, 122, 255, 0.22);
+            border-radius: var(--border-radius-sm);
+            padding: 10px 14px;
+            margin: 14px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--text-main);
+        }
+        .pdf-summary-strip strong { color: var(--primary); }
 
         /* Badge clicável na tabela */
         .badge-pago {
@@ -329,30 +357,22 @@
         .chart-wrapper { width: 100%; height: 250px; position: relative; margin-top: 12px; }
         .chart-title { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
 
-        /* MODAIS E LOADERS */
-        .modal-overlay, #global-loader { position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.2s; backdrop-filter: blur(5px); padding: 16px; }
-        .modal-overlay.show, #global-loader.active { opacity: 1; pointer-events: auto; }
+        /* MODAIS E TOASTS */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.2s; backdrop-filter: blur(5px); padding: 16px; }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
         .modal-content { background: var(--surface); width: 320px; max-width: 100%; max-height: 88vh; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-light); text-align: center; box-shadow: var(--shadow-lg); }
         .modal-header { padding: 18px 20px 8px; }
         .modal-header h2 { font-size: 1.05rem; font-weight: 700; }
         .modal-body { padding: 0 20px 20px; font-size: 0.86rem; color: var(--text-muted); overflow-y: auto; }
         .modal-actions-mac { display: flex; border-top: 1px solid var(--border-light); }
-        .modal-actions-mac button { flex: 1; padding: 13px; background: transparent; border: none; font-size: 0.95rem; cursor: pointer; color: var(--primary); font-weight: 500; }
-        .modal-actions-mac button:first-child { border-right: 1px solid var(--border-light); }
-        .modal-content.wide { width: 94%; max-width: 800px; text-align: left; }
+        .modal-actions-mac button { flex: 1; padding: 13px; background: transparent; border: none; font-size: 0.92rem; cursor: pointer; color: var(--primary); font-weight: 500; border-right: 1px solid var(--border-light); }
+        .modal-actions-mac button:last-child { border-right: none; }
+        .modal-content.wide { width: 94%; max-width: 840px; text-align: left; }
         .modal-content.edit-modal { width: 95%; max-width: 480px; text-align: left; }
-        .spinner { border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid #FFF; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px; }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
         
         #toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
         .toast { background-color: var(--surface-glass); backdrop-filter: blur(12px); color: var(--text-main); padding: 10px 18px; border-radius: 30px; font-size: 0.84rem; font-weight: 500; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); border: 1px solid var(--border-light); animation: toastIn 0.25s forwards; }
         @keyframes toastIn { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes centerFadeInOut {
-            0% { opacity: 0; transform: translate(-50%, -40%) scale(0.95); }
-            15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            100% { opacity: 0; transform: translate(-50%, -60%) scale(0.95); }
-        }
 
         /* RESPONSIVIDADE MOBILE */
         @media (max-width: 800px) {
@@ -374,9 +394,7 @@
             
             .grid-despesas { grid-template-columns: 0.8fr 1.2fr; }
             .item-descricao { grid-column: 1 / -1; }
-            
-            .grid-agenda { grid-template-columns: 1fr 1fr; }
-            .item-evento { grid-column: 1 / -1; }
+            .grid-pdf-filtros { grid-template-columns: 1fr 1fr; }
 
             table, thead, tbody, th, td, tr { display: block; width: 100%; box-sizing: border-box; }
             thead tr { display: none; } 
@@ -386,9 +404,9 @@
             td::before { content: attr(data-label); font-weight: 500; font-size: 0.75rem; color: var(--text-muted); margin-right: 10px; }
             .action-btns { border-top: 1px dashed var(--border-light); padding-top: 10px; margin-top: 4px; }
         }
-        
-        @media (max-width: 400px) {
-            input, select { padding: 10px 4px; font-size: 0.85rem; }
+
+        @media (max-width: 450px) {
+            .grid-pdf-filtros { grid-template-columns: 1fr; }
         }
 
         @media (min-width: 801px) {
@@ -399,54 +417,19 @@
             header { width: calc(100% - 96px); left: 96px; }
             main { width: calc(100% - 96px); margin-left: 0; padding-bottom: 30px; }
             .desktop-only { display: flex !important; }
-            .mobile-only { display: none !important; }
         }
     </style>
 </head>
 <body class="tema-macos">
 
-    <div id="global-loader"><div class="spinner"></div><div style="font-weight: 500; color: #FFF; margin-left: 12px;">A processar...</div></div>
     <div id="toast-container"></div>
 
-    <!-- ECRÃ DE LOGIN -->
-    <div id="login-screen">
-        <div class="login-card">
-            <div style="margin-bottom: 15px;">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="70" height="70" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));">
-                    <circle cx="50" cy="50" r="46" fill="#FFFFFF" />
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="#D1D1D6" stroke-width="3" />
-                    <circle cx="50" cy="50" r="44.5" fill="none" stroke="#E5E5EA" stroke-width="1" opacity="0.8" />
-                    <line x1="50" y1="12" x2="50" y2="18" stroke="#8E8E93" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="50" y1="88" x2="50" y2="82" stroke="#8E8E93" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="12" y1="50" x2="18" y2="50" stroke="#8E8E93" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="88" y1="50" x2="82" y2="50" stroke="#8E8E93" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="50" y1="50" x2="50" y2="28" stroke="#1C1C1E" stroke-width="4.5" stroke-linecap="round" />
-                    <line x1="50" y1="50" x2="65" y2="40" stroke="#1C1C1E" stroke-width="3.5" stroke-linecap="round" />
-                    <circle cx="50" cy="50" r="3.5" fill="#1C1C1E" />
-                </svg>
-            </div>
-            <h1 class="login-title">Insira o seu código</h1>
-            <div class="pin-display">
-                <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
-            </div>
-            <div class="teclado">
-                <div class="tecla" onclick="teclarPIN('1')">1</div><div class="tecla" onclick="teclarPIN('2')">2</div><div class="tecla" onclick="teclarPIN('3')">3</div>
-                <div class="tecla" onclick="teclarPIN('4')">4</div><div class="tecla" onclick="teclarPIN('5')">5</div><div class="tecla" onclick="teclarPIN('6')">6</div>
-                <div class="tecla" onclick="teclarPIN('7')">7</div><div class="tecla" onclick="teclarPIN('8')">8</div><div class="tecla" onclick="teclarPIN('9')">9</div>
-                <div class="tecla tecla-acao" onclick="limparPIN()"><i class="fa-solid fa-xmark"></i></div><div class="tecla" onclick="teclarPIN('0')">0</div><div class="tecla tecla-acao" onclick="apagarUltimoPIN()"><i class="fa-solid fa-delete-left"></i></div>
-            </div>
-            <button class="btn-entrar" id="btn-login" onclick="verificarPinLogin()" disabled>Entrar</button>
-        </div>
-    </div>
-
-    <!-- APP PRINCIPAL -->
     <div id="app-content">
         <header>
             <div class="header-side left">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="38" height="38" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">
                     <circle cx="50" cy="50" r="46" fill="#FFFFFF" />
                     <circle cx="50" cy="50" r="46" fill="none" stroke="#D1D1D6" stroke-width="3" />
-                    <circle cx="50" cy="50" r="44.5" fill="none" stroke="#E5E5EA" stroke-width="1" opacity="0.8" />
                     <line x1="50" y1="12" x2="50" y2="18" stroke="#8E8E93" stroke-width="2.5" stroke-linecap="round"/>
                     <line x1="50" y1="88" x2="50" y2="82" stroke="#8E8E93" stroke-width="2.5" stroke-linecap="round"/>
                     <line x1="12" y1="50" x2="18" y2="50" stroke="#8E8E93" stroke-width="2.5" stroke-linecap="round"/>
@@ -460,13 +443,12 @@
             <div class="header-title" id="main-title">Gestão de Horas</div>
             
             <div class="header-side right">
-                <button type="button" id="sync-status-pill" class="sync-pill" onclick="mudarSeparador('configuracoes')" title="Estado da ligação à Google Drive (Clique para configurar)">
+                <button type="button" id="sync-status-pill" class="sync-pill" onclick="simularSincronizacao()" title="Estado da Google Sheet">
                     <span class="dot"></span>
-                    <span class="sync-pill-text" id="sync-status-label">Local</span>
+                    <span class="sync-pill-text" id="sync-status-label">Sincronizado</span>
                 </button>
-                <button class="header-btn" onclick="alternarTemaSistema()" title="Alternar Modo Claro / Escuro"><i class="fa-solid fa-circle-half-stroke" id="theme-icon"></i></button>
-                <button class="header-btn" onclick="atualizarDados(true)" title="Sincronizar agora com a Google Drive"><i class="fa-solid fa-arrow-rotate-right" id="sync-icon"></i></button>
-                <button class="header-btn" onclick="sairApp()" title="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+                <button class="header-btn" onclick="alternarTemaSistema()" title="Alternar Modo Claro / Escuro"><i class="fa-solid fa-circle-half-stroke"></i></button>
+                <button class="header-btn" onclick="simularSincronizacao()" title="Sincronizar"><i class="fa-solid fa-arrow-rotate-right" id="sync-icon"></i></button>
             </div>
         </header>
 
@@ -484,6 +466,16 @@
             
             <!-- SEPARADOR 1: HORAS -->
             <section id="horas" class="section-container active">
+                <div class="demo-banner">
+                    <div>
+                        <i class="fa-solid fa-sparkles" style="color: var(--primary); margin-right: 6px;"></i>
+                        <strong>Pré-visualização Interativa:</strong> Vai à aba <strong>Exportar</strong> no menu para testar o novo gerador de PDF com escolha de hospital, meses, pagos/não pagos, horas de entrada/saída e impressão!
+                    </div>
+                    <button type="button" class="btn-demo-reset" onclick="reporDadosDemo()">
+                        <i class="fa-solid fa-rotate-left"></i> Repor Exemplo
+                    </button>
+                </div>
+
                 <!-- Cartão de Resumo + Barras de Progresso -->
                 <div class="summary-card">
                     <div class="summary-panel">
@@ -495,19 +487,17 @@
                     </div>
 
                     <div class="progress-bars-grid">
-                        <!-- Barra 1: Recebido vs Pendente -->
                         <div class="prog-block">
                             <div class="prog-header">
                                 <span><i class="fa-solid fa-circle-check" style="color:var(--secondary);"></i> Estado de Recebimento</span>
                                 <span id="lbl_pct_pago">0% Pago</span>
                             </div>
-                            <div class="prog-track" title="Proporção entre turnos pagos e por receber">
+                            <div class="prog-track">
                                 <div class="prog-fill-paid" id="bar_pago" style="width: 0%;"></div>
                                 <div class="prog-fill-unpaid" id="bar_pendente" style="width: 0%;"></div>
                             </div>
                         </div>
 
-                        <!-- Barra 2: Meta Mensal -->
                         <div class="prog-block">
                             <div class="prog-header">
                                 <span><i class="fa-solid fa-bullseye" style="color:var(--primary);"></i> Objetivo Mensal (<span id="lbl_meta_valor">1200</span> €)</span>
@@ -527,8 +517,8 @@
                         <i class="fa-solid fa-chevron-down" id="icon_financas_toggle" style="color: var(--text-muted); transition: transform 0.2s;"></i>
                     </button>
                     <div class="finance-panel collapsed" id="painel-financas">
-                        <div class="finance-item"><span class="lab">SS (%)</span><input type="number" id="inp_ss" value="0" step="1" min="0" oninput="calcularFinancas()"></div>
-                        <div class="finance-item"><span class="lab">IRS (%)</span><input type="number" id="inp_irs" value="0" step="1" min="0" oninput="calcularFinancas()"></div>
+                        <div class="finance-item"><span class="lab">SS (%)</span><input type="number" id="inp_ss" value="11" step="1" min="0" oninput="calcularFinancas()"></div>
+                        <div class="finance-item"><span class="lab">IRS (%)</span><input type="number" id="inp_irs" value="15" step="1" min="0" oninput="calcularFinancas()"></div>
                         <div class="finance-item"><span class="lab">Impostos</span><span class="val" id="f_impostos">0 €</span></div>
                         <div class="finance-item"><span class="lab">Despesas</span><span class="val" id="f_despesas_totais" style="color: var(--danger);">0 €</span></div>
                         <div class="finance-item highlight"><span class="lab">Líquido</span><span class="val" id="f_liquido">0 €</span></div>
@@ -536,10 +526,10 @@
                 </div>
 
                 <!-- Formulário de Novo Serviço com Atalhos Rápidos -->
-                <div class="card" id="cartao_form_registo">
+                <div class="card">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                        <h3 id="titulo_form_registo" style="margin:0;"><i class="fa-solid fa-stopwatch" style="color: var(--primary); margin-right: 6px;"></i>Novo Serviço</h3>
-                        <span class="live-calc-badge" id="preview_calculo_novo">--h --m · 0.00 €</span>
+                        <h3 style="margin:0;"><i class="fa-solid fa-stopwatch" style="color: var(--primary); margin-right: 6px;"></i>Novo Serviço</h3>
+                        <span class="live-calc-badge" id="preview_calculo_novo">8h 00m · 176.00 €</span>
                     </div>
 
                     <div class="preset-bar">
@@ -572,12 +562,12 @@
                     </div>
                     
                     <div class="form-row grid-registos">
-                        <div class="form-group"><label>Início</label><input type="time" id="hora_inicio" oninput="atualizarPreviewNovoTurno()"></div>
-                        <div class="form-group"><label>Fim</label><input type="time" id="hora_fim" oninput="atualizarPreviewNovoTurno()"></div>
-                        <div class="form-group"><label>Preço/h</label><input type="number" id="taxa_hora" step="0.5" oninput="atualizarPreviewNovoTurno()"></div>
+                        <div class="form-group"><label>Início</label><input type="time" id="hora_inicio" value="08:00" oninput="atualizarPreviewNovoTurno()"></div>
+                        <div class="form-group"><label>Fim</label><input type="time" id="hora_fim" value="16:00" oninput="atualizarPreviewNovoTurno()"></div>
+                        <div class="form-group"><label>Preço/h (€)</label><input type="number" id="taxa_hora" step="0.5" value="22" oninput="atualizarPreviewNovoTurno()"></div>
                         <div class="form-group item-cliente">
-                            <label>Cliente / Projeto</label>
-                            <input type="text" id="cliente" list="lista_clientes" autocomplete="off">
+                            <label>Hospital / Cliente</label>
+                            <input type="text" id="cliente" list="lista_clientes" value="Hospital da Luz Coimbra" autocomplete="off">
                             <datalist id="lista_clientes"></datalist>
                         </div>
                         <div class="form-group item-pago">
@@ -589,19 +579,19 @@
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px; margin-top: 5px;">
-                        <button class="btn btn-primary btn-save-custom" style="flex:1;" onclick="adicionarRegisto()">Guardar Registo</button>
-                    </div>
+                    <button class="btn btn-primary" onclick="adicionarRegisto()">
+                        <i class="fa-solid fa-plus"></i> Guardar Registo
+                    </button>
                 </div>
 
                 <!-- Filtros + Pesquisa Rápida -->
                 <div class="filter-panel">
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="filtro_pesquisa" placeholder="Pesquisar cliente ou data..." oninput="redefinirPagina()">
+                        <input type="text" id="filtro_pesquisa" placeholder="Pesquisar hospital ou data..." oninput="redefinirPagina()">
                     </div>
                     <select id="filtro_mes" onchange="redefinirPagina()"><option value="todos">Mês: Todos</option></select>
-                    <select id="filtro_cliente" onchange="redefinirPagina()"><option value="todos">Cliente: Todos</option></select>
+                    <select id="filtro_cliente" onchange="redefinirPagina()"><option value="todos">Hospital: Todos</option></select>
                     <select id="filtro_pagamento" onchange="redefinirPagina()">
                         <option value="todos">Pagamento: Todos</option>
                         <option value="pago">Pagos</option>
@@ -615,7 +605,7 @@
                 <!-- Tabela de Registos -->
                 <div class="table-container">
                     <table>
-                        <thead><tr><th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Duração</th><th>Valor/h</th><th>Total</th><th>Estado</th><th style="text-align:right">Ações</th></tr></thead>
+                        <thead><tr><th>Data</th><th>Hospital / Cliente</th><th>Início</th><th>Fim</th><th>Duração</th><th>Valor/h</th><th>Total</th><th>Estado</th><th style="text-align:right">Ações</th></tr></thead>
                         <tbody id="tabela_registos"></tbody>
                     </table>
                     <div class="pagination">
@@ -628,9 +618,8 @@
 
             <!-- SEPARADOR 2: DESPESAS -->
             <section id="despesas" class="section-container">
-                <div class="card" id="cartao_form_despesa">
-                    <h3 id="titulo_form_despesa"><i class="fa-solid fa-receipt" style="color: var(--danger); margin-right: 6px;"></i>Nova Despesa</h3>
-                    
+                <div class="card">
+                    <h3><i class="fa-solid fa-receipt" style="color: var(--danger); margin-right: 6px;"></i>Nova Despesa</h3>
                     <div class="form-group">
                         <div class="calendar-header-wrapper">
                             <div class="month-nav">
@@ -649,7 +638,7 @@
                     </div>
 
                     <div class="form-row grid-despesas">
-                        <div class="form-group"><label>Valor (€)</label><input type="number" id="d_valor" step="0.01"></div>
+                        <div class="form-group"><label>Valor (€)</label><input type="number" id="d_valor" step="0.01" placeholder="25.00"></div>
                         <div class="form-group"><label>Categoria</label>
                             <select id="d_categoria">
                                 <option value="Combustível">Combustível</option>
@@ -659,13 +648,9 @@
                                 <option value="Outros">Outros</option>
                             </select>
                         </div>
-                        <div class="form-group item-descricao"><label>Descrição</label><input type="text" id="d_descricao"></div>
+                        <div class="form-group item-descricao"><label>Descrição</label><input type="text" id="d_descricao" placeholder="Ex: Deslocação bloco"></div>
                     </div>
-                    
-                    <div style="display:flex; gap:10px; margin-top: 5px;">
-                        <button class="btn btn-cancel" id="btn_cancelar_despesa" style="display:none; flex:1;" onclick="cancelarEdicaoDespesa()">Cancelar</button>
-                        <button class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarDespesa()">Guardar Registo</button>
-                    </div>
+                    <button class="btn btn-primary" onclick="guardarDespesa()">Guardar Despesa</button>
                 </div>
                 
                 <h3>Histórico de Despesas</h3>
@@ -680,60 +665,21 @@
 
             <!-- SEPARADOR 3: AGENDA -->
             <section id="agenda" class="section-container">
-                <div class="card" id="cartao_form_agenda">
-                    <h3 id="titulo_form_agenda"><i class="fa-regular fa-calendar-alt" style="color: var(--warning); margin-right: 6px;"></i>Novo Evento</h3>
-                    
-                    <div class="form-group">
-                        <div class="calendar-header-wrapper">
-                            <div class="month-nav">
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(-1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-left"></i></button>
-                                <span class="current-month-label" id="month-label-agenda"></span>
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-right"></i></button>
-                            </div>
-                            <button type="button" class="btn-hoje" onclick="irParaHoje('container-data-agenda', 'a_data')">Hoje</button>
-                        </div>
-                        <div class="carousel-wrapper">
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(-1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-left"></i></button>
-                            <div id="container-data-agenda" class="calendar-carousel"></div>
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-right"></i></button>
-                        </div>
-                        <input type="hidden" id="a_data">
+                <div class="card">
+                    <h3><i class="fa-regular fa-calendar-alt" style="color: var(--warning); margin-right: 6px;"></i>Próximos Turnos Agendados</h3>
+                    <div class="table-container" style="margin-bottom:0;">
+                        <table>
+                            <thead><tr><th>Data</th><th>Início</th><th>Fim</th><th>Evento</th><th style="text-align:right">Ações</th></tr></thead>
+                            <tbody id="tabela_agenda"></tbody>
+                        </table>
                     </div>
-
-                    <div class="form-row grid-agenda">
-                        <div class="form-group"><label>Início</label><input type="time" id="a_hora_inicio"></div>
-                        <div class="form-group"><label>Fim</label><input type="time" id="a_hora_fim"></div>
-                        <div class="form-group item-evento"><label>Evento</label><input type="text" id="a_titulo"></div>
-                    </div>
-                    
-                    <div class="form-group" id="a_recorrencia_group">
-                        <label>Recorrência</label>
-                        <select id="a_recorrencia">
-                            <option value="nenhuma">Apenas uma vez</option>
-                            <option value="semanal">Semanalmente (10 semanas)</option>
-                            <option value="mensal">Mensalmente (12 meses)</option>
-                        </select>
-                    </div>
-                    
-                    <div style="display:flex; gap:10px; margin-top: 5px;">
-                        <button class="btn btn-cancel" id="btn_cancelar_agenda" style="display:none; flex:1;" onclick="cancelarEdicaoAgenda()">Cancelar</button>
-                        <button class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarAgenda()">Guardar Registo</button>
-                    </div>
-                </div>
-
-                <h3>Próximos Eventos</h3>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>Data</th><th>Início</th><th>Fim</th><th>Evento</th><th style="text-align:right">Ações</th></tr></thead>
-                        <tbody id="tabela_agenda"></tbody>
-                    </table>
                 </div>
                 <button class="btn-voltar-fundo" onclick="mudarSeparador('horas')"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
             </section>
 
             <!-- SEPARADOR 4: ESTATÍSTICAS AVANÇADAS -->
             <section id="estatisticas" class="section-container">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; margin-top:5px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
                     <h3 style="margin:0;"><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i>Análise Financeira & Desempenho</h3>
                     <select id="filtro_ano_estatistica" style="width:auto; min-width:130px;" onchange="gerarGraficosGerais()">
                         <option value="todos">Ano: Todos</option>
@@ -750,23 +696,13 @@
                     </div>
 
                     <div class="chart-container">
-                        <div class="chart-title"><span>Volume Faturado por Cliente (€)</span></div>
+                        <div class="chart-title"><span>Volume Faturado por Hospital (€)</span></div>
                         <div class="chart-wrapper"><canvas id="graficoClientes"></canvas></div>
                     </div>
 
                     <div class="chart-container">
-                        <div class="chart-title"><span>Taxa Média Efetiva por Cliente (€/h)</span></div>
+                        <div class="chart-title"><span>Taxa Média Efetiva por Hospital (€/h)</span></div>
                         <div class="chart-wrapper"><canvas id="graficoMediaHora"></canvas></div>
-                    </div>
-
-                    <div class="chart-container">
-                        <div class="chart-title"><span>Horas Lançadas por Mês</span></div>
-                        <div class="chart-wrapper"><canvas id="graficoMeses"></canvas></div>
-                    </div>
-
-                    <div class="chart-container">
-                        <div class="chart-title"><span>Distribuição de Despesas</span></div>
-                        <div class="chart-wrapper"><canvas id="graficoDespesas"></canvas></div>
                     </div>
                 </div>
                 <button class="btn-voltar-fundo" onclick="mudarSeparador('horas')"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
@@ -775,89 +711,109 @@
             <!-- SEPARADOR 5: CONFIGURAÇÕES -->
             <section id="configuracoes" class="section-container">
                 <div class="card">
-                    <h3><i class="fa-solid fa-database" style="color: var(--primary); margin-right: 6px;"></i>Ligação à Base de Dados (Google Drive)</h3>
-                    <div class="form-group">
-                        <label>URL da Web App do Google Apps Script</label>
-                        <input type="url" id="cfg_script_url" placeholder="https://script.google.com/macros/s/.../exec">
-                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
-                            Cole aqui o link terminado em <strong>/exec</strong> gerado ao implementar a nova versão do <code>Código.gs</code> na sua folha de cálculo.
-                        </p>
-                    </div>
-                    <div style="display:flex; gap:10px; margin-top: 12px;">
-                        <button type="button" class="btn btn-primary" onclick="guardarUrlBaseDados()">
-                            <i class="fa-solid fa-plug-circle-check"></i> Guardar Link & Testar Ligação
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h3><i class="fa-solid fa-gear" style="color: var(--primary); margin-right: 6px;"></i>Preferências Visuais</h3>
-                    
-                    <div class="form-group">
-                        <label>Título da Aplicação</label>
-                        <input type="text" id="cfg_nome">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Nome do Botão Guardar</label>
-                        <input type="text" id="cfg_btn_guardar" placeholder="Ex: Guardar Registo">
-                    </div>
-                    
+                    <h3><i class="fa-solid fa-palette" style="color: var(--primary); margin-right: 6px;"></i>Preferências Visuais</h3>
                     <div class="form-group">
                         <label>Estilo Visual (Tema)</label>
-                        <select id="cfg_tema">
+                        <select id="cfg_tema" onchange="aplicarTemaRapido(this.value)">
                             <option value="tema-macos">macOS System</option>
-                            <option value="tema-premium">Premium Minimalist</option>
-                            <option value="tema-glass">Glassmorphism</option>
                             <option value="tema-bento">Bento Grid</option>
                             <option value="tema-rustico">Rural Chic (Madeiras e Serifa)</option>
                             <option value="tema-minimal">Minimal Clássico</option>
                         </select>
                     </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Cor Principal</label>
-                            <input type="color" id="cfg_cor" style="height: 45px; padding: 2px;">
-                        </div>
-                        <div class="form-group">
-                            <label>Tamanho Letra</label>
-                            <select id="cfg_tamanho">
-                                <option value="14px">Pequeno (14px)</option>
-                                <option value="16px">Médio (16px)</option>
-                                <option value="18px">Grande (18px)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Tipo de Letra</label>
-                        <select id="cfg_fonte">
-                            <option value="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Original (Sistema / Apple)</option>
-                            <option value="'Inter', sans-serif">Inter (Moderno e Limpo)</option>
-                            <option value="'Georgia', serif">Georgia (Clássico)</option>
-                            <option value="'Courier New', monospace">Monospace (Tecnológico)</option>
-                        </select>
-                    </div>
-                    
-                    <div style="display:flex; gap:10px; margin-top: 25px;">
-                        <button class="btn btn-cancel" style="flex:1;" onclick="carregarConfigs()">Cancelar</button>
-                        <button class="btn btn-primary" style="flex:1;" onclick="pedirConfirmacaoConfigs()">Aplicar Alterações</button>
-                    </div>
                 </div>
                 <button class="btn-voltar-fundo" onclick="mudarSeparador('horas')"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
             </section>
 
-            <!-- SEPARADOR 6: EXPORTAÇÕES -->
+            <!-- SEPARADOR 6: EXPORTAÇÕES & GERADOR PDF PERSONALIZADO -->
             <section id="exportacoes" class="section-container">
                 <div class="card">
-                    <h3><i class="fa-solid fa-download" style="color: var(--secondary); margin-right: 6px;"></i>Exportar Dados</h3>
-                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Faça o download dos seus registos num formato à sua escolha para análise externa, incluindo os totais de <strong>Já Pago</strong> e <strong>Por Receber</strong>.</p>
-                    
-                    <div style="display: flex; flex-direction: column; gap: 15px;">
-                        <button class="btn btn-cancel" onclick="pedirConfirmacaoCSV()"><i class="fa-solid fa-file-csv" style="color:var(--secondary); font-size:1.2rem;"></i> Exportar para Excel (CSV)</button>
-                        <button class="btn btn-cancel" onclick="preVisualizarPDF()"><i class="fa-solid fa-file-pdf" style="color:var(--danger); font-size:1.2rem;"></i> Visualizar e Gerar PDF</button>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-file-pdf" style="color: var(--danger); margin-right: 6px;"></i>Gerar & Imprimir Relatório PDF</h3>
+                        <button type="button" class="preset-pill" onclick="limparFiltrosPDF()"><i class="fa-solid fa-rotate-left"></i> Limpar Opções</button>
                     </div>
+                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px;">
+                        Escolha o hospital, os meses ou datas, o estado de pagamento e as colunas (datas, horas de entrada e saída, valores, assinatura) antes de gerar ou imprimir o PDF.
+                    </p>
+
+                    <!-- Filtros do PDF -->
+                    <div class="form-row grid-pdf-filtros">
+                        <div class="form-group">
+                            <label>Hospital / Cliente</label>
+                            <select id="pdf_cliente" onchange="atualizarResumoConfigPDF()">
+                                <option value="todos">Todos os Hospitais / Clientes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mês de Referência</label>
+                            <select id="pdf_mes" onchange="aoMudarMesPDF()">
+                                <option value="todos">Todos os Meses</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Estado de Pagamento</label>
+                            <select id="pdf_pagamento" onchange="atualizarResumoConfigPDF()">
+                                <option value="todos">Todos (Pagos e Não Pagos)</option>
+                                <option value="pago">Apenas Pagos</option>
+                                <option value="pendente">Apenas Não Pagos</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ordenação</label>
+                            <select id="pdf_ordem" onchange="atualizarResumoConfigPDF()">
+                                <option value="asc">Datas: Mais Antigas → Recentes</option>
+                                <option value="desc">Datas: Mais Recentes → Antigas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Intervalo de Datas Específico -->
+                    <div class="form-row" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group">
+                            <label>Data Início (Opcional / Intervalo)</label>
+                            <input type="date" id="pdf_data_inicio" onchange="atualizarResumoConfigPDF()">
+                        </div>
+                        <div class="form-group">
+                            <label>Data Fim (Opcional / Intervalo)</label>
+                            <input type="date" id="pdf_data_fim" onchange="atualizarResumoConfigPDF()">
+                        </div>
+                    </div>
+
+                    <!-- Colunas e Elementos a Incluir no PDF -->
+                    <div class="form-group" style="margin-top: 6px;">
+                        <label>Campos e Secções a Incluir no PDF</label>
+                        <div class="pdf-options-grid">
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_data" checked onchange="atualizarResumoConfigPDF()"> Datas dos Turnos</label>
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_cliente" checked onchange="atualizarResumoConfigPDF()"> Hospital / Cliente</label>
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_horas_io" checked onchange="atualizarResumoConfigPDF()"> Horas Entrada e Saída</label>
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_duracao" checked onchange="atualizarResumoConfigPDF()"> Duração Total (h/m)</label>
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_valores" checked onchange="atualizarResumoConfigPDF()"> Valor/Hora e Total (€)</label>
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_estado" checked onchange="atualizarResumoConfigPDF()"> Estado (Pago / Não Pago)</label>
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_opt_resumo" checked onchange="atualizarResumoConfigPDF()"> Quadro Resumo de Totais</label>
+                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_opt_assinatura" onchange="atualizarResumoConfigPDF()"> Campo para Assinatura</label>
+                        </div>
+                    </div>
+
+                    <!-- Resumo em Tempo Real da Seleção -->
+                    <div class="pdf-summary-strip" id="pdf_resumo_selecao">
+                        <span><i class="fa-solid fa-layer-group" style="color:var(--primary); margin-right:6px;"></i><strong id="pdf_cnt_turnos">0</strong> turno(s) selecionado(s) · <strong id="pdf_cnt_horas">0h 00m</strong></span>
+                        <span id="pdf_cnt_valores">Total: <strong>0.00 €</strong></span>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-primary" style="flex: 1.4; min-width: 190px;" onclick="preVisualizarPDF(false)">
+                            <i class="fa-solid fa-eye"></i> Pré-visualizar & Imprimir PDF
+                        </button>
+                        <button type="button" class="btn btn-cancel" style="flex: 1; min-width: 170px;" onclick="preVisualizarPDF(true)">
+                            <i class="fa-solid fa-download" style="color:var(--danger);"></i> Descarregar PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-file-csv" style="color: var(--secondary); margin-right: 6px;"></i>Exportar para Excel (CSV)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">Descarrega uma folha compatível com Excel utilizando os mesmos filtros selecionados acima.</p>
+                    <button class="btn btn-cancel" onclick="iniciarBackupCSV()"><i class="fa-solid fa-file-csv" style="color:var(--secondary); font-size:1.15rem;"></i> Descarregar Excel (CSV)</button>
                 </div>
                 <button class="btn-voltar-fundo" onclick="mudarSeparador('horas')"><i class="fa-solid fa-arrow-left"></i> Voltar</button>
             </section>
@@ -879,7 +835,7 @@
                     <input type="date" id="edit_data">
                 </div>
                 <div class="form-group">
-                    <label>Cliente / Projeto</label>
+                    <label>Hospital / Cliente</label>
                     <input type="text" id="edit_cliente" list="lista_clientes">
                 </div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
@@ -917,17 +873,18 @@
         </div>
     </div>
 
-    <!-- MODAL PDF -->
+    <!-- MODAL PDF (PRÉ-VISUALIZAÇÃO, IMPRESSÃO E DOWNLOAD) -->
     <div id="modal-pdf" class="modal-overlay">
         <div class="modal-content wide">
             <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom: 12px;">
-                <h2>Relatório PDF</h2>
+                <h2><i class="fa-solid fa-file-pdf" style="color:var(--danger); margin-right:6px;"></i>Pré-visualização do PDF</h2>
                 <button style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--text-main);" onclick="fecharModal('modal-pdf')"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" style="padding:0; background:#e5e7eb;"><iframe id="pdf-preview-frame" style="width:100%; height:100%; min-height: 60vh; border:none;"></iframe></div>
-            <div class="modal-actions-mac" style="padding:10px; background:var(--surface);">
-                <button onclick="fecharModal('modal-pdf')">Cancelar</button>
-                <button style="font-weight:600;" onclick="gravarPDFFinal()">Descarregar PDF</button>
+            <div class="modal-body" style="padding:0; background:#e5e7eb;"><iframe id="pdf-preview-frame" style="width:100%; height:62vh; border:none;"></iframe></div>
+            <div class="modal-actions-mac" style="background:var(--surface);">
+                <button onclick="fecharModal('modal-pdf')">Fechar</button>
+                <button style="font-weight:600; color:var(--text-main);" onclick="imprimirPDFFinal()"><i class="fa-solid fa-print" style="margin-right:5px;"></i>Imprimir</button>
+                <button style="font-weight:700;" onclick="gravarPDFFinal()"><i class="fa-solid fa-download" style="margin-right:5px;"></i>Descarregar PDF</button>
             </div>
         </div>
     </div>
@@ -944,204 +901,119 @@
         </div>
     </div>
 
-    <!-- SCRIPTS -->
     <script>
-        // URL padrão (pode ser alterado diretamente nas Configurações da aplicação)
-        const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVH0G37R6Mf-UPmB4HLty3rF5LhqBYGjchyBZbc8sWnl57dFU-mdQW-WdCudbjNyhX8w/exec";
-        
-        function getScriptUrl() {
-            const saved = localStorage.getItem('gestao_horas_script_url');
-            return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SCRIPT_URL;
-        }
-
-        function setEstadoSync(estado, texto) {
-            const pill = document.getElementById('sync-status-pill');
-            const lbl = document.getElementById('sync-status-label');
-            const icon = document.getElementById('sync-icon');
-            if (!pill || !lbl) return;
-            pill.className = 'sync-pill ' + estado;
-            lbl.innerText = texto;
-            if (icon) {
-                if (estado === 'syncing') icon.classList.add('fa-spin');
-                else icon.classList.remove('fa-spin');
-            }
-        }
-        
         const NOME_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
         const NOME_CURTO_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
         const NOME_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-        let registos = [], despesasRegistadas = [], agendaRegistada = []; 
-        let idEmEdicaoDespesa = null, idEmEdicaoAgenda = null;
-        let documentoPDFFinal = null, nomePDFFinal = ""; 
-        let chartRecebimentosInst = null, chartClientesInst = null, chartMediaHoraInst = null, chartMesesInst = null, chartDespesasInst = null;
-        let metaMensal = parseFloat(localStorage.getItem('gestao_horas_meta_mensal')) || 1200;
-        
+        function getDadosIniciaisDemo() {
+            const hoje = new Date();
+            const ano = hoje.getFullYear();
+            const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+            const m1 = new Date(ano, hoje.getMonth() - 1, 1);
+            const m2 = new Date(ano, hoje.getMonth() - 2, 1);
+            const a1 = m1.getFullYear(), ms1 = String(m1.getMonth() + 1).padStart(2, '0');
+            const a2 = m2.getFullYear(), ms2 = String(m2.getMonth() + 1).padStart(2, '0');
+
+            return {
+                registos: [
+                    { id: 'R_101', data: `${ano}-${mes}-05`, cliente: 'Hospital da Luz Coimbra', inicio: '08:00', fim: '16:00', duracaoTexto: '8h 00m', minutosTotais: 480, taxaUsada: 22, valorGasto: 176.00, pago: false },
+                    { id: 'R_102', data: `${ano}-${mes}-03`, cliente: 'ULS de Coimbra (HUC)', inicio: '14:00', fim: '20:30', duracaoTexto: '6h 30m', minutosTotais: 390, taxaUsada: 24, valorGasto: 156.00, pago: false },
+                    { id: 'R_103', data: `${ano}-${mes}-01`, cliente: 'Hospital da Luz Coimbra', inicio: '08:30', fim: '15:30', duracaoTexto: '7h 00m', minutosTotais: 420, taxaUsada: 22, valorGasto: 154.00, pago: true },
+                    { id: 'R_104', data: `${a1}-${ms1}-27`, cliente: 'Clínica Cirúrgica Mondego', inicio: '09:00', fim: '14:00', duracaoTexto: '5h 00m', minutosTotais: 300, taxaUsada: 25, valorGasto: 125.00, pago: true },
+                    { id: 'R_105', data: `${a1}-${ms1}-22`, cliente: 'ULS de Coimbra (HUC)', inicio: '08:00', fim: '16:00', duracaoTexto: '8h 00m', minutosTotais: 480, taxaUsada: 24, valorGasto: 192.00, pago: true },
+                    { id: 'R_106', data: `${a1}-${ms1}-18`, cliente: 'Hospital da Luz Coimbra', inicio: '15:00', fim: '21:00', duracaoTexto: '6h 00m', minutosTotais: 360, taxaUsada: 22, valorGasto: 132.00, pago: false },
+                    { id: 'R_107', data: `${a2}-${ms2}-24`, cliente: 'ULS de Coimbra (HUC)', inicio: '08:00', fim: '16:00', duracaoTexto: '8h 00m', minutosTotais: 480, taxaUsada: 24, valorGasto: 192.00, pago: true },
+                    { id: 'R_108', data: `${a2}-${ms2}-14`, cliente: 'Clínica Cirúrgica Mondego', inicio: '14:00', fim: '20:00', duracaoTexto: '6h 00m', minutosTotais: 360, taxaUsada: 25, valorGasto: 150.00, pago: true }
+                ],
+                despesas: [
+                    { id: 'D_201', data: `${ano}-${mes}-04`, categoria: 'Combustível', descricao: 'Gasóleo deslocações bloco', valor: 45.00 },
+                    { id: 'D_202', data: `${ano}-${mes}-02`, categoria: 'Portagens', descricao: 'Via Verde A1/A14', valor: 14.80 },
+                    { id: 'D_203', data: `${a1}-${ms1}-25`, categoria: 'Alimentação', descricao: 'Refeições em turno', valor: 28.50 }
+                ],
+                agenda: [
+                    { id: 'A_301', data: `${ano}-${mes}-09`, horaInicio: '08:00', horaFim: '15:00', titulo: 'Bloco Ortopedia — Hospital da Luz' },
+                    { id: 'A_302', data: `${ano}-${mes}-12`, horaInicio: '14:00', horaFim: '20:00', titulo: 'Turno Urologia — HUC' }
+                ]
+            };
+        }
+
+        let registos = [], despesasRegistadas = [], agendaRegistada = [];
+        let metaMensal = 1200;
+        let documentoPDFFinal = null, nomePDFFinal = "";
+        let chartRecebimentosInst = null, chartClientesInst = null, chartMediaHoraInst = null;
         let paginaAtual = 1; const ITENS_POR_PAGINA = 15;
-        let pinApp = localStorage.getItem('app_pin') || '';
-        let filaSync = JSON.parse(localStorage.getItem('fila_sync_dados')) || [];
 
-        // ======================= CONFIGURAÇÕES E PERSONALIZAÇÃO =======================
-        function carregarConfigs() {
-            const defaultConfigs = { 
-                nomeApp: 'Gestão de Horas', 
-                tema: 'tema-macos', 
-                cor: '#007AFF',
-                tamanho: '16px',
-                fonte: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-                btnGuardar: 'Guardar Registo'
-            };
-            const cfg = JSON.parse(localStorage.getItem('user_configs')) || defaultConfigs;
-            
-            document.getElementById('cfg_nome').value = cfg.nomeApp || defaultConfigs.nomeApp;
-            document.getElementById('cfg_tema').value = cfg.tema || defaultConfigs.tema;
-            document.getElementById('cfg_cor').value = cfg.cor || defaultConfigs.cor;
-            document.getElementById('cfg_tamanho').value = cfg.tamanho || defaultConfigs.tamanho;
-            document.getElementById('cfg_fonte').value = cfg.fonte || defaultConfigs.fonte;
-            document.getElementById('cfg_btn_guardar').value = cfg.btnGuardar || defaultConfigs.btnGuardar;
-            const urlInp = document.getElementById('cfg_script_url');
-            if (urlInp) urlInp.value = getScriptUrl();
-            
-            aplicarConfigs(cfg);
-        }
-
-        async function guardarUrlBaseDados() {
-            const url = document.getElementById('cfg_script_url').value.trim();
-            if (!url || !url.startsWith('http')) {
-                showToast("Insira um URL válido terminado em /exec", "error");
-                return;
-            }
-            localStorage.setItem('gestao_horas_script_url', url);
-            await atualizarDados(true);
-        }
-
-        function pedirConfirmacaoConfigs() {
-            confirmarAcao("Personalização", "Pretende aplicar e guardar estas alterações visuais na aplicação?", false, "Aplicar Tema", () => {
-                salvarConfigs();
-                mostrarMensagemCentral("Aparência Atualizada!");
-            });
-        }
-
-        function salvarConfigs() {
-            const cfg = {
-                nomeApp: document.getElementById('cfg_nome').value,
-                tema: document.getElementById('cfg_tema').value,
-                cor: document.getElementById('cfg_cor').value,
-                tamanho: document.getElementById('cfg_tamanho').value,
-                fonte: document.getElementById('cfg_fonte').value,
-                btnGuardar: document.getElementById('cfg_btn_guardar').value
-            };
-            localStorage.setItem('user_configs', JSON.stringify(cfg));
-            aplicarConfigs(cfg);
-            if (chartRecebimentosInst) gerarGraficosGerais(); 
-        }
-
-        function aplicarConfigs(cfg) {
-            document.getElementById('app-title').innerText = cfg.nomeApp;
-            document.getElementById('main-title').innerText = cfg.nomeApp;
-            document.body.className = cfg.tema;
-            
-            const hex = cfg.cor || '#007AFF';
-            let r = 0, g = 0, b = 0;
-            if (hex.length === 7) { r = parseInt(hex.slice(1,3),16); g = parseInt(hex.slice(3,5),16); b = parseInt(hex.slice(5,7),16); }
-            document.documentElement.style.setProperty('--primary', hex);
-            document.documentElement.style.setProperty('--primary-light', `rgba(${r}, ${g}, ${b}, 0.1)`);
-            
-            document.documentElement.style.setProperty('--font-family', cfg.fonte);
-            document.documentElement.style.fontSize = cfg.tamanho;
-
-            document.querySelectorAll('.btn-save-custom').forEach(btn => {
-                btn.innerText = cfg.btnGuardar;
-            });
-        }
-
-        function mostrarMensagemCentral(msg) {
-            const m = document.createElement('div');
-            m.style.cssText = "position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:var(--surface-glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:30px 40px; border-radius:16px; box-shadow:var(--shadow-lg); border:1px solid var(--border-light); font-weight:600; text-align:center; z-index:10000; animation: centerFadeInOut 2.5s forwards; color: var(--text-main); font-size:1.1rem; width: 85%; max-width: 320px;";
-            m.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--secondary); font-size:3rem; margin-bottom:15px; display:block;"></i> ${msg}`;
-            document.body.appendChild(m);
-            setTimeout(() => m.remove(), 2600);
-        }
-
-        // ======================= UI E NAVEGAÇÃO =======================
         window.onload = () => {
-            carregarConfigs();
-            const isDark = localStorage.getItem('tema_sistema') === 'dark';
-            if(isDark) document.documentElement.setAttribute('data-theme', 'dark');
-
-            document.getElementById('lbl_meta_valor').innerText = metaMensal.toFixed(0);
-
             const dHojeStr = formatLocalYYYYMMDD(new Date());
             document.getElementById('data').value = dHojeStr;
             document.getElementById('d_data').value = dHojeStr;
-            document.getElementById('a_data').value = dHojeStr;
-            
-            renderizarCarrosselMes('container-data-horas', 'data');
-            renderizarCarrosselMes('container-data-despesas', 'd_data');
-            renderizarCarrosselMes('container-data-agenda', 'a_data');
-            
-            const t = localStorage.getItem('taxa_hora_guardada'); if(t) document.getElementById('taxa_hora').value = t;
-            ['tx_irs','tx_ss'].forEach((k,i)=>{ let v=localStorage.getItem(k); if(v) document.getElementById(['inp_irs','inp_ss'][i]).value=v; });
+            reporDadosDemo(false);
             atualizarPreviewNovoTurno();
-            
-            if (pinApp) iniciarAppApósLogin();
         };
 
-        function alternarTemaSistema() { 
+        function reporDadosDemo(notificar = true) {
+            const demo = getDadosIniciaisDemo();
+            registos = demo.registos;
+            despesasRegistadas = demo.despesas;
+            agendaRegistada = demo.agenda;
+            renderizarCarrosselMes('container-data-horas', 'data');
+            renderizarCarrosselMes('container-data-despesas', 'd_data');
+            atualizarFiltros();
+            redefinirPagina();
+            if (notificar) showToast("Dados de demonstração repostos!", "info");
+        }
+
+        function simularSincronizacao() {
+            const pill = document.getElementById('sync-status-pill');
+            const lbl = document.getElementById('sync-status-label');
+            const icon = document.getElementById('sync-icon');
+            pill.classList.add('syncing');
+            lbl.innerText = 'A sincronizar...';
+            icon.classList.add('fa-spin');
+            setTimeout(() => {
+                pill.classList.remove('syncing');
+                lbl.innerText = 'Sincronizado';
+                icon.classList.remove('fa-spin');
+                showToast("Alterações sincronizadas!");
+            }, 480);
+        }
+
+        function alternarTemaSistema() {
             const root = document.documentElement;
             const isDark = root.getAttribute('data-theme') === 'dark';
-            root.setAttribute('data-theme', isDark ? 'light' : 'dark'); 
-            localStorage.setItem('tema_sistema', isDark ? 'light' : 'dark'); 
-            if(chartRecebimentosInst) gerarGraficosGerais(); 
+            root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            if (chartRecebimentosInst) gerarGraficosGerais();
         }
 
-        function setCarregando(ativo) {
-            const loader = document.getElementById('global-loader');
-            if (ativo) loader.classList.add('active'); else loader.classList.remove('active');
+        function aplicarTemaRapido(tema) {
+            document.body.className = tema;
+            showToast("Tema atualizado!");
         }
 
-        function showToast(msg, tipo="success") {
-            const t = document.createElement('div'); t.className = 'toast'; 
+        function showToast(msg, tipo = "success") {
+            const t = document.createElement('div'); t.className = 'toast';
             let icon = 'fa-check-circle', cor = 'var(--secondary)';
-            if(tipo === 'error') { icon = 'fa-circle-exclamation'; cor = 'var(--danger)'; }
-            if(tipo === 'warning') { icon = 'fa-triangle-exclamation'; cor = 'var(--warning)'; }
-            if(tipo === 'info') { icon = 'fa-info-circle'; cor = 'var(--primary)'; }
+            if (tipo === 'error') { icon = 'fa-circle-exclamation'; cor = 'var(--danger)'; }
+            if (tipo === 'warning') { icon = 'fa-triangle-exclamation'; cor = 'var(--warning)'; }
+            if (tipo === 'info') { icon = 'fa-info-circle'; cor = 'var(--primary)'; }
             t.innerHTML = `<i class="fa-solid ${icon}" style="color:${cor}; font-size:1.1rem;"></i> <span>${msg}</span>`;
             document.getElementById('toast-container').appendChild(t);
-            setTimeout(() => { t.style.animation = 'toastIn 0.3s forwards reverse'; setTimeout(()=>t.remove(),300); }, 2800);
+            setTimeout(() => { t.style.animation = 'toastIn 0.25s forwards reverse'; setTimeout(() => t.remove(), 250); }, 2700);
         }
 
         function mudarSeparador(id) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            const btnMenu = document.getElementById('menu-'+id);
-            if(btnMenu) btnMenu.classList.add('active');
-            
+            const btnMenu = document.getElementById('menu-' + id);
+            if (btnMenu) btnMenu.classList.add('active');
             document.querySelectorAll('.section-container').forEach(sec => sec.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-            
-            const scrollArea = document.getElementById('main-scroll-area');
-            scrollArea.scrollTop = 0;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            if(id !== 'exportacoes' && id !== 'estatisticas' && id !== 'configuracoes') centrarCalendario('container-data-' + id);
-            if(id === 'estatisticas') gerarGraficosGerais();
+            document.getElementById('main-scroll-area').scrollTop = 0;
+            if (id === 'estatisticas') gerarGraficosGerais();
+            if (id === 'exportacoes') atualizarResumoConfigPDF();
         }
 
         function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
-
-        let touchstartX = 0, touchendX = 0;
-        const tabsOrder = ['horas', 'despesas', 'agenda', 'estatisticas', 'configuracoes', 'exportacoes'];
-        document.getElementById('main-scroll-area').addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; }, {passive: true});
-        document.getElementById('main-scroll-area').addEventListener('touchend', e => {
-            touchendX = e.changedTouches[0].screenX;
-            let dX = touchendX - touchstartX;
-            if (Math.abs(dX) > 80) { 
-                let cur = document.querySelector('.section-container.active').id;
-                let i = tabsOrder.indexOf(cur);
-                if (dX < 0 && i < tabsOrder.length - 1) mudarSeparador(tabsOrder[i + 1]); 
-                else if (dX > 0 && i > 0) mudarSeparador(tabsOrder[i - 1]); 
-            }
-        }, {passive: true});
 
         // ======================= ATALHOS DE TURNO & PREVIEW =======================
         function aplicarAtalhoTurno(ini, fim) {
@@ -1151,18 +1023,14 @@
         }
 
         function repetirUltimoTurno() {
-            if (!registos.length) {
-                showToast("Ainda não existem registos anteriores.", "info");
-                return;
-            }
-            const ordenados = [...registos].sort((a, b) => new Date(b.data) - new Date(a.data));
-            const ult = ordenados[0];
-            document.getElementById('hora_inicio').value = formatHora(ult.inicio);
-            document.getElementById('hora_fim').value = formatHora(ult.fim);
+            if (!registos.length) return;
+            const ult = registos[0];
+            document.getElementById('hora_inicio').value = ult.inicio;
+            document.getElementById('hora_fim').value = ult.fim;
             document.getElementById('taxa_hora').value = ult.taxaUsada;
-            document.getElementById('cliente').value = ult.cliente || '';
+            document.getElementById('cliente').value = ult.cliente;
             atualizarPreviewNovoTurno();
-            showToast(`Copiado turno de ${ult.cliente || 'último registo'}`, "info");
+            showToast(`Copiado turno de ${ult.cliente}`, "info");
         }
 
         function atualizarPreviewNovoTurno() {
@@ -1170,7 +1038,6 @@
             const f = document.getElementById('hora_fim').value;
             const t = parseFloat(document.getElementById('taxa_hora').value) || 0;
             const badge = document.getElementById('preview_calculo_novo');
-            if (!badge) return;
             if (!i || !f) {
                 badge.innerText = '--h --m · 0.00 €';
                 return;
@@ -1196,7 +1063,6 @@
             const val = parseFloat(document.getElementById('inp_meta_mensal').value);
             if (!isNaN(val) && val > 0) {
                 metaMensal = val;
-                localStorage.setItem('gestao_horas_meta_mensal', metaMensal);
                 document.getElementById('lbl_meta_valor').innerText = metaMensal.toFixed(0);
                 renderizarTabelaRegistos();
                 fecharModal('modal-meta');
@@ -1211,40 +1077,34 @@
         function centrarCalendario(containerId) {
             setTimeout(() => {
                 const c = document.getElementById(containerId);
-                if (c && c.offsetParent !== null) { 
+                if (c && c.offsetParent !== null) {
                     const atv = c.querySelector('.date-item.active');
                     if (atv) atv.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-                    else c.scrollTo({ left: 0, behavior: 'smooth' });
                 }
-            }, 50); 
+            }, 40);
         }
 
         function renderizarCarrosselMes(containerId, inputId, forceViewDate = null) {
             const container = document.getElementById(containerId);
             const hiddenInput = document.getElementById(inputId);
             const monthLabel = document.getElementById(containerId.replace('container-data-', 'month-label-'));
-            
-            let activeDate = new Date(); 
-            if (hiddenInput.value) { const p = hiddenInput.value.split('-'); if(p.length===3) activeDate = new Date(p[0], p[1]-1, p[2]); }
-            
+            let activeDate = new Date();
+            if (hiddenInput.value) { const p = hiddenInput.value.split('-'); if (p.length === 3) activeDate = new Date(p[0], p[1] - 1, p[2]); }
             let viewDate = forceViewDate || container.viewDate || new Date(activeDate);
-            container.viewDate = new Date(viewDate); 
+            container.viewDate = new Date(viewDate);
             if (monthLabel) monthLabel.innerText = formatMesAno(viewDate);
             container.innerHTML = '';
 
-            // Mapa rápido de turnos por data para desenhar os pontos no calendário de horas
             const turnosPorDia = {};
             if (containerId === 'container-data-horas') {
                 registos.forEach(r => {
-                    if (!r.data) return;
                     if (!turnosPorDia[r.data]) turnosPorDia[r.data] = [];
                     turnosPorDia[r.data].push(isRegistoPago(r));
                 });
             }
-            
+
             const year = viewDate.getFullYear(), month = viewDate.getMonth();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
-            
             for (let i = 1; i <= daysInMonth; i++) {
                 const d = new Date(year, month, i);
                 const dateStr = formatLocalYYYYMMDD(d);
@@ -1252,13 +1112,14 @@
                 item.className = 'date-item' + (hiddenInput.value === dateStr ? ' active' : '');
 
                 let dotsHtml = '';
-                if (containerId === 'container-data-horas') {
-                    const listaDia = turnosPorDia[dateStr] || [];
-                    const dots = listaDia.slice(0, 3).map(pago => `<span class="day-dot ${pago ? 'paid' : 'unpaid'}"></span>`).join('');
-                    dotsHtml = `<div class="day-dots">${dots}</div>`;
+                if (turnosPorDia[dateStr]) {
+                    dotsHtml = turnosPorDia[dateStr]
+                        .slice(0, 3)
+                        .map(pago => `<span class="day-dot ${pago ? 'paid' : 'unpaid'}"></span>`)
+                        .join('');
                 }
 
-                item.innerHTML = `<span class="day-name">${NOME_DIAS[d.getDay()]}</span><span class="day-number">${d.getDate()}</span>${dotsHtml}`;
+                item.innerHTML = `<span class="day-name">${NOME_DIAS[d.getDay()]}</span><span class="day-number">${d.getDate()}</span><div class="day-dots">${dotsHtml}</div>`;
                 item.onclick = () => { hiddenInput.value = dateStr; renderizarCarrosselMes(containerId, inputId); };
                 container.appendChild(item);
             }
@@ -1268,7 +1129,7 @@
         function mudarDia(delta, containerId, inputId) {
             const hiddenInput = document.getElementById(inputId);
             let p = hiddenInput.value.split('-');
-            let date = new Date(p[0], p[1]-1, p[2]);
+            let date = new Date(p[0], p[1] - 1, p[2]);
             date.setDate(date.getDate() + delta);
             hiddenInput.value = formatLocalYYYYMMDD(date);
             renderizarCarrosselMes(containerId, inputId, date);
@@ -1277,151 +1138,23 @@
         function mudarMesCalendario(delta, containerId, inputId) {
             const container = document.getElementById(containerId);
             let viewDate = container.viewDate ? new Date(container.viewDate) : new Date();
-            viewDate.setDate(1); 
+            viewDate.setDate(1);
             viewDate.setMonth(viewDate.getMonth() + delta);
-            
-            const hoje = new Date();
-            if (viewDate.getMonth() === hoje.getMonth() && viewDate.getFullYear() === hoje.getFullYear()) {
-                document.getElementById(inputId).value = formatLocalYYYYMMDD(hoje);
-                renderizarCarrosselMes(containerId, inputId, hoje);
-            } else {
-                document.getElementById(inputId).value = formatLocalYYYYMMDD(viewDate);
-                renderizarCarrosselMes(containerId, inputId, viewDate);
-            }
+            document.getElementById(inputId).value = formatLocalYYYYMMDD(viewDate);
+            renderizarCarrosselMes(containerId, inputId, viewDate);
         }
 
         function irParaHoje(containerId, inputId) {
-            const h = new Date(); document.getElementById(inputId).value = formatLocalYYYYMMDD(h);
+            const h = new Date();
+            document.getElementById(inputId).value = formatLocalYYYYMMDD(h);
             renderizarCarrosselMes(containerId, inputId, h);
         }
 
-        // ======================= LOGIN E DADOS =======================
-        let pinTemp = "";
-        function teclarPIN(num) { if(pinTemp.length<4){pinTemp+=num; atualizarBolinhas();} if(pinTemp.length===4) document.getElementById('btn-login').disabled=false; }
-        function limparPIN() { pinTemp=""; atualizarBolinhas(); document.getElementById('btn-login').disabled=true; }
-        function apagarUltimoPIN() { pinTemp=pinTemp.slice(0,-1); atualizarBolinhas(); document.getElementById('btn-login').disabled=true; }
-        function atualizarBolinhas(erro=false) { document.querySelectorAll('.pin-dot').forEach((d,i)=>{ d.className='pin-dot'; if(erro)d.style.borderColor='var(--danger)'; else if(i<pinTemp.length)d.classList.add('filled'); }); }
-        
-        async function verificarPinLogin() { pinApp = pinTemp; localStorage.setItem('app_pin', pinApp); await iniciarAppApósLogin(); }
-        async function iniciarAppApósLogin() {
-            setCarregando(true);
-            const suc = await carregarDadosDoGoogle();
-            setCarregando(false);
-            if (suc) {
-                document.getElementById('login-screen').style.opacity = '0';
-                setTimeout(() => { document.getElementById('login-screen').style.display='none'; document.getElementById('app-content').style.display='flex'; redefinirPagina(); centrarCalendario('container-data-horas'); }, 500);
-            } else {
-                atualizarBolinhas(true); setTimeout(()=>limparPIN(), 600);
-                pinApp = ''; localStorage.removeItem('app_pin'); showToast("PIN Incorreto", "error");
-            }
-        }
-        function sairApp() { pinApp = ''; localStorage.removeItem('app_pin'); location.reload(); }
-
+        // ======================= ESTADO PAGO, DUPLICAR & MODAL EDIÇÃO =======================
         function isRegistoPago(r) {
-            if (!r) return false;
-            if (r.pago === true) return true;
-            if (r.pago === false || r.pago === null || r.pago === undefined) return false;
-            const v = String(r.pago).trim().toLowerCase();
-            return (v === 'true' || v === 'sim' || v === '1' || v === 'pago');
+            return r && (r.pago === true || String(r.pago).toLowerCase() === 'sim' || String(r.pago).toLowerCase() === 'true');
         }
 
-        function garantirIdsUnicos(lista) {
-            const vistos = new Set();
-            lista.forEach((r, idx) => {
-                let idLimpo = r.id ? String(r.id).trim() : '';
-                if (!idLimpo || vistos.has(idLimpo)) {
-                    idLimpo = `R_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 6)}`;
-                    r.id = idLimpo;
-                }
-                vistos.add(idLimpo);
-            });
-        }
-
-        async function carregarDadosDoGoogle() {
-            setEstadoSync('syncing', 'A ler...');
-            try {
-                const res = await fetch(`${getScriptUrl()}?nocache=${Date.now()}&pin=${encodeURIComponent(pinApp)}`, {
-                    method: 'GET',
-                    cache: 'no-store',
-                    redirect: 'follow'
-                });
-                const json = await res.json();
-                if (json.erro) {
-                    setEstadoSync('error', 'Erro PIN');
-                    return false;
-                }
-                const fix = (r) => { if(r.data && String(r.data).includes('T')) r.data = String(r.data).split('T')[0]; }; 
-                if(json.registos){
-                    json.registos.forEach(r => { fix(r); r.pago = isRegistoPago(r); });
-                    garantirIdsUnicos(json.registos);
-                    registos = json.registos;
-                } 
-                if(json.despesas){ json.despesas.forEach(fix); despesasRegistadas = json.despesas; } 
-                if(json.agenda){ json.agenda.forEach(fix); agendaRegistada = json.agenda; } 
-                atualizarFiltros();
-                setEstadoSync('synced', 'Sincronizado');
-                return true;
-            } catch(e) {
-                setEstadoSync('error', 'Offline / Erro');
-                showToast("Modo Offline Ativo", "warning");
-                return false;
-            }
-        }
-        async function atualizarDados(m=false) { if(m)setCarregando(true); const ok = await carregarDadosDoGoogle(); if(m){setCarregando(false); redefinirPagina(); if(ok) showToast("Sincronizado com sucesso!");} }
-
-        async function sincronizarAPI(payload, sucessoMsg) {
-            if (!navigator.onLine) {
-                filaSync.push({ payload, sucessoMsg }); localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
-                setEstadoSync('error', 'Offline');
-                if(sucessoMsg) showToast("Offline: Guardado local", "warning"); return false;
-            }
-            setEstadoSync('syncing', 'A gravar...');
-            try {
-                const res = await fetch(getScriptUrl(), {
-                    method: 'POST',
-                    cache: 'no-store',
-                    redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                if(data.sucesso) {
-                    if (payload.tipo === 'registo' && data.versao !== 'v3-pago') {
-                        setEstadoSync('error', 'Script Desatualizado');
-                        showToast("Atenção: O URL na Google Drive ainda está na versão antiga. Publique uma Nova Versão no Apps Script!", "error");
-                        return false;
-                    }
-                    setEstadoSync('synced', 'Sincronizado');
-                    if(sucessoMsg) showToast(sucessoMsg);
-                    return true;
-                } else {
-                    setEstadoSync('error', 'Erro Nuvem');
-                    showToast("Erro: " + (data.erro || "Falha ao gravar"), "error");
-                    return false;
-                }
-            } catch(e) { 
-                filaSync.push({ payload, sucessoMsg }); localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
-                setEstadoSync('error', 'Erro Rede');
-                if(sucessoMsg) showToast("Sem rede. Guardado fila.", "warning"); 
-                return false;
-            }
-        }
-        window.addEventListener('online', async () => {
-            if(filaSync.length > 0) {
-                showToast("A sincronizar pendentes...", "info");
-                const pend = [...filaSync]; filaSync = []; localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
-                for (let i of pend) await sincronizarAPI(i.payload, i.sucessoMsg ? "Sincronizado!" : null);
-            }
-        });
-
-        function confirmarAcao(t, m, d, txt, cb) {
-            document.getElementById('modal-title').innerText=t; document.getElementById('modal-text').innerText=m;
-            const btn = document.getElementById('btn-confirm-action'); btn.innerText=txt; btn.style.color = d ? 'var(--danger)' : 'var(--primary)';
-            btn.onclick = () => { fecharModal('modal-confirm'); cb(); };
-            document.getElementById('modal-confirm').classList.add('show');
-        }
-
-        // ======================= LÓGICA HORAS, DUPLICAR & MODAL EDIÇÃO =======================
         function atualizarVisualCheckboxPago() {
             const chk = document.getElementById('registo_pago');
             const box = document.getElementById('box_pago_form');
@@ -1438,19 +1171,40 @@
             lbl.innerText = chk.checked ? 'Pago' : 'Por Pagar';
         }
 
-        function formatHora(h) { 
-            if(!h) return '--:--'; const s=String(h);
-            if(s.includes('T')) { const dt=new Date(s); if(!isNaN(dt.getTime())) return dt.getHours().toString().padStart(2,'0')+':'+dt.getMinutes().toString().padStart(2,'0'); } 
-            return s.substring(0,5); 
+        function calcDiferenca(i, f) {
+            const [hI, mI] = i.split(':').map(Number), [hF, mF] = f.split(':').map(Number);
+            let tot = (hF * 60 + mF) - (hI * 60 + mI);
+            if (tot < 0) tot += 24 * 60;
+            const h = Math.floor(tot / 60);
+            return { texto: `${h}h ${(tot % 60).toString().padStart(2, '0')}m`, mins: tot, dec: h + ((tot % 60) / 60) };
         }
-        function calcDiferenca(i, f) { const [hI,mI]=i.split(':').map(Number), [hF,mF]=f.split(':').map(Number); let tot=(hF*60+mF)-(hI*60+mI); if(tot<0)tot+=24*60; const h=Math.floor(tot/60); return { texto:`${h}h ${(tot%60).toString().padStart(2,'0')}m`, mins:tot, dec:h+((tot%60)/60) }; }
 
         function atualizarFiltros() {
-            const cls = [...new Set(registos.map(r=>r.cliente).filter(c=>c))].sort();
-            document.getElementById('lista_clientes').innerHTML = cls.map(c=>`<option value="${c}">`).join('');
-            const sC = document.getElementById('filtro_cliente'); const valC = sC.value; sC.innerHTML = '<option value="todos">Cliente: Todos</option>' + cls.map(c=>`<option value="${c}">${c}</option>`).join(''); if(cls.includes(valC)) sC.value = valC;
-            const mss = [...new Set(registos.map(r=>r.data?String(r.data).substring(0,7):''))].filter(m=>m).sort().reverse();
-            const sM = document.getElementById('filtro_mes'); const valM = sM.value; sM.innerHTML = '<option value="todos">Mês: Todos</option>' + mss.map(m=>{ const [a, ms]=m.split('-'); return `<option value="${m}">${NOME_MESES[parseInt(ms)-1]} ${a}</option>`; }).join(''); if(mss.includes(valM)) sM.value = valM;
+            const cls = [...new Set(registos.map(r => r.cliente).filter(c => c))].sort();
+            document.getElementById('lista_clientes').innerHTML = cls.map(c => `<option value="${c}">`).join('');
+            
+            const sC = document.getElementById('filtro_cliente'); const valC = sC.value;
+            sC.innerHTML = '<option value="todos">Hospital: Todos</option>' + cls.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (cls.includes(valC)) sC.value = valC;
+
+            const pdfC = document.getElementById('pdf_cliente');
+            if (pdfC) {
+                const valPdfC = pdfC.value;
+                pdfC.innerHTML = '<option value="todos">Todos os Hospitais / Clientes</option>' + cls.map(c => `<option value="${c}">${c}</option>`).join('');
+                if (cls.includes(valPdfC)) pdfC.value = valPdfC;
+            }
+
+            const mss = [...new Set(registos.map(r => r.data ? String(r.data).substring(0, 7) : ''))].filter(m => m).sort().reverse();
+            const sM = document.getElementById('filtro_mes'); const valM = sM.value;
+            sM.innerHTML = '<option value="todos">Mês: Todos</option>' + mss.map(m => { const [a, ms] = m.split('-'); return `<option value="${m}">${NOME_MESES[parseInt(ms) - 1]} ${a}</option>`; }).join('');
+            if (mss.includes(valM)) sM.value = valM;
+
+            const pdfM = document.getElementById('pdf_mes');
+            if (pdfM) {
+                const valPdfM = pdfM.value;
+                pdfM.innerHTML = '<option value="todos">Todos os Meses</option>' + mss.map(m => { const [a, ms] = m.split('-'); return `<option value="${m}">${NOME_MESES[parseInt(ms) - 1]} ${a}</option>`; }).join('');
+                if (mss.includes(valPdfM)) pdfM.value = valPdfM;
+            }
 
             const anos = [...new Set(registos.map(r => r.data ? String(r.data).substring(0, 4) : ''))].filter(a => a).sort().reverse();
             const sA = document.getElementById('filtro_ano_estatistica');
@@ -1459,6 +1213,7 @@
                 sA.innerHTML = '<option value="todos">Ano: Todos</option>' + anos.map(a => `<option value="${a}">Ano: ${a}</option>`).join('');
                 if (anos.includes(valA)) sA.value = valA;
             }
+            atualizarResumoConfigPDF();
         }
 
         function getRegistosFiltrados() {
@@ -1468,47 +1223,46 @@
             const q = (document.getElementById('filtro_pesquisa').value || '').trim().toLowerCase();
 
             return [...registos]
-                .sort((a,b)=>new Date(b.data)-new Date(a.data))
+                .sort((a, b) => new Date(b.data) - new Date(a.data))
                 .filter(r => {
-                    if (fM !== 'todos' && (!r.data || String(r.data).substring(0,7) !== fM)) return false;
+                    if (fM !== 'todos' && (!r.data || String(r.data).substring(0, 7) !== fM)) return false;
                     if (fC !== 'todos' && r.cliente !== fC) return false;
                     const pago = isRegistoPago(r);
                     if (fP === 'pago' && !pago) return false;
                     if (fP === 'pendente' && pago) return false;
                     if (q) {
                         const dBr = r.data ? String(r.data).split('-').reverse().join('/') : '';
-                        const hay = `${r.cliente || ''} ${dBr} ${formatHora(r.inicio)} ${formatHora(r.fim)}`.toLowerCase();
+                        const hay = `${r.cliente} ${dBr} ${r.inicio} ${r.fim}`.toLowerCase();
                         if (!hay.includes(q)) return false;
                     }
                     return true;
                 });
         }
 
-        function redefinirPagina() { paginaAtual=1; renderizarTabelaRegistos(); renderizarDespesas(); renderizarAgenda(); }
-        function mudarPagina(d) { paginaAtual+=d; renderizarTabelaRegistos(); document.getElementById('main-scroll-area').scrollTop=0; }
+        function redefinirPagina() { paginaAtual = 1; renderizarTabelaRegistos(); renderizarDespesas(); renderizarAgenda(); }
+        function mudarPagina(d) { paginaAtual += d; renderizarTabelaRegistos(); }
 
         function renderizarTabelaRegistos() {
             const tb = document.getElementById('tabela_registos'); tb.innerHTML = '';
             const todos = getRegistosFiltrados();
-            
-            let sMin=0, sVal=0, sPago=0, sPendente=0;
-            const dias=new Set(); 
+
+            let sMin = 0, sVal = 0, sPago = 0, sPendente = 0;
+            const dias = new Set();
             todos.forEach(r => {
-                if(r.data) dias.add(r.data);
-                sMin += parseInt(r.minutosTotais||0);
-                const val = parseFloat(r.valorGasto||0);
+                if (r.data) dias.add(r.data);
+                sMin += parseInt(r.minutosTotais || 0);
+                const val = parseFloat(r.valorGasto || 0);
                 sVal += val;
                 if (isRegistoPago(r)) sPago += val;
                 else sPendente += val;
             });
 
             document.getElementById('total_dias').innerText = dias.size;
-            document.getElementById('total_horas').innerText = `${Math.floor(sMin/60)}h ${(sMin%60).toString().padStart(2,'0')}m`;
+            document.getElementById('total_horas').innerText = `${Math.floor(sMin / 60)}h ${(sMin % 60).toString().padStart(2, '0')}m`;
             document.getElementById('total_ganho').innerText = `${sVal.toFixed(2)} €`;
             document.getElementById('total_pago').innerText = `${sPago.toFixed(2)} €`;
             document.getElementById('total_pendente').innerText = `${sPendente.toFixed(2)} €`;
 
-            // Atualizar barras de progresso
             const pctPago = sVal > 0 ? Math.round((sPago / sVal) * 100) : 0;
             const pctPendente = sVal > 0 ? (100 - pctPago) : 0;
             document.getElementById('lbl_pct_pago').innerText = `${pctPago}% Pago`;
@@ -1517,79 +1271,68 @@
 
             const pctMeta = Math.min(100, Math.round((sVal / metaMensal) * 100));
             document.getElementById('bar_meta').style.width = `${pctMeta}%`;
-            
-            const totalP = Math.ceil(todos.length/ITENS_POR_PAGINA)||1; 
-            if(paginaAtual<1)paginaAtual=1; if(paginaAtual>totalP)paginaAtual=totalP;
-            document.getElementById('paginacao_info').innerText = `Pág ${paginaAtual}/${totalP}`; 
-            document.getElementById('btn_pag_ant').disabled = (paginaAtual===1); document.getElementById('btn_pag_prox').disabled = (paginaAtual===totalP);
 
-            const slice = todos.slice((paginaAtual-1)*ITENS_POR_PAGINA, paginaAtual*ITENS_POR_PAGINA);
-            if(slice.length===0) tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 20px; color:var(--text-muted);">Sem registos.</td></tr>';
-            slice.forEach(r => { 
+            const totalP = Math.ceil(todos.length / ITENS_POR_PAGINA) || 1;
+            if (paginaAtual < 1) paginaAtual = 1;
+            if (paginaAtual > totalP) paginaAtual = totalP;
+            document.getElementById('paginacao_info').innerText = `Pág ${paginaAtual}/${totalP}`;
+            document.getElementById('btn_pag_ant').disabled = (paginaAtual === 1);
+            document.getElementById('btn_pag_prox').disabled = (paginaAtual === totalP);
+
+            const slice = todos.slice((paginaAtual - 1) * ITENS_POR_PAGINA, paginaAtual * ITENS_POR_PAGINA);
+            if (slice.length === 0) tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 20px; color:var(--text-muted);">Sem registos para este filtro.</td></tr>';
+            slice.forEach(r => {
                 const dBr = r.data ? String(r.data).split('-').reverse().join('/') : '--';
                 const pago = isRegistoPago(r);
-                const idEscapado = String(r.id).replace(/'/g, "\\'");
                 const badgeHtml = pago
-                    ? `<button type="button" class="badge-pago pago" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Por Pagar"><i class="fa-solid fa-circle-check"></i> Pago</button>`
-                    : `<button type="button" class="badge-pago pendente" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Pago"><i class="fa-regular fa-clock"></i> Por Pagar</button>`;
+                    ? `<button type="button" class="badge-pago pago" onclick="alternarPagoRegisto('${r.id}')" title="Clique para marcar como Por Pagar"><i class="fa-solid fa-circle-check"></i> Pago</button>`
+                    : `<button type="button" class="badge-pago pendente" onclick="alternarPagoRegisto('${r.id}')" title="Clique para marcar como Pago"><i class="fa-regular fa-clock"></i> Por Pagar</button>`;
 
                 tb.innerHTML += `<tr>
                     <td data-label="Data">${dBr}</td>
-                    <td data-label="Cliente"><strong>${r.cliente||'--'}</strong></td>
-                    <td data-label="Início">${formatHora(r.inicio)}</td>
-                    <td data-label="Fim">${formatHora(r.fim)}</td>
+                    <td data-label="Cliente"><strong>${r.cliente || '--'}</strong></td>
+                    <td data-label="Início">${r.inicio}</td>
+                    <td data-label="Fim">${r.fim}</td>
                     <td data-label="Duração"><span style="background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:12px; font-weight: 500; font-size:0.8rem;">${r.duracaoTexto}</span></td>
                     <td data-label="Val/h">${parseFloat(r.taxaUsada).toFixed(2)}€</td>
                     <td data-label="Total" style="font-weight:600;">${parseFloat(r.valorGasto).toFixed(2)}€</td>
                     <td data-label="Estado">${badgeHtml}</td>
                     <td class="action-btns">
-                        <button class="icon-action-btn dup-btn" onclick="duplicarRegisto('${idEscapado}')" title="Duplicar turno para hoje"><i class="fa-regular fa-copy"></i></button>
-                        <button class="icon-action-btn edit-btn" onclick="abrirModalEdicao('${idEscapado}')" title="Editar turno"><i class="fa-solid fa-pen"></i></button>
-                        <button class="icon-action-btn delete-btn" onclick="apagarAPI('${idEscapado}')" title="Apagar"><i class="fa-solid fa-trash"></i></button>
+                        <button class="icon-action-btn dup-btn" onclick="duplicarRegisto('${r.id}')" title="Duplicar turno para hoje"><i class="fa-regular fa-copy"></i></button>
+                        <button class="icon-action-btn edit-btn" onclick="abrirModalEdicao('${r.id}')" title="Editar turno"><i class="fa-solid fa-pen"></i></button>
+                        <button class="icon-action-btn delete-btn" onclick="apagarRegisto('${r.id}')" title="Apagar"><i class="fa-solid fa-trash"></i></button>
                     </td>
-                </tr>`; 
+                </tr>`;
             });
             calcularFinancas();
             renderizarCarrosselMes('container-data-horas', 'data');
+            atualizarResumoConfigPDF();
         }
 
-        async function alternarPagoRegisto(id) {
+        function alternarPagoRegisto(id) {
             const idx = registos.findIndex(x => String(x.id) === String(id));
             if (idx === -1) return;
-            const estadoAnterior = isRegistoPago(registos[idx]);
-            registos[idx].pago = !estadoAnterior;
+            registos[idx].pago = !isRegistoPago(registos[idx]);
             renderizarTabelaRegistos();
-            const r = { ...registos[idx] };
-            const ok = await sincronizarAPI(
-                { pin: pinApp, tipo: 'registo', ...r },
-                r.pago ? "Turno marcado como Pago!" : "Turno marcado como Por Pagar"
-            );
-            if (!ok && navigator.onLine) {
-                registos[idx].pago = estadoAnterior;
-                renderizarTabelaRegistos();
-            }
+            simularSincronizacao();
+            showToast(registos[idx].pago ? "Turno marcado como Pago!" : "Turno marcado como Por Pagar", registos[idx].pago ? "success" : "warning");
         }
 
-        async function duplicarRegisto(id) {
+        function duplicarRegisto(id) {
             const orig = registos.find(x => String(x.id) === String(id));
             if (!orig) return;
             const hojeStr = formatLocalYYYYMMDD(new Date());
             const copia = {
-                id: 'R_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+                ...orig,
+                id: 'R_' + Date.now(),
                 data: hojeStr,
-                cliente: orig.cliente || '',
-                inicio: formatHora(orig.inicio),
-                fim: formatHora(orig.fim),
-                duracaoTexto: orig.duracaoTexto,
-                minutosTotais: orig.minutosTotais,
-                taxaUsada: orig.taxaUsada,
-                valorGasto: orig.valorGasto,
                 pago: false
             };
             registos.unshift(copia);
             atualizarFiltros();
             renderizarTabelaRegistos();
-            await sincronizarAPI({ pin: pinApp, tipo: 'registo', ...copia }, `Turno duplicado para hoje (${copia.cliente || 'Sem Cliente'})!`);
+            simularSincronizacao();
+            showToast(`Turno duplicado para hoje (${orig.cliente})!`);
         }
 
         function abrirModalEdicao(id) {
@@ -1598,15 +1341,15 @@
             document.getElementById('edit_id').value = r.id;
             document.getElementById('edit_data').value = r.data;
             document.getElementById('edit_cliente').value = r.cliente || '';
-            document.getElementById('edit_inicio').value = formatHora(r.inicio);
-            document.getElementById('edit_fim').value = formatHora(r.fim);
+            document.getElementById('edit_inicio').value = r.inicio;
+            document.getElementById('edit_fim').value = r.fim;
             document.getElementById('edit_taxa').value = r.taxaUsada;
             document.getElementById('edit_pago').checked = isRegistoPago(r);
             atualizarVisualCheckboxEdit();
             document.getElementById('modal-editar-registo').classList.add('show');
         }
 
-        async function guardarEdicaoModal() {
+        function guardarEdicaoModal() {
             const id = document.getElementById('edit_id').value;
             const d = document.getElementById('edit_data').value;
             const cli = document.getElementById('edit_cliente').value.trim();
@@ -1621,17 +1364,17 @@
             }
             const c = calcDiferenca(i, f);
             const ix = registos.findIndex(x => String(x.id) === String(id));
-            const atualizado = {
-                id: id, data: d, cliente: cli, inicio: i, fim: f,
-                duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec * t, pago: pago
-            };
             if (ix !== -1) {
-                registos[ix] = atualizado;
+                registos[ix] = {
+                    id: id, data: d, cliente: cli || 'Sem Cliente', inicio: i, fim: f,
+                    duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec * t, pago: pago
+                };
             }
             fecharModal('modal-editar-registo');
             atualizarFiltros();
             renderizarTabelaRegistos();
-            await sincronizarAPI({ pin: pinApp, tipo: 'registo', ...atualizado }, "Turno atualizado!");
+            simularSincronizacao();
+            showToast("Turno atualizado!");
         }
 
         function pedirMarcarFiltradosPagos() {
@@ -1641,166 +1384,123 @@
                 return;
             }
             const totalValor = pendentes.reduce((acc, r) => acc + parseFloat(r.valorGasto || 0), 0);
-            confirmarAcao(
-                "Marcar Turnos como Pagos",
-                `Pretende marcar ${pendentes.length} turno(s) (${totalValor.toFixed(2)} €) como Pagos?`,
-                false,
-                "Marcar Pagos",
-                async () => {
-                    for (const r of pendentes) {
-                        r.pago = true;
-                    }
-                    renderizarTabelaRegistos();
-                    for (const r of pendentes) {
-                        await sincronizarAPI({ pin: pinApp, tipo: 'registo', ...r }, null);
-                    }
-                    showToast(`${pendentes.length} turno(s) marcados como Pagos!`);
-                }
-            );
+            document.getElementById('modal-title').innerText = "Marcar Turnos como Pagos";
+            document.getElementById('modal-text').innerText = `Pretende marcar ${pendentes.length} turno(s) (${totalValor.toFixed(2)} €) como Pagos?`;
+            const btn = document.getElementById('btn-confirm-action');
+            btn.innerText = "Marcar Pagos";
+            btn.style.color = "var(--secondary)";
+            btn.onclick = () => {
+                fecharModal('modal-confirm');
+                pendentes.forEach(r => { r.pago = true; });
+                renderizarTabelaRegistos();
+                simularSincronizacao();
+                showToast(`${pendentes.length} turno(s) marcados como Pagos!`);
+            };
+            document.getElementById('modal-confirm').classList.add('show');
         }
 
-        async function adicionarRegisto() {
-            const d=document.getElementById('data').value, cli=document.getElementById('cliente').value.trim(), i=document.getElementById('hora_inicio').value, f=document.getElementById('hora_fim').value, t=parseFloat(document.getElementById('taxa_hora').value); 
+        function adicionarRegisto() {
+            const d = document.getElementById('data').value;
+            const cli = document.getElementById('cliente').value.trim();
+            const i = document.getElementById('hora_inicio').value;
+            const f = document.getElementById('hora_fim').value;
+            const t = parseFloat(document.getElementById('taxa_hora').value);
             const pago = document.getElementById('registo_pago').checked;
-            if(!d||!i||!f||isNaN(t)){showToast("Preencha data, horas e preço/hora", "error");return;} 
-            
-            let sobrep = false;
-            for(let r of registos) if(r.data===d && i<formatHora(r.fim) && f>formatHora(r.inicio)) sobrep=true;
-            if(sobrep) showToast("Aviso: Sobreposição de horas neste dia", "warning");
 
-            const c = calcDiferenca(i,f); const id = 'R_'+Date.now()+'_'+Math.random().toString(36).substring(2,6);
-            const novo = { id: id, data: d, cliente: cli, inicio: i, fim: f, duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec*t, pago: pago };
-            
+            if (!d || !i || !f || isNaN(t)) {
+                showToast("Preencha data, horas e preço/hora", "error");
+                return;
+            }
+
+            const c = calcDiferenca(i, f);
+            const novo = {
+                id: 'R_' + Date.now(), data: d, cliente: cli || 'Sem Cliente', inicio: i, fim: f,
+                duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec * t, pago: pago
+            };
+
             registos.unshift(novo);
             document.getElementById('registo_pago').checked = false;
             atualizarVisualCheckboxPago();
             atualizarFiltros();
             renderizarTabelaRegistos();
-            localStorage.setItem('taxa_hora_guardada', t);
-            sincronizarAPI({ pin: pinApp, tipo: 'registo', ...novo }, "Guardado!");
+            simularSincronizacao();
+            showToast("Novo turno registado!");
+        }
+
+        function apagarRegisto(id) {
+            registos = registos.filter(x => x.id !== id);
+            atualizarFiltros();
+            renderizarTabelaRegistos();
+            showToast("Registo removido", "info");
         }
 
         function calcularFinancas() {
-            const fM = document.getElementById('filtro_mes').value; let df = despesasRegistadas; if(fM!=='todos') df = df.filter(d=>d.data&&String(d.data).substring(0,7)===fM);
-            const rR = df.reduce((s,d)=>s+parseFloat(d.valor||0),0); document.getElementById('f_despesas_totais').innerText = rR.toFixed(2)+' €';
-            const b = parseFloat(document.getElementById('total_ganho').innerText)||0; const txIRS = (parseFloat(document.getElementById('inp_irs').value)||0)/100; const txSS = (parseFloat(document.getElementById('inp_ss').value)||0)/100;
-            const tImp = b*(txIRS+txSS);
+            const fM = document.getElementById('filtro_mes').value;
+            let df = despesasRegistadas;
+            if (fM !== 'todos') df = df.filter(d => d.data && String(d.data).substring(0, 7) === fM);
+            const rR = df.reduce((s, d) => s + parseFloat(d.valor || 0), 0);
+            document.getElementById('f_despesas_totais').innerText = rR.toFixed(2) + ' €';
+            const b = parseFloat(document.getElementById('total_ganho').innerText) || 0;
+            const txIRS = (parseFloat(document.getElementById('inp_irs').value) || 0) / 100;
+            const txSS = (parseFloat(document.getElementById('inp_ss').value) || 0) / 100;
+            const tImp = b * (txIRS + txSS);
             const liquido = b - rR - tImp;
-            document.getElementById('f_impostos').innerText = tImp.toFixed(2)+' €';
-            document.getElementById('f_liquido').innerText = liquido.toFixed(2)+' €';
-            document.getElementById('resumo_liquido_topo').innerText = liquido.toFixed(2)+' €';
-            localStorage.setItem('tx_irs', document.getElementById('inp_irs').value); localStorage.setItem('tx_ss', document.getElementById('inp_ss').value);
+            document.getElementById('f_impostos').innerText = tImp.toFixed(2) + ' €';
+            document.getElementById('f_liquido').innerText = liquido.toFixed(2) + ' €';
+            document.getElementById('resumo_liquido_topo').innerText = liquido.toFixed(2) + ' €';
         }
 
-        // ======================= DESPESAS =======================
+        // ======================= DESPESAS & AGENDA =======================
         function renderizarDespesas() {
-            const tb = document.getElementById('tabela_despesas'); tb.innerHTML='';
-            let ods = [...despesasRegistadas].sort((a,b)=>new Date(b.data)-new Date(a.data));
-            if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 20px; color:var(--text-muted);">Sem despesas.</td></tr>';
-            ods.forEach(d => { const dBr = d.data?String(d.data).split('-').reverse().join('/'):'--'; tb.innerHTML+=`<tr><td data-label="Data">${dBr}</td><td data-label="Cat">${d.categoria}</td><td data-label="Desc">${d.descricao}</td><td data-label="Valor" style="color:var(--danger); font-weight:600;">${parseFloat(d.valor).toFixed(2)}€</td><td class="action-btns"><button class="icon-action-btn edit-btn" onclick="editarDespesa('${d.id}')"><i class="fa-solid fa-pen"></i></button><button class="icon-action-btn delete-btn" onclick="apagarAPI('${d.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`; });
+            const tb = document.getElementById('tabela_despesas'); tb.innerHTML = '';
+            despesasRegistadas.forEach(d => {
+                const dBr = d.data ? String(d.data).split('-').reverse().join('/') : '--';
+                tb.innerHTML += `<tr><td data-label="Data">${dBr}</td><td data-label="Cat">${d.categoria}</td><td data-label="Desc">${d.descricao}</td><td data-label="Valor" style="color:var(--danger); font-weight:600;">${parseFloat(d.valor).toFixed(2)}€</td><td class="action-btns"><button class="icon-action-btn delete-btn" onclick="despesasRegistadas=despesasRegistadas.filter(x=>x.id!=='${d.id}'); renderizarDespesas(); calcularFinancas();"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+            });
         }
+
         function guardarDespesa() {
-            const d=document.getElementById('d_data').value, cat=document.getElementById('d_categoria').value, desc=document.getElementById('d_descricao').value, val=parseFloat(document.getElementById('d_valor').value); 
-            if(!d || isNaN(val)) { showToast("Preencha data e valor", "error"); return; } 
-            const id = idEmEdicaoDespesa || 'D_'+Date.now(); const nova = { id: id, data: d, categoria: cat, descricao: desc, valor: val };
-            if(idEmEdicaoDespesa){ const ix=despesasRegistadas.findIndex(x=>x.id===idEmEdicaoDespesa); if(ix!==-1)despesasRegistadas[ix]=nova; } else despesasRegistadas.unshift(nova);
-            cancelarEdicaoDespesa(); renderizarDespesas(); calcularFinancas(); sincronizarAPI({ pin: pinApp, tipo: 'despesa', ...nova }, "Guardado!");
+            const d = document.getElementById('d_data').value;
+            const cat = document.getElementById('d_categoria').value;
+            const desc = document.getElementById('d_descricao').value || cat;
+            const val = parseFloat(document.getElementById('d_valor').value);
+            if (!d || isNaN(val)) { showToast("Preencha o valor da despesa", "error"); return; }
+            despesasRegistadas.unshift({ id: 'D_' + Date.now(), data: d, categoria: cat, descricao: desc, valor: val });
+            document.getElementById('d_valor').value = '';
+            document.getElementById('d_descricao').value = '';
+            renderizarDespesas();
+            calcularFinancas();
+            showToast("Despesa adicionada!");
         }
-        function editarDespesa(id) {
-            const d = despesasRegistadas.find(x=>x.id===id); if(!d)return; idEmEdicaoDespesa = id;
-            document.getElementById('titulo_form_despesa').innerHTML = 'A Editar Despesa'; document.getElementById('d_data').value = d.data; 
-            const p = d.data.split('-'); renderizarCarrosselMes('container-data-despesas', 'd_data', new Date(p[0], p[1]-1, p[2])); 
-            document.getElementById('d_categoria').value=d.categoria; document.getElementById('d_descricao').value=d.descricao; document.getElementById('d_valor').value=d.valor;
-            document.getElementById('btn_cancelar_despesa').style.display='block'; 
-            setTimeout(() => { document.getElementById('cartao_form_despesa').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
-        }
-        function cancelarEdicaoDespesa() { idEmEdicaoDespesa=null; document.getElementById('titulo_form_despesa').innerHTML='<i class="fa-solid fa-receipt" style="color: var(--danger); margin-right: 6px;"></i>Nova Despesa'; document.getElementById('btn_cancelar_despesa').style.display='none'; document.getElementById('d_valor').value=''; document.getElementById('d_descricao').value=''; irParaHoje('container-data-despesas', 'd_data'); }
 
-        // ======================= AGENDA =======================
         function renderizarAgenda() {
-            const tb = document.getElementById('tabela_agenda'); tb.innerHTML='';
-            let ods = [...agendaRegistada].sort((a,b)=>new Date(a.data)-new Date(b.data));
-            if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 20px; color:var(--text-muted);">Agenda vazia.</td></tr>';
-            ods.forEach(a => { 
-                const dBr = a.data?String(a.data).split('-').reverse().join('/'):'--'; 
-                tb.innerHTML+=`<tr><td data-label="Data">${dBr}</td><td data-label="Início">${formatHora(a.horaInicio)}</td><td data-label="Fim">${formatHora(a.horaFim)}</td><td data-label="Evento"><strong>${a.titulo}</strong></td><td class="action-btns"><button class="icon-action-btn edit-btn" onclick="editarAgenda('${a.id}')"><i class="fa-solid fa-pen"></i></button><button class="icon-action-btn delete-btn" onclick="apagarAPI('${a.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`; 
-            });
-        }
-        function guardarAgenda() {
-            const d=document.getElementById('a_data').value, hi=document.getElementById('a_hora_inicio').value, hf=document.getElementById('a_hora_fim').value, t=document.getElementById('a_titulo').value, rec=document.getElementById('a_recorrencia').value;
-            if(!d || !t) { showToast("Preencha data e título", "error"); return; }
-            const id = idEmEdicaoAgenda || 'A_'+Date.now(); const novo = { id: id, data: d, horaInicio: hi, horaFim: hf, titulo: t };
-            if(idEmEdicaoAgenda){ const ix=agendaRegistada.findIndex(x=>x.id===idEmEdicaoAgenda); if(ix!==-1)agendaRegistada[ix]=novo; } else agendaRegistada.push(novo);
-            sincronizarAPI({ pin: pinApp, tipo: 'agenda', ...novo }, "Agendado!");
-            
-            if(!idEmEdicaoAgenda && rec!=='nenhuma') {
-                const b = new Date(d); const isS = rec==='semanal'; const l = isS ? 9 : 11; 
-                for (let j=1; j<=l; j++) {
-                    let nD = new Date(b); if(isS) nD.setDate(nD.getDate()+(j*7)); else nD.setMonth(nD.getMonth()+j);
-                    const nEv = { id: 'A_'+Date.now()+j, data: formatLocalYYYYMMDD(nD), horaInicio: hi, horaFim: hf, titulo: t };
-                    agendaRegistada.push(nEv); sincronizarAPI({ pin: pinApp, tipo: 'agenda', ...nEv }, null);
-                }
-                showToast(`Repetições criadas!`, "info");
-            }
-            cancelarEdicaoAgenda(); renderizarAgenda();
-        }
-        function editarAgenda(id) {
-            const a = agendaRegistada.find(x=>x.id===id); if(!a) return; idEmEdicaoAgenda = id;
-            document.getElementById('titulo_form_agenda').innerHTML = 'A Editar Evento'; document.getElementById('a_data').value = a.data; 
-            const p = a.data.split('-'); renderizarCarrosselMes('container-data-agenda', 'a_data', new Date(p[0], p[1]-1, p[2]));
-            document.getElementById('a_hora_inicio').value=(formatHora(a.horaInicio)!=='--:--')?formatHora(a.horaInicio):''; 
-            document.getElementById('a_hora_fim').value=(formatHora(a.horaFim)!=='--:--')?formatHora(a.horaFim):''; 
-            document.getElementById('a_titulo').value=a.titulo;
-            document.getElementById('btn_cancelar_agenda').style.display='block'; document.getElementById('a_recorrencia_group').style.display='none';
-            setTimeout(() => { document.getElementById('cartao_form_agenda').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
-        }
-        function cancelarEdicaoAgenda() { idEmEdicaoAgenda=null; document.getElementById('titulo_form_agenda').innerHTML='<i class="fa-regular fa-calendar-alt" style="color: var(--warning); margin-right: 6px;"></i>Novo Evento'; document.getElementById('btn_cancelar_agenda').style.display='none'; document.getElementById('a_hora_inicio').value=''; document.getElementById('a_hora_fim').value=''; document.getElementById('a_titulo').value=''; document.getElementById('a_recorrencia_group').style.display='block'; document.getElementById('a_recorrencia').value='nenhuma'; irParaHoje('container-data-agenda', 'a_data'); }
-
-        // ======================= APAGAR GERAL =======================
-        function apagarAPI(id) {
-            confirmarAcao("Eliminar", `Pretende apagar permanentemente?`, true, "Apagar", () => {
-                registos = registos.filter(x=>String(x.id)!==String(id));
-                despesasRegistadas = despesasRegistadas.filter(x=>String(x.id)!==String(id));
-                agendaRegistada = agendaRegistada.filter(x=>String(x.id)!==String(id));
-                atualizarFiltros();
-                redefinirPagina();
-                if(!navigator.onLine){ showToast("Apagado localmente", "warning"); fetch(`${getScriptUrl()}?apagar=${encodeURIComponent(id)}&pin=${encodeURIComponent(pinApp)}&nocache=${Date.now()}`, { redirect: 'follow' }).catch(()=>{}); } 
-                else { fetch(`${getScriptUrl()}?apagar=${encodeURIComponent(id)}&pin=${encodeURIComponent(pinApp)}&nocache=${Date.now()}`, { redirect: 'follow' }).then(()=>showToast("Eliminado")).catch(()=>showToast("Pendente", "warning")); }
+            const tb = document.getElementById('tabela_agenda'); tb.innerHTML = '';
+            agendaRegistada.forEach(a => {
+                const dBr = a.data ? String(a.data).split('-').reverse().join('/') : '--';
+                tb.innerHTML += `<tr><td data-label="Data">${dBr}</td><td data-label="Início">${a.horaInicio}</td><td data-label="Fim">${a.horaFim}</td><td data-label="Evento"><strong>${a.titulo}</strong></td><td class="action-btns"><button class="icon-action-btn delete-btn" onclick="agendaRegistada=agendaRegistada.filter(x=>x.id!=='${a.id}'); renderizarAgenda();"><i class="fa-solid fa-trash"></i></button></td></tr>`;
             });
         }
 
-        // ======================= ESTATÍSTICAS E GRÁFICOS AVANÇADOS =======================
-        function gerarGraficosGerais() { 
-            if(chartRecebimentosInst) chartRecebimentosInst.destroy();
-            if(chartClientesInst) chartClientesInst.destroy(); 
-            if(chartMediaHoraInst) chartMediaHoraInst.destroy();
-            if(chartMesesInst) chartMesesInst.destroy(); 
-            if(chartDespesasInst) chartDespesasInst.destroy(); 
+        // ======================= GRÁFICOS AVANÇADOS =======================
+        function gerarGraficosGerais() {
+            if (chartRecebimentosInst) chartRecebimentosInst.destroy();
+            if (chartClientesInst) chartClientesInst.destroy();
+            if (chartMediaHoraInst) chartMediaHoraInst.destroy();
 
-            const rootStyle = getComputedStyle(document.documentElement);
-            const isDark = document.body.className!=='tema-minimal' && document.body.className!=='tema-rustico' && document.documentElement.getAttribute('data-theme')==='dark';
-            const corTexto = isDark ? '#FFFFFF' : '#1C1C1E';
-            const corBlue = rootStyle.getPropertyValue('--primary').trim();
-            const corGrid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            Chart.defaults.color = isDark ? '#FFFFFF' : '#1C1C1E';
             const anoFiltro = document.getElementById('filtro_ano_estatistica').value;
-            
-            Chart.defaults.color = corTexto;
-            Chart.defaults.font.family = rootStyle.getPropertyValue('--font-family');
 
-            const dadosFiltrados = registos.filter(r => anoFiltro === 'todos' || (r.data && String(r.data).startsWith(anoFiltro)));
-            const despesasFiltradas = despesasRegistadas.filter(d => anoFiltro === 'todos' || (d.data && String(d.data).startsWith(anoFiltro)));
+            const dadosFiltrados = registos.filter(r => anoFiltro === 'todos' || (r.data && r.data.startsWith(anoFiltro)));
 
-            // 1. Gráfico Pago vs Por Receber por Mês
             const porMes = {};
-            const horasPorMes = {};
             dadosFiltrados.forEach(r => {
-                const m = r.data ? String(r.data).substring(0, 7) : null;
+                const m = r.data ? r.data.substring(0, 7) : null;
                 if (!m) return;
                 if (!porMes[m]) porMes[m] = { pago: 0, pendente: 0 };
                 const v = parseFloat(r.valorGasto || 0);
                 if (isRegistoPago(r)) porMes[m].pago += v;
                 else porMes[m].pendente += v;
-                horasPorMes[m] = (horasPorMes[m] || 0) + (parseInt(r.minutosTotais || 0) / 60);
             });
             const mesesOrdenados = Object.keys(porMes).sort();
             const labelsMeses = mesesOrdenados.map(m => {
@@ -1811,38 +1511,34 @@
             chartRecebimentosInst = new Chart(document.getElementById('graficoRecebimentos'), {
                 type: 'bar',
                 data: {
-                    labels: labelsMeses.length ? labelsMeses : ['Sem Dados'],
+                    labels: labelsMeses,
                     datasets: [
-                        { label: 'Já Pago (€)', data: mesesOrdenados.length ? mesesOrdenados.map(m => porMes[m].pago) : [0], backgroundColor: '#34C759', borderRadius: 6 },
-                        { label: 'Por Receber (€)', data: mesesOrdenados.length ? mesesOrdenados.map(m => porMes[m].pendente) : [0], backgroundColor: '#FF9500', borderRadius: 6 }
+                        { label: 'Já Pago (€)', data: mesesOrdenados.map(m => porMes[m].pago), backgroundColor: '#34C759', borderRadius: 6 },
+                        { label: 'Por Receber (€)', data: mesesOrdenados.map(m => porMes[m].pendente), backgroundColor: '#FF9500', borderRadius: 6 }
                     ]
                 },
                 options: {
                     maintainAspectRatio: false,
-                    scales: {
-                        x: { stacked: true, grid: { display: false } },
-                        y: { stacked: true, beginAtZero: true, grid: { color: corGrid } }
-                    },
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
                     plugins: { legend: { position: 'bottom' } }
                 }
             });
 
-            // 2. Volume & Média/Hora por Cliente
             const porCliente = {};
             dadosFiltrados.forEach(r => {
-                const c = r.cliente || 'S/ Nome';
+                const c = r.cliente || 'Sem Cliente';
                 if (!porCliente[c]) porCliente[c] = { total: 0, mins: 0 };
                 porCliente[c].total += parseFloat(r.valorGasto || 0);
                 porCliente[c].mins += parseInt(r.minutosTotais || 0);
             });
             const clientes = Object.keys(porCliente);
-            const pal = [corBlue, '#34C759', '#FF9500', '#AF52DE', '#FF3B30', '#FF2D55'];
+            const pal = ['#007AFF', '#34C759', '#FF9500', '#AF52DE', '#FF3B30'];
 
             chartClientesInst = new Chart(document.getElementById('graficoClientes'), {
                 type: 'doughnut',
                 data: {
-                    labels: clientes.length ? clientes : ['Sem Dados'],
-                    datasets: [{ data: clientes.length ? clientes.map(c => porCliente[c].total) : [1], backgroundColor: pal, borderWidth: 0 }]
+                    labels: clientes,
+                    datasets: [{ data: clientes.map(c => porCliente[c].total), backgroundColor: pal, borderWidth: 0 }]
                 },
                 options: { maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
             });
@@ -1850,100 +1546,278 @@
             chartMediaHoraInst = new Chart(document.getElementById('graficoMediaHora'), {
                 type: 'bar',
                 data: {
-                    labels: clientes.length ? clientes : ['Sem Dados'],
+                    labels: clientes,
                     datasets: [{
                         label: 'Média €/hora',
-                        data: clientes.length ? clientes.map(c => porCliente[c].mins > 0 ? +(porCliente[c].total / (porCliente[c].mins / 60)).toFixed(2) : 0) : [0],
-                        backgroundColor: corBlue,
+                        data: clientes.map(c => porCliente[c].mins > 0 ? +(porCliente[c].total / (porCliente[c].mins / 60)).toFixed(2) : 0),
+                        backgroundColor: '#007AFF',
                         borderRadius: 6
                     }]
                 },
                 options: {
                     indexAxis: 'y',
                     maintainAspectRatio: false,
-                    scales: { x: { beginAtZero: true, grid: { color: corGrid } }, y: { grid: { display: false } } },
+                    scales: { x: { beginAtZero: true } },
                     plugins: { legend: { display: false } }
                 }
             });
-
-            // 3. Horas por Mês & Despesas
-            chartMesesInst = new Chart(document.getElementById('graficoMeses'), {
-                type: 'bar',
-                data: {
-                    labels: labelsMeses.length ? labelsMeses : ['Sem Dados'],
-                    datasets: [{ label: 'Horas Gastas', data: mesesOrdenados.length ? mesesOrdenados.map(m => +horasPorMes[m].toFixed(2)) : [0], backgroundColor: corBlue, borderRadius: 6 }]
-                },
-                options: { maintainAspectRatio: false, scales: { y: { grid: { color: corGrid } }, x: { grid: { display: false } } } }
-            });
-
-            let grcat = {};
-            despesasFiltradas.forEach(x => grcat[x.categoria || 'Outras'] = (grcat[x.categoria || 'Outras'] || 0) + parseFloat(x.valor || 0));
-            chartDespesasInst = new Chart(document.getElementById('graficoDespesas'), {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(grcat).length ? Object.keys(grcat) : ['Sem Dados'],
-                    datasets: [{ data: Object.values(grcat).length ? Object.values(grcat) : [1], backgroundColor: pal, borderWidth: 0 }]
-                },
-                options: { maintainAspectRatio: false, cutout: '68%', plugins: { legend: { position: 'bottom' } } }
-            });
         }
 
-        // ======================= EXPORTAÇÃO =======================
-        function pedirConfirmacaoCSV() {
-            confirmarAcao("Exportar Excel (CSV)", "Tem a certeza que deseja gerar um ficheiro CSV com os registos visíveis?", false, "Exportar Agora", () => {
-                iniciarBackupCSV();
-            });
+        // ======================= CONFIGURADOR DE PDF, IMPRESSÃO E EXPORTAÇÃO =======================
+        function aoMudarMesPDF() {
+            const mesVal = document.getElementById('pdf_mes').value;
+            const dIni = document.getElementById('pdf_data_inicio');
+            const dFim = document.getElementById('pdf_data_fim');
+            if (mesVal && mesVal !== 'todos') {
+                const [ano, mes] = mesVal.split('-').map(Number);
+                const ultimoDia = new Date(ano, mes, 0).getDate();
+                dIni.value = `${ano}-${String(mes).padStart(2, '0')}-01`;
+                dFim.value = `${ano}-${String(mes).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`;
+            } else {
+                dIni.value = '';
+                dFim.value = '';
+            }
+            atualizarResumoConfigPDF();
         }
 
-        function iniciarBackupCSV() { 
-            const f = getRegistosFiltrados(); if(f.length===0){showToast("Vazio", "error");return;} 
-            let c = "\uFEFFData;Cliente;Inicio;Fim;Duracao;Valor Hora;Valor;Estado\n"; 
+        function limparFiltrosPDF() {
+            document.getElementById('pdf_cliente').value = 'todos';
+            document.getElementById('pdf_mes').value = 'todos';
+            document.getElementById('pdf_pagamento').value = 'todos';
+            document.getElementById('pdf_ordem').value = 'asc';
+            document.getElementById('pdf_data_inicio').value = '';
+            document.getElementById('pdf_data_fim').value = '';
+            ['pdf_col_data', 'pdf_col_cliente', 'pdf_col_horas_io', 'pdf_col_duracao', 'pdf_col_valores', 'pdf_col_estado', 'pdf_opt_resumo'].forEach(id => {
+                document.getElementById(id).checked = true;
+            });
+            document.getElementById('pdf_opt_assinatura').checked = false;
+            atualizarResumoConfigPDF();
+            showToast("Opções do relatório repostas", "info");
+        }
+
+        function getRegistosParaPDF() {
+            const fCliente = document.getElementById('pdf_cliente').value;
+            const fMes = document.getElementById('pdf_mes').value;
+            const fPag = document.getElementById('pdf_pagamento').value;
+            const dIni = document.getElementById('pdf_data_inicio').value;
+            const dFim = document.getElementById('pdf_data_fim').value;
+            const ordem = document.getElementById('pdf_ordem').value;
+
+            return registos
+                .filter(r => {
+                    if (fCliente !== 'todos' && (r.cliente || '') !== fCliente) return false;
+                    if (fMes !== 'todos' && (!r.data || String(r.data).substring(0, 7) !== fMes)) return false;
+                    if (dIni && r.data && r.data < dIni) return false;
+                    if (dFim && r.data && r.data > dFim) return false;
+                    const pago = isRegistoPago(r);
+                    if (fPag === 'pago' && !pago) return false;
+                    if (fPag === 'pendente' && pago) return false;
+                    return true;
+                })
+                .sort((a, b) => {
+                    const cmp = String(a.data || '').localeCompare(String(b.data || '')) || String(a.inicio || '').localeCompare(String(b.inicio || ''));
+                    return ordem === 'asc' ? cmp : -cmp;
+                });
+        }
+
+        function atualizarResumoConfigPDF() {
+            const cntEl = document.getElementById('pdf_cnt_turnos');
+            if (!cntEl) return;
+            const lista = getRegistosParaPDF();
+            let mins = 0, total = 0, pago = 0, pendente = 0;
+            lista.forEach(r => {
+                mins += parseInt(r.minutosTotais || 0);
+                const v = parseFloat(r.valorGasto || 0);
+                total += v;
+                if (isRegistoPago(r)) pago += v;
+                else pendente += v;
+            });
+            cntEl.innerText = lista.length;
+            document.getElementById('pdf_cnt_horas').innerText = `${Math.floor(mins / 60)}h ${(mins % 60).toString().padStart(2, '0')}m`;
+            document.getElementById('pdf_cnt_valores').innerHTML = `Total: <strong>${total.toFixed(2)} €</strong> <span style="font-size:0.75rem; color:var(--text-muted);">(Pago: ${pago.toFixed(2)}€ | Por Pagar: ${pendente.toFixed(2)}€)</span>`;
+        }
+
+        function iniciarBackupCSV() {
+            const f = getRegistosParaPDF();
+            if (f.length === 0) { showToast("Sem registos para exportar", "error"); return; }
+            let c = "\uFEFFData;Hospital/Cliente;Entrada;Saida;Duracao;Valor Hora;Valor Total;Estado\n";
             f.forEach(r => {
-                const estado = isRegistoPago(r) ? 'Pago' : 'Por Pagar';
-                c += `${(r.data||'')};${r.cliente||''};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)};${estado}\n`;
-            }); 
-            const a = document.createElement("a"); a.href=URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download="Registos.csv"; a.click(); showToast("CSV Transferido"); 
-        }
-
-        function preVisualizarPDF() { 
-            const d = getRegistosFiltrados(); if(d.length===0){showToast("Vazio", "error");return;} 
-            const { jsPDF } = window.jspdf; const doc = new jsPDF();
-            
-            const rootStyle = getComputedStyle(document.documentElement);
-            const hexCor = rootStyle.getPropertyValue('--primary').trim();
-            doc.setFillColor(hexCor); doc.rect(0, 0, 210, 35, 'F');
-            doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("RELATÓRIO DE HORAS", 14, 22);
-            doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.text(`Emitido em: ${new Date().toLocaleDateString('pt-PT')}`, 14, 48);
-            
-            doc.autoTable({
-                startY: 55, head: [['Data', 'Cliente', 'Início', 'Fim', 'Duração', 'Valor', 'Total', 'Estado']],
-                body: d.map(r => [
-                    r.data?String(r.data).split('-').reverse().join('/'):'',
-                    r.cliente || '-',
-                    formatHora(r.inicio),
-                    formatHora(r.fim),
-                    r.duracaoTexto,
-                    parseFloat(r.taxaUsada).toFixed(2)+'€',
-                    parseFloat(r.valorGasto).toFixed(2)+'€',
-                    isRegistoPago(r) ? 'Pago' : 'Por Pagar'
-                ]),
-                theme: 'plain', headStyles: { fillColor: [242, 242, 247], textColor: [0, 0, 0], fontStyle: 'bold' },
-                styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 3.5, borderBottomWidth: 0.1, borderBottomColor: [198, 198, 200] }
+                c += `${r.data};${r.cliente};${r.inicio};${r.fim};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)};${isRegistoPago(r) ? 'Pago' : 'Por Pagar'}\n`;
             });
-            
-            const finalY = (doc.lastAutoTable.finalY || 55) + 14;
-            doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(0, 0, 0);
-            doc.text(`Total Faturado: ${document.getElementById('total_ganho').innerText}`, 14, finalY);
-            doc.setTextColor(36, 138, 61);
-            doc.text(`Já Pago: ${document.getElementById('total_pago').innerText}`, 14, finalY + 7);
-            doc.setTextColor(178, 80, 0);
-            doc.text(`Por Receber: ${document.getElementById('total_pendente').innerText}`, 14, finalY + 14);
-
-            documentoPDFFinal = doc; nomePDFFinal = "Relatorio_Horas.pdf"; 
-            document.getElementById('pdf-preview-frame').src = URL.createObjectURL(doc.output('blob')); 
-            document.getElementById('modal-pdf').classList.add('show');
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([c], { type: 'text/csv;charset=utf-8;' }));
+            a.download = "Registos_Turnos.csv";
+            a.click();
+            showToast("CSV descarregado!");
         }
-        function gravarPDFFinal() { if(documentoPDFFinal) { documentoPDFFinal.save(nomePDFFinal); fecharModal('modal-pdf'); showToast("PDF Transferido"); } }
+
+        function preVisualizarPDF(downloadDireto = false) {
+            const d = getRegistosParaPDF();
+            if (d.length === 0) {
+                showToast("Nenhum turno encontrado para os filtros escolhidos.", "error");
+                return;
+            }
+
+            const incData = document.getElementById('pdf_col_data').checked;
+            const incCliente = document.getElementById('pdf_col_cliente').checked;
+            const incHorasIO = document.getElementById('pdf_col_horas_io').checked;
+            const incDuracao = document.getElementById('pdf_col_duracao').checked;
+            const incValores = document.getElementById('pdf_col_valores').checked;
+            const incEstado = document.getElementById('pdf_col_estado').checked;
+            const incResumo = document.getElementById('pdf_opt_resumo').checked;
+            const incAssinatura = document.getElementById('pdf_opt_assinatura').checked;
+
+            const headRow = [];
+            if (incData) headRow.push('Data');
+            if (incCliente) headRow.push('Hospital / Cliente');
+            if (incHorasIO) { headRow.push('Entrada'); headRow.push('Saída'); }
+            if (incDuracao) headRow.push('Duração');
+            if (incValores) { headRow.push('Valor/h'); headRow.push('Total'); }
+            if (incEstado) headRow.push('Estado');
+
+            if (headRow.length === 0) {
+                showToast("Selecione pelo menos uma coluna para gerar o PDF.", "error");
+                return;
+            }
+
+            const bodyRows = d.map(r => {
+                const row = [];
+                if (incData) row.push(r.data.split('-').reverse().join('/'));
+                if (incCliente) row.push(r.cliente || '-');
+                if (incHorasIO) { row.push(r.inicio); row.push(r.fim); }
+                if (incDuracao) row.push(r.duracaoTexto);
+                if (incValores) { row.push(parseFloat(r.taxaUsada).toFixed(2) + ' €'); row.push(parseFloat(r.valorGasto).toFixed(2) + ' €'); }
+                if (incEstado) row.push(isRegistoPago(r) ? 'Pago' : 'Por Pagar');
+                return row;
+            });
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFillColor(0, 122, 255);
+            doc.rect(0, 0, 210, 36, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+
+            const fCliente = document.getElementById('pdf_cliente').value;
+            const tituloDoc = fCliente !== 'todos' ? `REGISTO DE TURNOS — ${fCliente.toUpperCase()}` : "RELATÓRIO DE TURNOS E HORAS";
+            doc.text(tituloDoc, 14, 18);
+
+            const fMes = document.getElementById('pdf_mes').value;
+            const fPag = document.getElementById('pdf_pagamento').value;
+            const dIni = document.getElementById('pdf_data_inicio').value;
+            const dFim = document.getElementById('pdf_data_fim').value;
+
+            let descPeriodo = "Todos os meses";
+            if (dIni && dFim) descPeriodo = `${dIni.split('-').reverse().join('/')} a ${dFim.split('-').reverse().join('/')}`;
+            else if (dIni) descPeriodo = `Desde ${dIni.split('-').reverse().join('/')}`;
+            else if (dFim) descPeriodo = `Até ${dFim.split('-').reverse().join('/')}`;
+            else if (fMes !== 'todos') {
+                const [a, ms] = fMes.split('-');
+                descPeriodo = `${NOME_MESES[parseInt(ms, 10) - 1]} ${a}`;
+            }
+
+            const descPag = fPag === 'pago' ? 'Apenas Pagos' : (fPag === 'pendente' ? 'Apenas Não Pagos' : 'Pagos e Não Pagos');
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9.5);
+            doc.text(`Hospital: ${fCliente === 'todos' ? 'Todos' : fCliente}  |  Período: ${descPeriodo}  |  Estado: ${descPag}`, 14, 28);
+
+            doc.setTextColor(90, 90, 95);
+            doc.setFontSize(8.5);
+            doc.text(`Emitido em: ${new Date().toLocaleDateString('pt-PT')}`, 14, 44);
+
+            doc.autoTable({
+                startY: 48,
+                head: [headRow],
+                body: bodyRows,
+                theme: 'striped',
+                headStyles: { fillColor: [242, 242, 247], textColor: [0, 0, 0], fontStyle: 'bold' },
+                styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 3 }
+            });
+
+            let currentY = (doc.lastAutoTable.finalY || 50) + 12;
+
+            let mins = 0, totalVal = 0, totalPago = 0, totalPend = 0;
+            d.forEach(r => {
+                mins += parseInt(r.minutosTotais || 0);
+                const v = parseFloat(r.valorGasto || 0);
+                totalVal += v;
+                if (isRegistoPago(r)) totalPago += v;
+                else totalPend += v;
+            });
+
+            if (incResumo) {
+                if (currentY > 255) { doc.addPage(); currentY = 20; }
+                doc.setDrawColor(220, 220, 225);
+                doc.setFillColor(248, 249, 252);
+                doc.roundedRect(14, currentY - 4, 182, incValores ? 28 : 16, 2, 2, 'FD');
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(10);
+                doc.setTextColor(20, 20, 25);
+                doc.text(`Total de Turnos: ${d.length}   |   Carga Horária Total: ${Math.floor(mins / 60)}h ${(mins % 60).toString().padStart(2, '0')}m`, 18, currentY + 4);
+
+                if (incValores) {
+                    doc.text(`Total Faturado: ${totalVal.toFixed(2)} €`, 18, currentY + 13);
+                    doc.setTextColor(36, 138, 61);
+                    doc.text(`Já Pago: ${totalPago.toFixed(2)} €`, 82, currentY + 13);
+                    doc.setTextColor(178, 80, 0);
+                    doc.text(`Por Receber: ${totalPend.toFixed(2)} €`, 136, currentY + 13);
+                    currentY += 32;
+                } else {
+                    currentY += 20;
+                }
+            }
+
+            if (incAssinatura) {
+                if (currentY > 255) { doc.addPage(); currentY = 25; }
+                currentY += 14;
+                doc.setDrawColor(120, 120, 125);
+                doc.line(18, currentY, 92, currentY);
+                doc.line(116, currentY, 190, currentY);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.setTextColor(80, 80, 85);
+                doc.text("Assinatura do Profissional", 35, currentY + 5);
+                doc.text("Validação / Responsável de Serviço", 126, currentY + 5);
+            }
+
+            const nomeLimpoHosp = (fCliente === 'todos' ? 'Todos_Hospitais' : fCliente).replace(/[^a-zA-Z0-9_-]/g, '_');
+            const nomeLimpoMes = fMes === 'todos' ? 'Geral' : fMes;
+            nomePDFFinal = `Relatorio_${nomeLimpoHosp}_${nomeLimpoMes}.pdf`;
+            documentoPDFFinal = doc;
+
+            if (downloadDireto) {
+                doc.save(nomePDFFinal);
+                showToast("PDF descarregado!");
+            } else {
+                document.getElementById('pdf-preview-frame').src = URL.createObjectURL(doc.output('blob'));
+                document.getElementById('modal-pdf').classList.add('show');
+            }
+        }
+
+        function imprimirPDFFinal() {
+            const frame = document.getElementById('pdf-preview-frame');
+            if (frame && frame.contentWindow) {
+                try {
+                    frame.contentWindow.focus();
+                    frame.contentWindow.print();
+                } catch (e) {
+                    if (documentoPDFFinal) {
+                        documentoPDFFinal.autoPrint();
+                        window.open(documentoPDFFinal.output('bloburl'), '_blank');
+                    }
+                }
+            }
+        }
+
+        function gravarPDFFinal() {
+            if (documentoPDFFinal) {
+                documentoPDFFinal.save(nomePDFFinal);
+                fecharModal('modal-pdf');
+                showToast("PDF descarregado!");
+            }
+        }
     </script>
 </body>
 </html>
