@@ -348,6 +348,7 @@
             touch-action: manipulation;
         }
         .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-primary { background-color: var(--primary); color: #FFF; }
         .btn-cancel { background-color: var(--surface); color: var(--text-main); border-color: var(--border-light); box-shadow: var(--shadow-sm); }
 
@@ -392,6 +393,13 @@
         .summary-item .val { font-size: 1.06rem; font-weight: 700; }
         .summary-item .lab { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
 
+        .current-month-strip {
+            padding: 8px 14px; border-top: 1px solid var(--border-light);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+            font-size: 0.75rem; color: var(--text-muted); background: var(--bg-color);
+        }
+        .current-month-strip strong { color: var(--text-main); }
+
         .progress-bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--border-light); background: rgba(0, 0, 0, 0.015); }
         .prog-block { display: flex; flex-direction: column; gap: 5px; }
         .prog-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
@@ -428,7 +436,7 @@
         table { width: 100%; border-collapse: collapse; }
         th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border-light); font-size: 0.86rem; white-space: nowrap; }
         th { background: var(--bg-color); color: var(--text-muted); font-weight: 600; font-size: 0.74rem; }
-        tbody tr { transition: background-color 0.15s; }
+        tbody tr { transition: transform 0.2s ease, background-color 0.15s; }
         tbody tr:hover { background-color: rgba(0, 122, 255, 0.03); }
         .action-btns { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
         .icon-action-btn {
@@ -465,8 +473,9 @@
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .sheet-handle {
-            display: none; width: 40px; height: 5px; border-radius: 99px;
+            display: none; width: 42px; height: 5px; border-radius: 99px;
             background: var(--border); margin: 10px auto 2px; flex-shrink: 0;
+            touch-action: none; cursor: grab;
         }
         .modal-header { padding: 14px 18px 10px; flex-shrink: 0; }
         .modal-header h2 { font-size: 1.04rem; font-weight: 700; margin: 0; }
@@ -549,6 +558,7 @@
                 background: var(--surface); border: 1px solid var(--border-light);
                 border-radius: var(--border-radius); margin-bottom: 10px;
                 padding: 12px 14px; box-shadow: var(--shadow-sm);
+                touch-action: pan-y;
             }
             tbody tr td {
                 border-bottom: none; padding: 0; white-space: normal;
@@ -697,6 +707,11 @@
                         <div class="summary-item"><span class="val" id="total_pendente" style="color: var(--warning);">0 €</span><span class="lab">Por Receber</span></div>
                     </div>
 
+                    <div class="current-month-strip" id="resumo_mes_corrente_bar">
+                        <span><i class="fa-regular fa-calendar" style="color:var(--primary); margin-right:5px;"></i>Mês atual (<span id="lbl_mes_corrente">--</span>): <strong id="val_mes_corrente_horas">0h 00m</strong></span>
+                        <span>Faturado no mês: <strong id="val_mes_corrente_valor" style="color:var(--primary);">0.00 €</strong></span>
+                    </div>
+
                     <div class="progress-bars-grid">
                         <div class="prog-block">
                             <div class="prog-header">
@@ -776,7 +791,7 @@
                         <div class="form-group"><label>Preço/h</label><input type="number" id="taxa_hora" step="0.5" inputmode="decimal" enterkeyhint="next" oninput="atualizarPreviewNovoTurno()"></div>
                         <div class="form-group item-cliente">
                             <label>Cliente / Hospital</label>
-                            <input type="text" id="cliente" list="lista_clientes" autocomplete="off" enterkeyhint="done" placeholder="Ex: Hospital CUF">
+                            <input type="text" id="cliente" list="lista_clientes" autocomplete="off" enterkeyhint="done" placeholder="Ex: Hospital CUF" oninput="sugerirTaxaPorCliente(this.value)" onchange="sugerirTaxaPorCliente(this.value)">
                             <datalist id="lista_clientes"></datalist>
                         </div>
                         <div class="form-group item-pago">
@@ -789,7 +804,7 @@
                     </div>
 
                     <div style="display: flex; gap: 10px; margin-top: 4px;">
-                        <button class="btn btn-primary btn-save-custom" style="flex:1;" onclick="adicionarRegisto()">Guardar Registo</button>
+                        <button id="btn-guardar-registo" class="btn btn-primary btn-save-custom" style="flex:1;" onclick="adicionarRegisto()">Guardar Registo</button>
                     </div>
                 </div>
 
@@ -861,7 +876,7 @@
 
                     <div style="display:flex; gap:10px; margin-top: 4px;">
                         <button class="btn btn-cancel" id="btn_cancelar_despesa" style="display:none; flex:1;" onclick="cancelarEdicaoDespesa()">Cancelar</button>
-                        <button class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarDespesa()">Guardar Registo</button>
+                        <button id="btn-guardar-despesa" class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarDespesa()">Guardar Registo</button>
                     </div>
                 </div>
 
@@ -913,7 +928,7 @@
 
                     <div style="display:flex; gap:10px; margin-top: 4px;">
                         <button class="btn btn-cancel" id="btn_cancelar_agenda" style="display:none; flex:1;" onclick="cancelarEdicaoAgenda()">Cancelar</button>
-                        <button class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarAgenda()">Guardar Registo</button>
+                        <button id="btn-guardar-agenda" class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarAgenda()">Guardar Registo</button>
                     </div>
                 </div>
 
@@ -1041,7 +1056,7 @@
                 </div>
             </section>
 
-            <!-- SEPARADOR 6: EXPORTAÇÕES & GERADOR PDF -->
+            <!-- SEPARADOR 6: EXPORTAÇÕES, BACKUP JSON & GERADOR PDF -->
             <section id="exportacoes" class="section-container">
                 <div class="card">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1126,6 +1141,20 @@
                     <h3><i class="fa-solid fa-file-csv" style="color: var(--secondary); margin-right: 6px;"></i>Exportar para Excel (CSV)</h3>
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Descarrega uma folha compatível com Excel utilizando os mesmos filtros selecionados acima.</p>
                     <button class="btn btn-cancel" onclick="pedirConfirmacaoCSV()"><i class="fa-solid fa-file-csv" style="color:var(--secondary); font-size:1.15rem;"></i> Exportar Seleção para Excel (CSV)</button>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fa-solid fa-shield-halved" style="color: var(--primary); margin-right: 6px;"></i>Cópia de Segurança Completa (JSON)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Guarde ou restaure todos os turnos, despesas e eventos da agenda num ficheiro JSON local.</p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-cancel" style="flex:1; min-width:160px;" onclick="exportarBackupJSON()">
+                            <i class="fa-solid fa-file-export" style="color:var(--primary);"></i> Exportar JSON
+                        </button>
+                        <button type="button" class="btn btn-cancel" style="flex:1; min-width:160px;" onclick="document.getElementById('inp_import_json').click()">
+                            <i class="fa-solid fa-file-import" style="color:var(--warning);"></i> Importar JSON
+                        </button>
+                        <input type="file" id="inp_import_json" accept="application/json,.json" style="display:none;" onchange="importarBackupJSON(event)">
+                    </div>
                 </div>
             </section>
 
@@ -1237,6 +1266,13 @@
             if (navigator.vibrate) {
                 try { navigator.vibrate(ms); } catch (_) {}
             }
+        }
+
+        function bloquearDuploToque(btnId, ms = 450) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.disabled = true;
+            setTimeout(() => { btn.disabled = false; }, ms);
         }
 
         function atualizarBadgeFilaOffline() {
@@ -1390,12 +1426,98 @@
             meta.setAttribute('content', isDark ? '#1C1C1E' : '#F2F2F7');
         }
 
+        function configurarArrastoBottomSheets() {
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                const content = overlay.querySelector('.modal-content');
+                const handle = overlay.querySelector('.sheet-handle');
+                if (!content || !handle) return;
+
+                let startY = 0;
+                let currentDeltaY = 0;
+                let dragging = false;
+
+                handle.addEventListener('touchstart', (e) => {
+                    if (window.innerWidth > 800) return;
+                    startY = e.touches[0].clientY;
+                    currentDeltaY = 0;
+                    dragging = true;
+                    content.style.transition = 'none';
+                }, { passive: true });
+
+                handle.addEventListener('touchmove', (e) => {
+                    if (!dragging) return;
+                    const dy = e.touches[0].clientY - startY;
+                    if (dy > 0) {
+                        currentDeltaY = dy;
+                        content.style.transform = `translateY(${dy}px)`;
+                    }
+                }, { passive: true });
+
+                handle.addEventListener('touchend', () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    content.style.transition = '';
+                    if (currentDeltaY > 90) {
+                        content.style.transform = '';
+                        overlay.classList.remove('show');
+                    } else {
+                        content.style.transform = '';
+                    }
+                    currentDeltaY = 0;
+                }, { passive: true });
+            });
+        }
+
+        function anexarGestoSwipeLinha(tr, id) {
+            if (window.innerWidth > 800) return;
+            let startX = 0;
+            let startY = 0;
+            let deltaX = 0;
+            let swiping = false;
+
+            tr.addEventListener('touchstart', (e) => {
+                if (e.target.closest('button, a, input, select')) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                deltaX = 0;
+                swiping = false;
+                tr.style.transition = 'none';
+            }, { passive: true });
+
+            tr.addEventListener('touchmove', (e) => {
+                const dx = e.touches[0].clientX - startX;
+                const dy = e.touches[0].clientY - startY;
+                if (!swiping && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                    swiping = true;
+                }
+                if (swiping) {
+                    deltaX = dx;
+                    const clamped = Math.max(-90, Math.min(90, dx));
+                    tr.style.transform = `translateX(${clamped}px)`;
+                }
+            }, { passive: true });
+
+            tr.addEventListener('touchend', () => {
+                tr.style.transition = 'transform 0.2s ease';
+                tr.style.transform = '';
+                if (!swiping) return;
+                swiping = false;
+                if (deltaX > 65) {
+                    alternarPagoRegisto(id);
+                } else if (deltaX < -65) {
+                    abrirModalEdicao(id);
+                }
+                deltaX = 0;
+            }, { passive: true });
+        }
+
         window.onload = () => {
             carregarConfigs();
             const isDark = localStorage.getItem('tema_sistema') === 'dark';
             if(isDark) document.documentElement.setAttribute('data-theme', 'dark');
             atualizarMetaThemeColor();
             atualizarBadgeFilaOffline();
+            configurarArrastoBottomSheets();
 
             document.getElementById('lbl_meta_valor').innerText = metaMensal.toFixed(0);
 
@@ -1411,6 +1533,7 @@
             const t = localStorage.getItem('taxa_hora_guardada'); if(t) document.getElementById('taxa_hora').value = t;
             ['tx_irs','tx_ss'].forEach((k,i)=>{ let v=localStorage.getItem(k); if(v) document.getElementById(['inp_irs','inp_ss'][i]).value=v; });
             atualizarPreviewNovoTurno();
+            atualizarResumoMesCorrente();
             configurarObserverFAB();
 
             if (pinApp) iniciarAppApósLogin();
@@ -1490,11 +1613,17 @@
             if(id === 'exportacoes') atualizarResumoConfigPDF();
         }
 
-        function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
+        function fecharModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const c = el.querySelector('.modal-content');
+            if (c) c.style.transform = '';
+            el.classList.remove('show');
+        }
 
         document.querySelectorAll('.modal-overlay').forEach(overlay => {
             overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) overlay.classList.remove('show');
+                if (e.target === overlay) fecharModal(overlay.id);
             });
         });
 
@@ -1505,7 +1634,7 @@
         scrollAreaEl.addEventListener('touchstart', e => {
             touchstartX = e.changedTouches[0].screenX;
             touchstartY = e.changedTouches[0].screenY;
-            touchIgnored = Boolean(e.target.closest('.calendar-carousel, .preset-pills, .table-container, input[type="range"]'));
+            touchIgnored = Boolean(e.target.closest('.calendar-carousel, .preset-pills, .table-container, tbody tr, input[type="range"]'));
         }, { passive: true });
 
         scrollAreaEl.addEventListener('touchend', e => {
@@ -1519,6 +1648,19 @@
                 else if (dX > 0 && i > 0) mudarSeparador(tabsOrder[i - 1]);
             }
         }, { passive: true });
+
+        function sugerirTaxaPorCliente(nomeCliente) {
+            const limpo = String(nomeCliente || '').trim().toLowerCase();
+            if (!limpo) return;
+            const match = registos.find(r => String(r.cliente || '').trim().toLowerCase() === limpo);
+            if (match && match.taxaUsada !== undefined && !isNaN(parseFloat(match.taxaUsada))) {
+                const inpTaxa = document.getElementById('taxa_hora');
+                if (inpTaxa && parseFloat(inpTaxa.value) !== parseFloat(match.taxaUsada)) {
+                    inpTaxa.value = parseFloat(match.taxaUsada);
+                    atualizarPreviewNovoTurno();
+                }
+            }
+        }
 
         function aplicarAtalhoTurno(ini, fim) {
             vibrarSubtil(12);
@@ -1555,6 +1697,26 @@
             }
             const c = calcDiferenca(i, f);
             badge.innerText = `${c.texto} · ${(c.dec * t).toFixed(2)} €`;
+        }
+
+        function atualizarResumoMesCorrente() {
+            const agora = new Date();
+            const prefixoMes = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`;
+            const lblMes = document.getElementById('lbl_mes_corrente');
+            const lblHoras = document.getElementById('val_mes_corrente_horas');
+            const lblValor = document.getElementById('val_mes_corrente_valor');
+            if (!lblMes || !lblHoras || !lblValor) return;
+
+            lblMes.innerText = `${NOME_MESES[agora.getMonth()]} ${agora.getFullYear()}`;
+            let mins = 0, total = 0;
+            registos.forEach(r => {
+                if (r.data && String(r.data).startsWith(prefixoMes)) {
+                    mins += parseInt(r.minutosTotais || 0);
+                    total += parseFloat(r.valorGasto || 0);
+                }
+            });
+            lblHoras.innerText = `${Math.floor(mins / 60)}h ${(mins % 60).toString().padStart(2, '0')}m`;
+            lblValor.innerText = `${total.toFixed(2)} €`;
         }
 
         function togglePainelFinancas() {
@@ -1776,6 +1938,7 @@
                 if(json.agenda){ json.agenda.forEach(fix); agendaRegistada = json.agenda; }
                 atualizarFiltros();
                 atualizarIndicadoresCalendarioHoras();
+                atualizarResumoMesCorrente();
                 setEstadoSync('synced', 'Sincronizado');
                 return true;
             } catch(e) {
@@ -2002,12 +2165,15 @@
             slice.forEach(r => {
                 const dBr = r.data ? String(r.data).split('-').reverse().join('/') : '--';
                 const pago = isRegistoPago(r);
-                const idEscapado = String(r.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const idStr = String(r.id);
+                const idEscapado = idStr.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const badgeHtml = pago
                     ? `<button type="button" class="badge-pago pago" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Por Pagar"><i class="fa-solid fa-circle-check"></i> Pago</button>`
                     : `<button type="button" class="badge-pago pendente" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Pago"><i class="fa-regular fa-clock"></i> Por Pagar</button>`;
 
-                tb.innerHTML += `<tr class="registo-row">
+                const tr = document.createElement('tr');
+                tr.className = 'registo-row';
+                tr.innerHTML = `
                     <td class="col-date">${escapeHTML(dBr)}</td>
                     <td class="col-title"><strong>${escapeHTML(r.cliente||'Sem Cliente')}</strong></td>
                     <td class="col-time-in">${escapeHTML(formatHora(r.inicio))}</td>
@@ -2020,11 +2186,13 @@
                         <button class="icon-action-btn dup-btn" onclick="duplicarRegisto('${idEscapado}')" title="Duplicar turno para hoje"><i class="fa-regular fa-copy"></i></button>
                         <button class="icon-action-btn edit-btn" onclick="abrirModalEdicao('${idEscapado}')" title="Editar turno"><i class="fa-solid fa-pen"></i></button>
                         <button class="icon-action-btn delete-btn" onclick="apagarAPI('${idEscapado}')" title="Apagar"><i class="fa-solid fa-trash"></i></button>
-                    </td>
-                </tr>`;
+                    </td>`;
+                anexarGestoSwipeLinha(tr, idStr);
+                tb.appendChild(tr);
             });
             calcularFinancas();
             atualizarIndicadoresCalendarioHoras();
+            atualizarResumoMesCorrente();
             atualizarResumoConfigPDF();
         }
 
@@ -2194,6 +2362,7 @@
         }
 
         async function adicionarRegisto() {
+            bloquearDuploToque('btn-guardar-registo', 450);
             vibrarSubtil(15);
             const d=document.getElementById('data').value, cli=document.getElementById('cliente').value.trim(), i=document.getElementById('hora_inicio').value, f=document.getElementById('hora_fim').value, t=parseFloat(document.getElementById('taxa_hora').value);
             const pago = document.getElementById('registo_pago').checked;
@@ -2253,6 +2422,7 @@
             });
         }
         function guardarDespesa() {
+            bloquearDuploToque('btn-guardar-despesa', 450);
             vibrarSubtil(14);
             const d=document.getElementById('d_data').value, cat=document.getElementById('d_categoria').value, desc=document.getElementById('d_descricao').value, val=parseFloat(document.getElementById('d_valor').value);
             if(!d || isNaN(val)) { showToast("Preencha data e valor", "error"); return; }
@@ -2293,6 +2463,7 @@
             });
         }
         function guardarAgenda() {
+            bloquearDuploToque('btn-guardar-agenda', 450);
             vibrarSubtil(14);
             const d=document.getElementById('a_data').value, hi=document.getElementById('a_hora_inicio').value, hf=document.getElementById('a_hora_fim').value, t=document.getElementById('a_titulo').value, rec=document.getElementById('a_recorrencia').value;
             if(!d || !t) { showToast("Preencha data e título", "error"); return; }
@@ -2332,12 +2503,68 @@
                 atualizarFiltros();
                 redefinirPagina();
                 atualizarIndicadoresCalendarioHoras();
+                atualizarResumoMesCorrente();
                 const scriptUrl = getScriptUrl();
                 if (!scriptUrl) { showToast("Apagado localmente", "warning"); return; }
                 fetch(`${scriptUrl}?apagar=${encodeURIComponent(id)}&pin=${encodeURIComponent(pinApp)}&nocache=${Date.now()}`, { redirect: 'follow' })
                     .then(() => showToast("Eliminado"))
                     .catch(() => showToast("Pendente", "warning"));
             });
+        }
+
+        function exportarBackupJSON() {
+            const payload = {
+                versao: "1.2",
+                exportadoEm: new Date().toISOString(),
+                registos,
+                despesas: despesasRegistadas,
+                agenda: agendaRegistada
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Backup_Gestao_Horas_${formatLocalYYYYMMDD(new Date())}.json`;
+            a.click();
+            showToast("Cópia JSON exportada!");
+        }
+
+        function importarBackupJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(String(reader.result || '{}'));
+                    if (!Array.isArray(data.registos) && !Array.isArray(data.despesas) && !Array.isArray(data.agenda)) {
+                        showToast("Ficheiro JSON sem estrutura válida.", "error");
+                        return;
+                    }
+                    confirmarAcao(
+                        "Importar Cópia JSON",
+                        `Substituir dados atuais por ${Array.isArray(data.registos) ? data.registos.length : 0} turno(s), ${Array.isArray(data.despesas) ? data.despesas.length : 0} despesa(s) e ${Array.isArray(data.agenda) ? data.agenda.length : 0} evento(s)?`,
+                        true,
+                        "Restaurar",
+                        () => {
+                            if (Array.isArray(data.registos)) {
+                                data.registos.forEach(r => { r.pago = isRegistoPago(r); });
+                                garantirIdsUnicos(data.registos);
+                                registos = data.registos;
+                            }
+                            if (Array.isArray(data.despesas)) despesasRegistadas = data.despesas;
+                            if (Array.isArray(data.agenda)) agendaRegistada = data.agenda;
+                            atualizarFiltros();
+                            redefinirPagina();
+                            atualizarIndicadoresCalendarioHoras();
+                            atualizarResumoMesCorrente();
+                            showToast("Dados restaurados a partir do JSON!");
+                        }
+                    );
+                } catch (_) {
+                    showToast("Erro ao ler o ficheiro JSON.", "error");
+                }
+                event.target.value = "";
+            };
+            reader.readAsText(file);
         }
 
         function gerarGraficosGerais() {
