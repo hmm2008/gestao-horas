@@ -3,117 +3,183 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" id="meta-theme-color" content="#F2F2F7">
     <title id="app-title">Gestão de Horas</title>
-    
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23007AFF'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23FFFFFF'/%3E%3Cline x1='50' y1='50' x2='50' y2='26' stroke='%231C1C1E' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='50' x2='67' y2='40' stroke='%23007AFF' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%231C1C1E'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23007AFF'/%3E%3Ccircle cx='50' cy='50' r='36' fill='%23FFFFFF'/%3E%3Cline x1='50' y1='50' x2='50' y2='26' stroke='%231C1C1E' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='50' x2='67' y2='40' stroke='%23007AFF' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%231C1C1E'/%3E%3C/svg%3E">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-    
+
     <style>
-        /* --- VARIÁVEIS BASE E TEMAS --- */
         :root {
-            --primary: #007AFF;       
-            --primary-light: rgba(0, 122, 255, 0.1);
-            --secondary: #34C759;     
-            --danger: #FF3B30;        
-            --warning: #FF9500;       
-            
-            --bg-color: #F2F2F7; 
-            --surface: #FFFFFF;  
-            --surface-glass: rgba(255, 255, 255, 0.85); 
-            
+            --primary: #007AFF;
+            --primary-light: rgba(0, 122, 255, 0.12);
+            --secondary: #34C759;
+            --danger: #FF3B30;
+            --warning: #FF9500;
+
+            --bg-color: #F2F2F7;
+            --surface: #FFFFFF;
+            --surface-glass: rgba(255, 255, 255, 0.90);
+
             --border: #C6C6C8;
             --border-light: #E5E5EA;
-            
+
             --text-main: #000000;
             --text-muted: #8E8E93;
-            
+
             --input-bg: #FFFFFF;
             --input-border: #D1D1D6;
-            
-            --border-radius-sm: 8px;
-            --border-radius: 14px;
-            --border-radius-lg: 18px;
-            --border-radius-xl: 22px;
-            
+
+            --border-radius-sm: 10px;
+            --border-radius: 16px;
+            --border-radius-lg: 20px;
+            --border-radius-xl: 24px;
+
             --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
             --shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
-            --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.14);
-            
+            --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.16);
+
             --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             --transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
-            
-            --header-height: 60px;
-            --tab-bar-height: 65px;
+
+            --header-height: 56px;
+            --tab-bar-height: 64px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-        body { font-family: var(--font-family); background-color: var(--bg-color); color: var(--text-main); line-height: 1.4; overflow-x: hidden; display: flex; flex-direction: column; min-height: 100vh; transition: background-color 0.3s, color 0.3s; }
+        html, body {
+            overscroll-behavior-y: contain;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.4;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
         h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.01em; }
-        h2 { font-size: 1.2rem; margin-bottom: 0.75rem; }
-        h3 { font-size: 1.02rem; margin-bottom: 0.75rem; color: var(--text-main); }
+        h2 { font-size: 1.18rem; margin-bottom: 0.75rem; }
+        h3 { font-size: 1rem; margin-bottom: 0.75rem; color: var(--text-main); }
 
-        /* --- TEMAS VISUAIS --- */
         body.tema-rustico {
-            --primary: #6B4E31; --primary-light: rgba(107, 78, 49, 0.1); --bg-color: #F4F1EA; --surface: #FFFFFF; --text-main: #3E362E; --text-muted: #8A8177; --border-light: #E0DCD3; --font-family: "Georgia", "Times New Roman", serif; --secondary: #556B2F; 
+            --primary: #6B4E31; --primary-light: rgba(107, 78, 49, 0.12); --bg-color: #F4F1EA; --surface: #FFFFFF; --text-main: #3E362E; --text-muted: #8A8177; --border-light: #E0DCD3; --font-family: "Georgia", "Times New Roman", serif; --secondary: #556B2F;
         }
         body.tema-minimal {
-            --primary: #111111; --primary-light: rgba(17, 17, 17, 0.05); --bg-color: #FAFAFA; --surface: #FFFFFF; --text-main: #111111; --text-muted: #666666; --border-light: #EEEEEE; --font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; --border-radius: 2px; --border-radius-sm: 2px; --shadow-sm: none; --shadow: none;
+            --primary: #111111; --primary-light: rgba(17, 17, 17, 0.06); --bg-color: #FAFAFA; --surface: #FFFFFF; --text-main: #111111; --text-muted: #666666; --border-light: #EEEEEE; --font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; --border-radius: 4px; --border-radius-sm: 4px; --shadow-sm: none; --shadow: none;
         }
         body.tema-premium {
             --bg-color: #ffffff; --surface: #ffffff; --border-light: #000000; --input-border: #000000; --border-radius: 0px; --border-radius-sm: 0px; --border-radius-lg: 0px; --border-radius-xl: 0px; --shadow-sm: 4px 4px 0px 0px rgba(0,0,0,1); --shadow: 6px 6px 0px 0px rgba(0,0,0,1); --shadow-lg: 8px 8px 0px 0px rgba(0,0,0,1);
         }
         body.tema-premium .card, body.tema-premium .modal-content, body.tema-premium .btn, body.tema-premium input, body.tema-premium select, body.tema-premium .day-nav-btn, body.tema-premium .nav-btn { border: 2px solid #000000; }
         body.tema-premium .btn:active { transform: translate(2px, 2px); box-shadow: none !important; }
-        
+
         body.tema-glass {
-            --bg-color: transparent; --surface: rgba(255, 255, 255, 0.45); --surface-glass: rgba(255, 255, 255, 0.55); --border-light: rgba(255, 255, 255, 0.5); --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05); --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --bg-color: transparent; --surface: rgba(255, 255, 255, 0.62); --surface-glass: rgba(255, 255, 255, 0.72); --border-light: rgba(255, 255, 255, 0.60); --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05); --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
         }
-        body.tema-glass::before { content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); z-index: -1; }
-        body.tema-glass .card, body.tema-glass header, body.tema-glass nav.tab-bar, body.tema-glass .modal-content, body.tema-glass .summary-card, body.tema-glass .finance-wrapper, body.tema-glass .table-container { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-        
+        body.tema-glass::before { content: ""; position: fixed; inset: 0; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); z-index: -1; }
+        body.tema-glass .card, body.tema-glass header, body.tema-glass nav.tab-bar, body.tema-glass .modal-content, body.tema-glass .summary-card, body.tema-glass .finance-wrapper, body.tema-glass tbody tr { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+
         body.tema-bento {
             --bg-color: #f1f5f9; --surface: #ffffff; --border-light: transparent; --border-radius: 22px; --border-radius-sm: 14px; --border-radius-lg: 26px; --border-radius-xl: 32px; --shadow-sm: 0 10px 30px -5px rgba(0, 0, 0, 0.06); --shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
         }
-        body.tema-bento .card, body.tema-bento .summary-card, body.tema-bento .finance-wrapper, body.tema-bento .table-container { box-shadow: var(--shadow-sm); border: none; }
+        body.tema-bento .card, body.tema-bento .summary-card, body.tema-bento .finance-wrapper { box-shadow: var(--shadow-sm); border: none; }
 
         [data-theme="dark"]:not(.tema-rustico):not(.tema-minimal):not(.tema-premium):not(.tema-glass):not(.tema-bento) {
-            --primary: #0A84FF; --primary-light: rgba(10, 132, 255, 0.16); --bg-color: #000000; --surface: #1C1C1E; --surface-glass: rgba(28, 28, 30, 0.85); --border: #38383A; --border-light: #2C2C2E; --text-main: #FFFFFF; --text-muted: #98989D; --input-bg: #2C2C2E; --input-border: #38383A; color-scheme: dark;
+            --primary: #0A84FF; --primary-light: rgba(10, 132, 255, 0.18); --bg-color: #000000; --surface: #1C1C1E; --surface-glass: rgba(28, 28, 30, 0.90); --border: #38383A; --border-light: #2C2C2E; --text-main: #FFFFFF; --text-muted: #98989D; --input-bg: #2C2C2E; --input-border: #38383A; color-scheme: dark;
         }
 
-        /* --- TELA DE LOGIN --- */
-        #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.5s ease-out; }
-        .login-card { background-color: var(--surface); padding: 40px 30px; border-radius: var(--border-radius-xl); box-shadow: var(--shadow-lg); width: 90%; max-width: 360px; text-align: center; border: 1px solid var(--border-light); }
-        .login-title { font-size: 1.3rem; margin-bottom: 4px; font-weight: 700; }
-        .pin-display { display: flex; justify-content: center; gap: 16px; margin-bottom: 30px; margin-top: 20px; }
-        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--primary); background-color: transparent; transition: var(--transition); }
-        .pin-dot.filled { background-color: var(--primary); transform: scale(1.1); }
-        .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
-        .tecla { background-color: var(--surface); border: 1px solid var(--border-light); border-radius: var(--border-radius-lg); font-size: 1.5rem; font-weight: 400; padding: 12px 0; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: var(--transition); user-select: none; box-shadow: var(--shadow-sm); }
-        .tecla:active { background-color: var(--border-light); transform: scale(0.96); }
-        .tecla.tecla-acao { background-color: var(--bg-color); color: var(--text-muted); font-size: 1.1rem; }
-        .btn-entrar { width: 100%; background-color: var(--primary); color: white; border: none; padding: 14px; border-radius: var(--border-radius-sm); font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+        /* --- LOGIN --- */
+        #login-screen {
+            position: fixed; inset: 0; background: var(--bg-color);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+            transition: opacity 0.35s ease-out;
+        }
+        .login-card {
+            background-color: var(--surface); padding: 28px 22px; border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-lg); width: 100%; max-width: 350px; text-align: center;
+            border: 1px solid var(--border-light);
+        }
+        .login-title { font-size: 1.22rem; margin-bottom: 4px; font-weight: 700; }
+        .pin-display { display: flex; justify-content: center; gap: 18px; margin: 18px 0 24px; }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--primary); background-color: transparent; transition: var(--transition); }
+        .pin-dot.filled { background-color: var(--primary); transform: scale(1.18); }
+        .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .tecla {
+            background-color: var(--surface); border: 1px solid var(--border-light);
+            border-radius: var(--border-radius-lg); font-size: 1.55rem; font-weight: 500;
+            min-height: 58px; display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: transform 0.1s, background-color 0.15s;
+            user-select: none; box-shadow: var(--shadow-sm); touch-action: manipulation;
+        }
+        .tecla:active { background-color: var(--primary-light); border-color: var(--primary); transform: scale(0.94); }
+        .tecla.tecla-acao { background-color: var(--bg-color); color: var(--text-muted); font-size: 1.15rem; }
+        .btn-entrar {
+            width: 100%; background-color: var(--primary); color: white; border: none;
+            min-height: 50px; padding: 12px; border-radius: var(--border-radius-sm);
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition);
+            touch-action: manipulation;
+        }
         .btn-entrar:disabled { background-color: var(--border-light); cursor: not-allowed; color: var(--text-muted); }
 
-        /* --- APP PRINCIPAL E HEADER --- */
-        #app-content { display: none; flex-direction: column; height: 100vh; width: 100%; }
-        header { background-color: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: var(--text-main); height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; position: fixed; top: 0; left: 0; right: 0; z-index: 100; border-bottom: 1px solid var(--border-light); }
-        .header-side { flex: 1; display: flex; align-items: center; }
-        .header-side.left { justify-content: flex-start; gap: 12px; }
-        .header-side.right { justify-content: flex-end; gap: 12px; }
-        .header-title { flex: 2; text-align: center; font-size: 1.25rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.4px; }
-        .header-btn { background: none; border: none; color: var(--primary); font-size: 1.15rem; cursor: pointer; padding: 6px; opacity: 0.9; transition: var(--transition); }
-        
+        /* --- LAYOUT PRINCIPAL --- */
+        #app-content { display: none; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; }
+        header {
+            background-color: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            color: var(--text-main); height: calc(var(--header-height) + var(--safe-top));
+            padding: var(--safe-top) 12px 0 12px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .header-side { display: flex; align-items: center; flex-shrink: 0; }
+        .header-side.left { justify-content: flex-start; gap: 8px; }
+        .header-side.right { justify-content: flex-end; gap: 4px; }
+        .header-title {
+            flex: 1; text-align: center; font-size: 1.08rem; font-weight: 700;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            letter-spacing: -0.3px; padding: 0 6px;
+        }
+        .header-btn {
+            background: none; border: none; color: var(--primary); font-size: 1.08rem;
+            cursor: pointer; min-width: 38px; min-height: 38px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            opacity: 0.92; transition: var(--transition); touch-action: manipulation;
+        }
+        .header-btn:active { background: var(--primary-light); transform: scale(0.92); }
+
         .sync-pill {
             display: inline-flex; align-items: center; gap: 6px;
-            padding: 5px 11px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
-            background: var(--bg-color); border: 1px solid var(--border-light);
-            color: var(--text-muted); cursor: pointer; transition: var(--transition);
-            white-space: nowrap;
+            padding: 5px 10px; min-height: 32px; border-radius: 20px;
+            font-size: 0.72rem; font-weight: 600; background: var(--bg-color);
+            border: 1px solid var(--border-light); color: var(--text-muted);
+            cursor: pointer; transition: var(--transition); white-space: nowrap;
+            touch-action: manipulation;
         }
-        .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+        .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
         .sync-pill.synced { background: rgba(52, 199, 89, 0.14); color: var(--secondary); border-color: rgba(52, 199, 89, 0.3); }
         .sync-pill.synced .dot { background: var(--secondary); }
         .sync-pill.syncing { background: var(--primary-light); color: var(--primary); border-color: rgba(0, 122, 255, 0.3); }
@@ -121,63 +187,122 @@
         .sync-pill.error { background: rgba(255, 149, 0, 0.15); color: var(--warning); border-color: rgba(255, 149, 0, 0.35); }
         .sync-pill.error .dot { background: var(--warning); }
         @keyframes pulseSync { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-        @media (max-width: 520px) { .sync-pill-text { display: none; } .sync-pill { padding: 6px 8px; } }
-        
-        main { flex: 1; padding: calc(var(--header-height) + 18px) 18px calc(var(--tab-bar-height) + 24px) 18px; overflow-y: auto; scroll-behavior: smooth; }
-        .section-container { display: none; max-width: 1080px; margin: 0 auto; position: relative; padding-bottom: 55px; }
+        @media (max-width: 520px) {
+            .sync-pill-text { display: none; }
+            .sync-pill { padding: 0; width: 32px; height: 32px; justify-content: center; position: relative; }
+            .sync-pill[data-queue]:not([data-queue="0"])::after {
+                content: attr(data-queue); position: absolute; top: -4px; right: -4px;
+                background: var(--warning); color: #fff; font-size: 0.62rem; font-weight: 700;
+                min-width: 15px; height: 15px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 3px;
+            }
+            .header-logo-svg { width: 30px !important; height: 30px !important; }
+            .header-title { font-size: 1rem; }
+        }
+
+        main {
+            flex: 1;
+            padding: calc(var(--header-height) + var(--safe-top) + 12px) 12px calc(var(--tab-bar-height) + var(--safe-bottom) + 34px) 12px;
+            overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+        }
+        .section-container { display: none; max-width: 1080px; margin: 0 auto; position: relative; padding-bottom: 54px; }
         .section-container.active { display: block; animation: fadeIn 0.2s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* --- TAB BAR INFERIOR --- */
-        nav.tab-bar { background-color: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); height: var(--tab-bar-height); display: flex; justify-content: space-around; align-items: center; position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid var(--border-light); z-index: 100; }
-        .tab-btn { background: none; border: none; flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; color: var(--text-muted); font-size: 0.65rem; font-weight: 500; cursor: pointer; }
-        .tab-btn i { font-size: 1.25rem; transition: var(--transition); margin-bottom: 2px; }
-        .tab-btn.active { color: var(--primary); }
-        .tab-btn.active i { transform: scale(1.1); font-weight: 900; }
+        nav.tab-bar {
+            background-color: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            height: calc(var(--tab-bar-height) + var(--safe-bottom));
+            padding-bottom: var(--safe-bottom);
+            display: flex; justify-content: space-around; align-items: center;
+            position: fixed; bottom: 0; left: 0; right: 0;
+            border-top: 1px solid var(--border-light); z-index: 100;
+        }
+        .tab-btn {
+            background: none; border: none; flex: 1; height: 100%; min-height: 50px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 3px; color: var(--text-muted); font-size: 0.64rem; font-weight: 500;
+            cursor: pointer; touch-action: manipulation; position: relative;
+        }
+        .tab-btn .tab-icon-wrap {
+            width: 38px; height: 26px; border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .tab-btn i { font-size: 1.15rem; transition: var(--transition); }
+        .tab-btn.active { color: var(--primary); font-weight: 700; }
+        .tab-btn.active .tab-icon-wrap { background: var(--primary-light); }
+        .tab-btn.active i { transform: scale(1.06); }
         .desktop-only { display: none !important; }
 
-        /* --- CARTÕES E FORMULÁRIOS --- */
-        .card { background-color: var(--surface); border-radius: var(--border-radius); padding: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); margin-bottom: 16px; scroll-margin-top: 85px; }
+        .mobile-fab {
+            position: fixed; right: 16px; bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 14px);
+            background: var(--primary); color: #FFFFFF; border: none;
+            height: 46px; padding: 0 18px; border-radius: 23px;
+            font-size: 0.88rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.35);
+            z-index: 95; cursor: pointer; touch-action: manipulation;
+            transition: transform 0.22s ease, opacity 0.22s ease;
+        }
+        .mobile-fab.hidden-fab { opacity: 0; pointer-events: none; transform: translateY(18px) scale(0.92); }
+        .mobile-fab:active { transform: scale(0.94); }
+        @media (min-width: 801px) { .mobile-fab { display: none !important; } }
+
+        .card {
+            background-color: var(--surface); border-radius: var(--border-radius);
+            padding: 15px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);
+            margin-bottom: 14px; scroll-margin-top: calc(var(--header-height) + var(--safe-top) + 12px);
+        }
         .form-group { margin-bottom: 12px; }
-        
-        .form-row { display: grid; gap: 8px; align-items: start; }
-        .grid-registos { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) minmax(70px, 85px) 1fr minmax(115px, 130px); }
+
+        .form-row { display: grid; gap: 10px; align-items: start; }
+        .grid-registos { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) minmax(75px, 90px) 1fr minmax(115px, 130px); }
         .grid-despesas { grid-template-columns: minmax(80px, 95px) 1.2fr 2fr; }
         .grid-agenda { grid-template-columns: minmax(75px, 95px) minmax(75px, 95px) 1fr; }
         .grid-pdf-filtros { grid-template-columns: repeat(4, 1fr); gap: 10px; }
 
-        label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--text-muted); font-size: 0.72rem; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--input-border); border-radius: var(--border-radius-sm); font-family: inherit; font-size: 0.92rem; background-color: var(--input-bg); color: var(--text-main); -webkit-appearance: none; appearance: none; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--text-muted); font-size: 0.72rem; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        input, select {
+            width: 100%; min-height: 44px; padding: 9px 12px;
+            border: 1px solid var(--input-border); border-radius: var(--border-radius-sm);
+            font-family: inherit; font-size: 16px;
+            background-color: var(--input-bg); color: var(--text-main);
+            -webkit-appearance: none; appearance: none;
+        }
+        select {
+            background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+            background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+            background-size: 5px 5px, 5px 5px;
+            background-repeat: no-repeat;
+            padding-right: 28px;
+        }
         input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
 
-        /* Atalhos Rápidos de Horário & Preview em Tempo Real */
-        .preset-bar {
-            display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
-        }
-        .preset-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+        .preset-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .preset-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; width: 100%; }
+        .preset-pills::-webkit-scrollbar { display: none; }
         .preset-pill {
             background: var(--bg-color); border: 1px solid var(--border-light);
-            color: var(--text-main); border-radius: 16px; padding: 5px 11px;
-            font-size: 0.74rem; font-weight: 600; cursor: pointer;
+            color: var(--text-main); border-radius: 18px; min-height: 36px; padding: 6px 12px;
+            font-size: 0.76rem; font-weight: 600; cursor: pointer; flex-shrink: 0;
             display: inline-flex; align-items: center; gap: 5px; transition: var(--transition);
+            touch-action: manipulation;
         }
-        .preset-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .preset-pill:active { transform: scale(0.95); border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
         .live-calc-badge {
-            font-size: 0.78rem; font-weight: 600; color: var(--primary);
-            background: var(--primary-light); padding: 5px 11px; border-radius: 16px;
+            font-size: 0.78rem; font-weight: 700; color: var(--primary);
+            background: var(--primary-light); padding: 5px 12px; border-radius: 18px;
         }
-        
-        /* Checkbox Pago no formulário */
+
         .pago-check-box {
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            height: 39px; padding: 0 10px;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            min-height: 44px; padding: 0 10px;
             border: 1px solid var(--input-border); border-radius: var(--border-radius-sm);
             background-color: var(--input-bg); cursor: pointer; user-select: none;
-            font-size: 0.84rem; font-weight: 600; transition: var(--transition);
+            font-size: 0.85rem; font-weight: 600; transition: var(--transition);
+            touch-action: manipulation;
         }
         .pago-check-box input[type="checkbox"] {
-            width: 17px; height: 17px; padding: 0; margin: 0;
+            width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0;
             -webkit-appearance: checkbox; appearance: checkbox;
             accent-color: var(--secondary); cursor: pointer;
         }
@@ -187,88 +312,80 @@
             color: var(--secondary);
         }
 
-        /* Grelha de Checkboxes para Opções de PDF */
-        .pdf-options-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-            gap: 8px;
-            margin-top: 6px;
-        }
+        .pdf-options-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; margin-top: 6px; }
         .pdf-opt-item {
-            display: flex; align-items: center; gap: 8px;
+            display: flex; align-items: center; gap: 8px; min-height: 42px;
             padding: 8px 11px; border-radius: var(--border-radius-sm);
             border: 1px solid var(--border-light); background: var(--bg-color);
-            font-size: 0.8rem; font-weight: 500; color: var(--text-main);
-            cursor: pointer; user-select: none; transition: var(--transition);
-            margin-bottom: 0;
+            font-size: 0.82rem; font-weight: 500; color: var(--text-main);
+            cursor: pointer; user-select: none; transition: var(--transition); margin-bottom: 0;
         }
-        .pdf-opt-item:hover { border-color: var(--primary); }
         .pdf-opt-item input[type="checkbox"] {
-            width: 16px; height: 16px; padding: 0; margin: 0; flex-shrink: 0;
+            width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0; flex-shrink: 0;
             -webkit-appearance: checkbox; appearance: checkbox;
             accent-color: var(--primary); cursor: pointer;
         }
         .pdf-summary-strip {
-            background: var(--primary-light);
-            border: 1px solid rgba(0, 122, 255, 0.22);
-            border-radius: var(--border-radius-sm);
-            padding: 10px 14px;
-            margin: 14px 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 0.82rem;
-            color: var(--text-main);
+            background: var(--primary-light); border: 1px solid rgba(0, 122, 255, 0.22);
+            border-radius: var(--border-radius-sm); padding: 11px 14px; margin: 14px 0;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 8px; font-size: 0.84rem; color: var(--text-main);
         }
         .pdf-summary-strip strong { color: var(--primary); }
 
-        /* Badge clicável na tabela */
         .badge-pago {
             display: inline-flex; align-items: center; gap: 5px;
-            padding: 4px 11px; border-radius: 14px; font-size: 0.76rem; font-weight: 600;
-            border: 1px solid transparent; cursor: pointer; transition: var(--transition);
+            min-height: 32px; padding: 4px 12px; border-radius: 16px;
+            font-size: 0.78rem; font-weight: 600; border: 1px solid transparent;
+            cursor: pointer; transition: var(--transition); touch-action: manipulation;
         }
-        .badge-pago.pago {
-            background-color: rgba(52, 199, 89, 0.15);
-            color: var(--secondary);
-            border-color: rgba(52, 199, 89, 0.35);
-        }
-        .badge-pago.pendente {
-            background-color: rgba(255, 149, 0, 0.15);
-            color: var(--warning);
-            border-color: rgba(255, 149, 0, 0.35);
-        }
-        .badge-pago:hover { transform: translateY(-1px); filter: brightness(0.96); }
-        .badge-pago:active { transform: scale(0.95); }
+        .badge-pago.pago { background-color: rgba(52, 199, 89, 0.15); color: var(--secondary); border-color: rgba(52, 199, 89, 0.35); }
+        .badge-pago.pendente { background-color: rgba(255, 149, 0, 0.15); color: var(--warning); border-color: rgba(255, 149, 0, 0.35); }
+        .badge-pago:active { transform: scale(0.94); }
 
-        .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; width: 100%; padding: 11px; border-radius: var(--border-radius-sm); font-size: 0.92rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: var(--transition); }
+        .btn {
+            display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+            width: 100%; min-height: 46px; padding: 11px 14px;
+            border-radius: var(--border-radius-sm); font-size: 0.95rem; font-weight: 600;
+            cursor: pointer; border: 1px solid transparent; transition: var(--transition);
+            touch-action: manipulation;
+        }
+        .btn:active { transform: scale(0.98); }
         .btn-primary { background-color: var(--primary); color: #FFF; }
-        .btn-primary:hover { filter: brightness(1.06); }
         .btn-cancel { background-color: var(--surface); color: var(--text-main); border-color: var(--border-light); box-shadow: var(--shadow-sm); }
-        .btn-voltar-fundo { position: absolute; bottom: 0; left: 0; width: auto; padding: 9px 18px; background-color: var(--surface); color: var(--text-main); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); border-radius: var(--border-radius-sm); font-weight: 500; font-size: 0.88rem; cursor: pointer; }
+        .btn-voltar-fundo {
+            position: absolute; bottom: 0; left: 0; width: auto; min-height: 42px;
+            padding: 8px 16px; background-color: var(--surface); color: var(--text-main);
+            border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
+            border-radius: var(--border-radius-sm); font-weight: 500; font-size: 0.88rem;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            touch-action: manipulation;
+        }
 
-        /* --- CALENDÁRIO COM INDICADORES DE TURNOS --- */
-        .calendar-header-wrapper { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .month-nav { display: flex; align-items: center; gap: 6px; }
-        .nav-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.05rem; padding: 4px 8px; border-radius: var(--border-radius-sm); transition: var(--transition); }
-        .nav-btn:hover { color: var(--primary); background-color: var(--primary-light); }
-        .current-month-label { font-weight: 600; font-size: 0.92rem; color: var(--text-main); text-transform: capitalize; min-width: 115px; text-align: center; }
-        .btn-hoje { background-color: var(--primary-light); color: var(--primary); border: none; padding: 5px 13px; border-radius: 12px; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
-        
-        .carousel-wrapper { display: flex; align-items: center; gap: 5px; width: 100%; margin-bottom: 8px; }
-        .day-nav-btn { background: var(--surface); border: 1px solid var(--border-light); color: var(--primary); padding: 9px 11px; border-radius: var(--border-radius-sm); cursor: pointer; font-size: 0.95rem; flex-shrink: 0; transition: var(--transition); }
-        .day-nav-btn:active { transform: scale(0.9); background-color: var(--primary-light); }
-        
-        .calendar-carousel { display: flex; overflow-x: auto; gap: 8px; padding: 4px 0; scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; flex-grow: 1; }
+        .calendar-header-wrapper { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .month-nav { display: flex; align-items: center; gap: 4px; }
+        .nav-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem; min-width: 36px; min-height: 36px; border-radius: var(--border-radius-sm); transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+        .nav-btn:active { color: var(--primary); background-color: var(--primary-light); }
+        .current-month-label { font-weight: 600; font-size: 0.92rem; color: var(--text-main); text-transform: capitalize; min-width: 112px; text-align: center; }
+        .btn-hoje { background-color: var(--primary-light); color: var(--primary); border: none; min-height: 34px; padding: 5px 13px; border-radius: 14px; font-size: 0.76rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+
+        .carousel-wrapper { display: flex; align-items: center; gap: 6px; width: 100%; margin-bottom: 4px; }
+        .day-nav-btn { background: var(--surface); border: 1px solid var(--border-light); color: var(--primary); min-width: 38px; min-height: 56px; border-radius: var(--border-radius-sm); cursor: pointer; font-size: 0.95rem; flex-shrink: 0; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+        .day-nav-btn:active { transform: scale(0.92); background-color: var(--primary-light); }
+
+        .calendar-carousel {
+            display: flex; overflow-x: auto; gap: 8px; padding: 4px 2px;
+            scrollbar-width: none; -ms-overflow-style: none;
+            scroll-behavior: smooth; -webkit-overflow-scrolling: touch; flex-grow: 1;
+        }
         .calendar-carousel::-webkit-scrollbar { display: none; }
         .date-item {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            min-width: 54px; padding: 8px 6px 6px; border-radius: 14px;
+            min-width: 52px; min-height: 58px; padding: 7px 6px; border-radius: 14px;
             background: var(--input-bg); border: 1px solid var(--border-light); cursor: pointer;
-            transition: var(--transition);
+            transition: var(--transition); flex-shrink: 0; user-select: none; touch-action: manipulation;
         }
+        .date-item.is-today:not(.active) { border-color: var(--primary); border-width: 1.5px; }
         .date-item .day-name { font-size: 0.64rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
         .date-item .day-number { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-top: 1px; }
         .date-item .day-dots { display: flex; gap: 3px; height: 6px; align-items: center; margin-top: 3px; }
@@ -279,111 +396,108 @@
         .date-item.active .day-name, .date-item.active .day-number { color: white; }
         .date-item.active .day-dot { box-shadow: 0 0 0 1px rgba(255,255,255,0.85); }
 
-        /* --- PAINÉIS DE RESUMO E BARRAS DE PROGRESSO --- */
-        .summary-card {
-            background: var(--surface); border-radius: var(--border-radius);
-            border: 1px solid var(--border-light); margin-bottom: 16px;
-            box-shadow: var(--shadow-sm); overflow: hidden;
-        }
+        .summary-card { background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); margin-bottom: 14px; box-shadow: var(--shadow-sm); overflow: hidden; }
         .summary-panel { display: grid; grid-template-columns: repeat(5, 1fr); }
-        .summary-item { display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--border-light); padding: 14px 8px; text-align: center; }
+        .summary-item { display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid var(--border-light); padding: 12px 6px; text-align: center; }
         .summary-item:last-child { border-right: none; }
-        .summary-item .val { font-size: 1.2rem; font-weight: 700; }
+        .summary-item .val { font-size: 1.1rem; font-weight: 700; }
         .summary-item .lab { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
 
-        .progress-bars-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-            padding: 12px 16px; border-top: 1px solid var(--border-light);
-            background: rgba(0, 0, 0, 0.015);
-        }
-        .prog-block { display: flex; flex-direction: column; gap: 5px; }
+        .progress-bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px 14px; border-top: 1px solid var(--border-light); background: rgba(0, 0, 0, 0.015); }
+        .prog-block { display: flex; flex-direction: column; gap: 6px; }
         .prog-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
         .prog-track { width: 100%; height: 8px; border-radius: 99px; background: var(--border-light); overflow: hidden; display: flex; }
         .prog-fill-paid { height: 100%; background: var(--secondary); transition: width 0.35s ease; }
         .prog-fill-unpaid { height: 100%; background: var(--warning); transition: width 0.35s ease; }
         .prog-fill-goal { height: 100%; background: linear-gradient(90deg, var(--primary), #5ac8fa); transition: width 0.35s ease; }
-        .goal-edit-btn {
-            background: none; border: none; color: var(--primary); font-size: 0.72rem;
-            font-weight: 600; cursor: pointer; text-decoration: underline;
-        }
+        .goal-edit-btn { background: none; border: none; color: var(--primary); font-size: 0.74rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 2px 4px; }
 
-        /* Painel Financeiro Retrátil */
-        .finance-wrapper {
-            background: var(--surface); border-radius: var(--border-radius);
-            border: 1px solid var(--border-light); margin-bottom: 16px;
-            box-shadow: var(--shadow-sm); overflow: hidden;
-        }
-        .finance-toggle-bar {
-            width: 100%; padding: 12px 16px; background: transparent; border: none;
-            display: flex; align-items: center; justify-content: space-between;
-            cursor: pointer; color: var(--text-main); font-size: 0.84rem; font-weight: 600;
-        }
-        .finance-panel {
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
-            padding: 0 16px 16px; align-items: center; text-align: center;
-            border-top: 1px solid var(--border-light); padding-top: 14px;
-        }
+        .finance-wrapper { background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); margin-bottom: 14px; box-shadow: var(--shadow-sm); overflow: hidden; }
+        .finance-toggle-bar { width: 100%; min-height: 46px; padding: 11px 14px; background: transparent; border: none; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: var(--text-main); font-size: 0.84rem; font-weight: 600; text-align: left; gap: 8px; touch-action: manipulation; }
+        .finance-panel { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 14px 14px 16px; align-items: center; text-align: center; border-top: 1px solid var(--border-light); }
         .finance-panel.collapsed { display: none; }
-        .finance-item input { width: 80%; padding: 6px; font-weight: 600; text-align: center; margin-top: 5px; }
+        .finance-item input { width: 85%; min-height: 40px; padding: 6px; font-weight: 600; text-align: center; margin-top: 5px; }
         .finance-item .lab { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
         .finance-item .val { font-size: 1rem; font-weight: 600; margin-top: 5px; display: block; }
         .finance-item.highlight .val { color: var(--primary); font-size: 1.18rem; font-weight: 700; }
-        
-        /* Filtros e Pesquisa */
-        .filter-panel { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-        .filter-panel select, .filter-panel input { flex: 1; min-width: 140px; }
-        .search-box { position: relative; flex: 1.3; min-width: 180px; }
-        .search-box i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem; }
-        .search-box input { padding-left: 32px; }
+
+        .filter-panel { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .filter-panel select, .filter-panel input { flex: 1; min-width: 135px; }
+        .search-box { position: relative; flex: 1.3; min-width: 170px; }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.88rem; pointer-events: none; }
+        .search-box input { padding-left: 34px; }
         .btn-marcar-todos {
             background-color: rgba(52, 199, 89, 0.14); color: var(--secondary);
             border: 1px solid rgba(52, 199, 89, 0.35); border-radius: var(--border-radius-sm);
-            padding: 9px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-            white-space: nowrap; transition: var(--transition);
+            min-height: 44px; padding: 9px 14px; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; white-space: nowrap; transition: var(--transition); touch-action: manipulation;
         }
-        .btn-marcar-todos:hover { background-color: var(--secondary); color: #fff; }
+        .btn-marcar-todos:active { background-color: var(--secondary); color: #fff; transform: scale(0.98); }
 
-        /* Tabela */
-        .table-container { overflow-x: auto; background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; margin-bottom: 18px; }
+        .table-container { overflow-x: auto; background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; margin-bottom: 16px; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border-light); font-size: 0.84rem; white-space: nowrap; }
+        th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border-light); font-size: 0.86rem; white-space: nowrap; }
         th { background: var(--bg-color); color: var(--text-muted); font-weight: 600; font-size: 0.74rem; }
         tbody tr { transition: background-color 0.15s; }
         tbody tr:hover { background-color: rgba(0, 122, 255, 0.03); }
-        .action-btns { display: flex; gap: 12px; justify-content: flex-end; }
-        .icon-action-btn { background: none; border: none; cursor: pointer; font-size: 0.98rem; padding: 3px; transition: transform 0.15s; }
-        .icon-action-btn:hover { transform: scale(1.15); }
+        .action-btns { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+        .icon-action-btn {
+            background: var(--bg-color); border: 1px solid var(--border-light);
+            cursor: pointer; font-size: 0.92rem; min-width: 38px; min-height: 38px;
+            border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+            transition: transform 0.15s; touch-action: manipulation;
+        }
+        .icon-action-btn:active { transform: scale(0.92); }
         .dup-btn { color: var(--text-muted); }
-        .dup-btn:hover { color: var(--primary); }
         .edit-btn { color: var(--primary); }
         .delete-btn { color: var(--danger); }
-        .pagination { display: flex; justify-content: space-between; align-items: center; padding: 11px 15px; background: var(--bg-color); border-top: 1px solid var(--border-light); }
-        .pagination .btn-acao { border: 1px solid var(--input-border); padding: 6px 12px; border-radius: var(--border-radius-sm); font-size: 0.8rem; background: var(--surface); cursor: pointer; }
-        
-        /* Gráficos */
-        .dashboard-grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
-        .chart-container { background: var(--surface); padding: 18px; border-radius: var(--border-radius); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); }
-        .chart-wrapper { width: 100%; height: 250px; position: relative; margin-top: 12px; }
-        .chart-title { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+        .pagination { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--bg-color); border-top: 1px solid var(--border-light); border-radius: var(--border-radius); }
+        .pagination .btn-acao { border: 1px solid var(--input-border); min-width: 44px; min-height: 38px; padding: 6px 12px; border-radius: var(--border-radius-sm); font-size: 0.88rem; background: var(--surface); color: var(--text-main); cursor: pointer; touch-action: manipulation; }
 
-        /* MODAIS E LOADERS */
-        .modal-overlay, #global-loader { position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.2s; backdrop-filter: blur(5px); padding: 16px; }
+        .dashboard-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+        .chart-container { background: var(--surface); padding: 16px; border-radius: var(--border-radius); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); }
+        .chart-wrapper { width: 100%; height: 240px; position: relative; margin-top: 10px; }
+        .chart-title { font-size: 0.84rem; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+
+        .modal-overlay, #global-loader {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 2000;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+        }
         .modal-overlay.show, #global-loader.active { opacity: 1; pointer-events: auto; }
-        .modal-content { background: var(--surface); width: 320px; max-width: 100%; max-height: 88vh; border-radius: var(--border-radius-lg); display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-light); text-align: center; box-shadow: var(--shadow-lg); }
-        .modal-header { padding: 18px 20px 8px; }
-        .modal-header h2 { font-size: 1.05rem; font-weight: 700; }
-        .modal-body { padding: 0 20px 20px; font-size: 0.86rem; color: var(--text-muted); overflow-y: auto; }
-        .modal-actions-mac { display: flex; border-top: 1px solid var(--border-light); }
-        .modal-actions-mac button { flex: 1; padding: 13px; background: transparent; border: none; font-size: 0.92rem; cursor: pointer; color: var(--primary); font-weight: 500; border-right: 1px solid var(--border-light); }
+        .modal-content {
+            background: var(--surface); width: 350px; max-width: 100%; max-height: 86vh; max-height: 86dvh;
+            border-radius: var(--border-radius-lg); display: flex; flex-direction: column;
+            overflow: hidden; border: 1px solid var(--border-light); text-align: center;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .sheet-handle {
+            display: none; width: 40px; height: 5px; border-radius: 99px;
+            background: var(--border); margin: 10px auto 2px; flex-shrink: 0;
+        }
+        .modal-header { padding: 16px 18px 10px; flex-shrink: 0; }
+        .modal-header h2 { font-size: 1.06rem; font-weight: 700; margin: 0; }
+        .modal-body { padding: 4px 18px 18px; font-size: 0.9rem; color: var(--text-muted); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .modal-actions-mac { display: flex; border-top: 1px solid var(--border-light); flex-shrink: 0; padding-bottom: 0; }
+        .modal-actions-mac button {
+            flex: 1; min-height: 50px; padding: 12px 8px; background: transparent;
+            border: none; font-size: 0.96rem; cursor: pointer; color: var(--primary);
+            font-weight: 500; border-right: 1px solid var(--border-light);
+            touch-action: manipulation;
+        }
+        .modal-actions-mac button:active { background: var(--bg-color); }
         .modal-actions-mac button:last-child { border-right: none; }
-        .modal-content.wide { width: 94%; max-width: 840px; text-align: left; }
-        .modal-content.edit-modal { width: 95%; max-width: 480px; text-align: left; }
-        .spinner { border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid #FFF; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px; }
+        .modal-content.wide { width: 96%; max-width: 840px; text-align: left; }
+        .modal-content.edit-modal { width: 100%; max-width: 480px; text-align: left; }
+        .spinner { border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid #FFF; border-radius: 50%; width: 38px; height: 38px; animation: spin 1s linear infinite; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
-        
-        #toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-        .toast { background-color: var(--surface-glass); backdrop-filter: blur(12px); color: var(--text-main); padding: 10px 18px; border-radius: 30px; font-size: 0.84rem; font-weight: 500; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); border: 1px solid var(--border-light); animation: toastIn 0.25s forwards; }
+
+        #toast-container { position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: max-content; max-width: 92vw; }
+        .toast { background-color: var(--surface-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--text-main); padding: 10px 16px; border-radius: 24px; font-size: 0.84rem; font-weight: 500; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); border: 1px solid var(--border-light); animation: toastIn 0.25s forwards; }
         @keyframes toastIn { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes centerFadeInOut {
             0% { opacity: 0; transform: translate(-50%, -40%) scale(0.95); }
@@ -392,51 +506,99 @@
             100% { opacity: 0; transform: translate(-50%, -60%) scale(0.95); }
         }
 
-        /* RESPONSIVIDADE MOBILE */
         @media (max-width: 800px) {
             .summary-panel { grid-template-columns: repeat(3, 1fr); }
             .summary-item:nth-child(3) { border-right: none; }
             .summary-item:nth-child(4) { grid-column: span 1; border-top: 1px solid var(--border-light); }
             .summary-item:nth-child(5) { grid-column: span 2; border-top: 1px solid var(--border-light); border-right: none; }
             .progress-bars-grid { grid-template-columns: 1fr; gap: 10px; }
-            
+
             .finance-panel { grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
             .finance-item.highlight { grid-column: 1 / -1; border-top: 1px solid var(--border-light); padding-top: 12px; }
-            
+
             .dashboard-grid { grid-template-columns: 1fr; }
             .filter-panel { flex-direction: column; gap: 8px; }
-            
+
             .grid-registos { grid-template-columns: 1fr 1fr 0.85fr; }
             .item-cliente { grid-column: 1 / 3; }
             .item-pago { grid-column: 3 / 4; }
-            
-            .grid-despesas { grid-template-columns: 0.8fr 1.2fr; }
+
+            .grid-despesas { grid-template-columns: 0.9fr 1.1fr; }
             .item-descricao { grid-column: 1 / -1; }
-            
+
             .grid-agenda { grid-template-columns: 1fr 1fr; }
             .item-evento { grid-column: 1 / -1; }
 
             .grid-pdf-filtros { grid-template-columns: 1fr 1fr; }
 
-            table, thead, tbody, th, td, tr { display: block; width: 100%; box-sizing: border-box; }
-            thead tr { display: none; } 
-            .table-container { background: transparent; border: none; box-shadow: none; }
-            tr { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--border-radius); margin-bottom: 12px; padding: 12px; box-shadow: var(--shadow-sm); }
-            td { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding: 8px 0; }
-            td::before { content: attr(data-label); font-weight: 500; font-size: 0.75rem; color: var(--text-muted); margin-right: 10px; }
-            .action-btns { border-top: 1px dashed var(--border-light); padding-top: 10px; margin-top: 4px; }
+            .modal-overlay {
+                align-items: flex-end;
+                padding: calc(20px + var(--safe-top)) 0 0 0;
+            }
+            .modal-content, .modal-content.edit-modal, .modal-content.wide {
+                width: 100%; max-width: 100%;
+                border-radius: 24px 24px 0 0;
+                border-bottom: none; border-left: none; border-right: none;
+                transform: translateY(100%);
+                max-height: 90dvh;
+            }
+            .modal-overlay.show .modal-content {
+                transform: translateY(0);
+            }
+            .sheet-handle { display: block; }
+            .modal-actions-mac {
+                padding-bottom: var(--safe-bottom);
+            }
+
+            table, thead, tbody { display: block; width: 100%; }
+            thead tr { display: none; }
+            .table-container { background: transparent; border: none; box-shadow: none; overflow-x: visible; }
+
+            tbody tr {
+                display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+                gap: 6px 8px;
+                background: var(--surface); border: 1px solid var(--border-light);
+                border-radius: var(--border-radius); margin-bottom: 10px;
+                padding: 12px 14px; box-shadow: var(--shadow-sm);
+            }
+            tbody tr td {
+                border-bottom: none; padding: 0; white-space: normal;
+            }
+
+            tr.registo-row td.col-title { order: 1; flex: 1 1 58%; font-size: 0.96rem; color: var(--text-main); text-align: left; }
+            tr.registo-row td.col-total { order: 2; flex: 0 0 auto; font-size: 1.06rem; color: var(--primary); text-align: right; }
+            tr.registo-row td.col-date { order: 3; flex: 1 1 45%; font-size: 0.78rem; color: var(--text-muted); font-weight: 500; text-align: left; }
+            tr.registo-row td.col-status { order: 4; flex: 0 0 auto; text-align: right; }
+            tr.registo-row td.col-time-in { order: 5; font-size: 0.78rem; color: var(--text-muted); background: var(--bg-color); padding: 3px 8px; border-radius: 8px; }
+            tr.registo-row td.col-time-in::before { content: "Ent: "; font-weight: 600; }
+            tr.registo-row td.col-time-out { order: 6; font-size: 0.78rem; color: var(--text-muted); background: var(--bg-color); padding: 3px 8px; border-radius: 8px; }
+            tr.registo-row td.col-time-out::before { content: "Saí: "; font-weight: 600; }
+            tr.registo-row td.col-dur { order: 7; }
+            tr.registo-row td.col-rate { order: 8; font-size: 0.78rem; color: var(--text-muted); margin-left: auto; }
+            tr.registo-row td.col-actions {
+                order: 9; flex: 1 1 100%; border-top: 1px dashed var(--border-light);
+                padding-top: 9px; margin-top: 4px; justify-content: flex-end; gap: 10px;
+            }
+
+            tr.despesa-row td.col-title, tr.agenda-row td.col-title { order: 1; flex: 1 1 60%; font-size: 0.94rem; text-align: left; }
+            tr.despesa-row td.col-total, tr.agenda-row td.col-time-range { order: 2; flex: 0 0 auto; font-size: 0.96rem; text-align: right; }
+            tr.despesa-row td.col-date, tr.agenda-row td.col-date { order: 3; flex: 1 1 45%; font-size: 0.78rem; color: var(--text-muted); text-align: left; }
+            tr.despesa-row td.col-cat { order: 4; font-size: 0.75rem; background: var(--primary-light); color: var(--primary); padding: 2px 9px; border-radius: 10px; font-weight: 600; }
+            tr.despesa-row td.col-actions, tr.agenda-row td.col-actions {
+                order: 5; flex: 1 1 100%; border-top: 1px dashed var(--border-light);
+                padding-top: 9px; margin-top: 4px; justify-content: flex-end;
+            }
         }
-        
+
         @media (max-width: 450px) {
-            input, select { padding: 10px 6px; font-size: 0.85rem; }
             .grid-pdf-filtros { grid-template-columns: 1fr; }
         }
 
         @media (min-width: 801px) {
             #app-content { flex-direction: row; }
             nav.tab-bar { position: static; flex-direction: column; width: 96px; height: 100vh; justify-content: flex-start; padding-top: calc(var(--header-height) + 18px); border-top: none; border-right: 1px solid var(--border-light); }
-            .tab-btn { height: 72px; flex: none; width: 100%; }
-            .tab-btn span { display: block; margin-top: 5px; font-size: 0.7rem; }
+            .tab-btn { height: 74px; flex: none; width: 100%; }
+            .tab-btn span { display: block; margin-top: 4px; font-size: 0.7rem; }
             header { width: calc(100% - 96px); left: 96px; }
             main { width: calc(100% - 96px); margin-left: 0; padding-bottom: 30px; }
             .desktop-only { display: flex !important; }
@@ -452,8 +614,8 @@
     <!-- ECRÃ DE LOGIN -->
     <div id="login-screen">
         <div class="login-card">
-            <div style="margin-bottom: 15px;">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="70" height="70" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));">
+            <div style="margin-bottom: 12px;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="64" height="64" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));">
                     <circle cx="50" cy="50" r="46" fill="#FFFFFF" />
                     <circle cx="50" cy="50" r="46" fill="none" stroke="#D1D1D6" stroke-width="3" />
                     <circle cx="50" cy="50" r="44.5" fill="none" stroke="#E5E5EA" stroke-width="1" opacity="0.8" />
@@ -484,7 +646,7 @@
     <div id="app-content">
         <header>
             <div class="header-side left">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="38" height="38" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">
+                <svg class="header-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="34" height="34" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); flex-shrink:0;">
                     <circle cx="50" cy="50" r="46" fill="#FFFFFF" />
                     <circle cx="50" cy="50" r="46" fill="none" stroke="#D1D1D6" stroke-width="3" />
                     <circle cx="50" cy="50" r="44.5" fill="none" stroke="#E5E5EA" stroke-width="1" opacity="0.8" />
@@ -497,35 +659,56 @@
                     <circle cx="50" cy="50" r="3.5" fill="#1C1C1E" />
                 </svg>
             </div>
-            
+
             <div class="header-title" id="main-title">Gestão de Horas</div>
-            
+
             <div class="header-side right">
-                <button type="button" id="sync-status-pill" class="sync-pill" onclick="mudarSeparador('configuracoes')" title="Estado da ligação à Google Drive (Clique para configurar)">
+                <button type="button" id="sync-status-pill" class="sync-pill" data-queue="0" onclick="mudarSeparador('configuracoes')" title="Estado da ligação à Google Drive">
                     <span class="dot"></span>
                     <span class="sync-pill-text" id="sync-status-label">Local</span>
                 </button>
                 <button class="header-btn" onclick="alternarTemaSistema()" title="Alternar Modo Claro / Escuro"><i class="fa-solid fa-circle-half-stroke" id="theme-icon"></i></button>
-                <button class="header-btn" onclick="atualizarDados(true)" title="Sincronizar agora com a Google Drive"><i class="fa-solid fa-arrow-rotate-right" id="sync-icon"></i></button>
+                <button class="header-btn" onclick="atualizarDados(true)" title="Sincronizar agora"><i class="fa-solid fa-arrow-rotate-right" id="sync-icon"></i></button>
                 <button class="header-btn" onclick="sairApp()" title="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
             </div>
         </header>
 
         <nav class="tab-bar">
-            <button class="tab-btn active" id="menu-horas" onclick="mudarSeparador('horas')"><i class="fa-solid fa-stopwatch"></i><span>Registos</span></button>
-            <button class="tab-btn" id="menu-despesas" onclick="mudarSeparador('despesas')"><i class="fa-solid fa-receipt"></i><span>Despesas</span></button>
-            <button class="tab-btn" id="menu-agenda" onclick="mudarSeparador('agenda')"><i class="fa-solid fa-calendar-alt"></i><span>Agenda</span></button>
-            <button class="tab-btn" id="menu-estatisticas" onclick="mudarSeparador('estatisticas')"><i class="fa-solid fa-chart-pie"></i><span>Estatística</span></button>
-            <button class="tab-btn" id="menu-configuracoes" onclick="mudarSeparador('configuracoes')"><i class="fa-solid fa-gear"></i><span>Config</span></button>
-            <button class="tab-btn" id="menu-exportacoes" onclick="mudarSeparador('exportacoes')"><i class="fa-solid fa-download"></i><span>Exportar</span></button>
+            <button class="tab-btn active" id="menu-horas" onclick="mudarSeparador('horas')">
+                <span class="tab-icon-wrap"><i class="fa-solid fa-stopwatch"></i></span>
+                <span>Registos</span>
+            </button>
+            <button class="tab-btn" id="menu-despesas" onclick="mudarSeparador('despesas')">
+                <span class="tab-icon-wrap"><i class="fa-solid fa-receipt"></i></span>
+                <span>Despesas</span>
+            </button>
+            <button class="tab-btn" id="menu-agenda" onclick="mudarSeparador('agenda')">
+                <span class="tab-icon-wrap"><i class="fa-solid fa-calendar-alt"></i></span>
+                <span>Agenda</span>
+            </button>
+            <button class="tab-btn" id="menu-estatisticas" onclick="mudarSeparador('estatisticas')">
+                <span class="tab-icon-wrap"><i class="fa-solid fa-chart-pie"></i></span>
+                <span>Estatística</span>
+            </button>
+            <button class="tab-btn" id="menu-configuracoes" onclick="mudarSeparador('configuracoes')">
+                <span class="tab-icon-wrap"><i class="fa-solid fa-gear"></i></span>
+                <span>Config</span>
+            </button>
+            <button class="tab-btn" id="menu-exportacoes" onclick="mudarSeparador('exportacoes')">
+                <span class="tab-icon-wrap"><i class="fa-solid fa-download"></i></span>
+                <span>Exportar</span>
+            </button>
             <div style="flex-grow: 1;" class="desktop-only"></div>
         </nav>
 
+        <button type="button" id="mobile-fab-novo" class="mobile-fab hidden-fab" onclick="scrollParaFormularioNovo()">
+            <i class="fa-solid fa-plus"></i> Novo Turno
+        </button>
+
         <main id="main-scroll-area">
-            
+
             <!-- SEPARADOR 1: HORAS -->
             <section id="horas" class="section-container active">
-                <!-- Cartão de Resumo + Barras de Progresso -->
                 <div class="summary-card">
                     <div class="summary-panel">
                         <div class="summary-item"><span class="val" id="total_dias">0</span><span class="lab">Dias</span></div>
@@ -536,7 +719,6 @@
                     </div>
 
                     <div class="progress-bars-grid">
-                        <!-- Barra 1: Recebido vs Pendente -->
                         <div class="prog-block">
                             <div class="prog-header">
                                 <span><i class="fa-solid fa-circle-check" style="color:var(--secondary);"></i> Estado de Recebimento</span>
@@ -548,7 +730,6 @@
                             </div>
                         </div>
 
-                        <!-- Barra 2: Meta Mensal -->
                         <div class="prog-block">
                             <div class="prog-header">
                                 <span><i class="fa-solid fa-bullseye" style="color:var(--primary);"></i> Objetivo Mensal (<span id="lbl_meta_valor">1200</span> €)</span>
@@ -561,22 +742,20 @@
                     </div>
                 </div>
 
-                <!-- Detalhes Financeiros Retráteis -->
                 <div class="finance-wrapper">
                     <button type="button" class="finance-toggle-bar" onclick="togglePainelFinancas()">
-                        <span><i class="fa-solid fa-calculator" style="color: var(--primary); margin-right: 7px;"></i>Simulador Fiscal & Líquido Estimado (<strong id="resumo_liquido_topo" style="color: var(--primary);">0.00 €</strong>)</span>
-                        <i class="fa-solid fa-chevron-down" id="icon_financas_toggle" style="color: var(--text-muted); transition: transform 0.2s;"></i>
+                        <span><i class="fa-solid fa-calculator" style="color: var(--primary); margin-right: 7px;"></i>Simulador Fiscal & Líquido (<strong id="resumo_liquido_topo" style="color: var(--primary);">0.00 €</strong>)</span>
+                        <i class="fa-solid fa-chevron-down" id="icon_financas_toggle" style="color: var(--text-muted); transition: transform 0.2s; flex-shrink:0;"></i>
                     </button>
                     <div class="finance-panel collapsed" id="painel-financas">
-                        <div class="finance-item"><span class="lab">SS (%)</span><input type="number" id="inp_ss" value="0" step="1" min="0" oninput="calcularFinancas()"></div>
-                        <div class="finance-item"><span class="lab">IRS (%)</span><input type="number" id="inp_irs" value="0" step="1" min="0" oninput="calcularFinancas()"></div>
+                        <div class="finance-item"><span class="lab">SS (%)</span><input type="number" id="inp_ss" value="0" step="1" min="0" inputmode="decimal" enterkeyhint="done" oninput="calcularFinancas()"></div>
+                        <div class="finance-item"><span class="lab">IRS (%)</span><input type="number" id="inp_irs" value="0" step="1" min="0" inputmode="decimal" enterkeyhint="done" oninput="calcularFinancas()"></div>
                         <div class="finance-item"><span class="lab">Impostos</span><span class="val" id="f_impostos">0 €</span></div>
                         <div class="finance-item"><span class="lab">Despesas</span><span class="val" id="f_despesas_totais" style="color: var(--danger);">0 €</span></div>
                         <div class="finance-item highlight"><span class="lab">Líquido</span><span class="val" id="f_liquido">0 €</span></div>
                     </div>
                 </div>
 
-                <!-- Formulário de Novo Serviço com Atalhos Rápidos -->
                 <div class="card" id="cartao_form_registo">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                         <h3 id="titulo_form_registo" style="margin:0;"><i class="fa-solid fa-stopwatch" style="color: var(--primary); margin-right: 6px;"></i>Novo Serviço</h3>
@@ -591,7 +770,7 @@
                             <button type="button" class="preset-pill" onclick="repetirUltimoTurno()"><i class="fa-solid fa-clock-rotate-left" style="color:var(--secondary);"></i> Repetir Último</button>
                         </div>
                     </div>
-                    
+
                     <div class="form-group">
                         <div class="calendar-header-wrapper">
                             <div class="month-nav">
@@ -599,7 +778,7 @@
                                 <span class="current-month-label" id="month-label-horas"></span>
                                 <button type="button" class="nav-btn" onclick="mudarMesCalendario(1, 'container-data-horas', 'data')"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
-                            <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
                                 <span style="font-size:0.7rem; color:var(--text-muted);"><span style="color:var(--secondary);">●</span> Pago &nbsp;<span style="color:var(--warning);">●</span> Por Pagar</span>
                                 <button type="button" class="btn-hoje" onclick="irParaHoje('container-data-horas', 'data')">Hoje</button>
                             </div>
@@ -611,14 +790,14 @@
                         </div>
                         <input type="hidden" id="data">
                     </div>
-                    
+
                     <div class="form-row grid-registos">
                         <div class="form-group"><label>Início</label><input type="time" id="hora_inicio" oninput="atualizarPreviewNovoTurno()"></div>
                         <div class="form-group"><label>Fim</label><input type="time" id="hora_fim" oninput="atualizarPreviewNovoTurno()"></div>
-                        <div class="form-group"><label>Preço/h</label><input type="number" id="taxa_hora" step="0.5" oninput="atualizarPreviewNovoTurno()"></div>
+                        <div class="form-group"><label>Preço/h</label><input type="number" id="taxa_hora" step="0.5" inputmode="decimal" enterkeyhint="next" oninput="atualizarPreviewNovoTurno()"></div>
                         <div class="form-group item-cliente">
                             <label>Cliente / Hospital</label>
-                            <input type="text" id="cliente" list="lista_clientes" autocomplete="off">
+                            <input type="text" id="cliente" list="lista_clientes" autocomplete="off" enterkeyhint="done" placeholder="Ex: Hospital CUF">
                             <datalist id="lista_clientes"></datalist>
                         </div>
                         <div class="form-group item-pago">
@@ -630,16 +809,15 @@
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px; margin-top: 5px;">
+                    <div style="display: flex; gap: 10px; margin-top: 4px;">
                         <button class="btn btn-primary btn-save-custom" style="flex:1;" onclick="adicionarRegisto()">Guardar Registo</button>
                     </div>
                 </div>
 
-                <!-- Filtros + Pesquisa Rápida -->
                 <div class="filter-panel">
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="filtro_pesquisa" placeholder="Pesquisar hospital ou data..." oninput="redefinirPagina()">
+                        <input type="search" id="filtro_pesquisa" placeholder="Pesquisar hospital ou data..." enterkeyhint="search" oninput="redefinirPagina()">
                     </div>
                     <select id="filtro_mes" onchange="redefinirPagina()"><option value="todos">Mês: Todos</option></select>
                     <select id="filtro_cliente" onchange="redefinirPagina()"><option value="todos">Hospital: Todos</option></select>
@@ -653,7 +831,6 @@
                     </button>
                 </div>
 
-                <!-- Tabela de Registos -->
                 <div class="table-container">
                     <table>
                         <thead><tr><th>Data</th><th>Hospital / Cliente</th><th>Início</th><th>Fim</th><th>Duração</th><th>Valor/h</th><th>Total</th><th>Estado</th><th style="text-align:right">Ações</th></tr></thead>
@@ -661,7 +838,7 @@
                     </table>
                     <div class="pagination">
                         <button class="btn-acao" id="btn_pag_ant" onclick="mudarPagina(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                        <span id="paginacao_info">Pág 1/1</span>
+                        <span id="paginacao_info" style="font-size:0.86rem; font-weight:600;">Pág 1/1</span>
                         <button class="btn-acao" id="btn_pag_prox" onclick="mudarPagina(1)"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                 </div>
@@ -671,7 +848,7 @@
             <section id="despesas" class="section-container">
                 <div class="card" id="cartao_form_despesa">
                     <h3 id="titulo_form_despesa"><i class="fa-solid fa-receipt" style="color: var(--danger); margin-right: 6px;"></i>Nova Despesa</h3>
-                    
+
                     <div class="form-group">
                         <div class="calendar-header-wrapper">
                             <div class="month-nav">
@@ -690,7 +867,7 @@
                     </div>
 
                     <div class="form-row grid-despesas">
-                        <div class="form-group"><label>Valor (€)</label><input type="number" id="d_valor" step="0.01"></div>
+                        <div class="form-group"><label>Valor (€)</label><input type="number" id="d_valor" step="0.01" inputmode="decimal" enterkeyhint="next"></div>
                         <div class="form-group"><label>Categoria</label>
                             <select id="d_categoria">
                                 <option value="Combustível">Combustível</option>
@@ -700,15 +877,15 @@
                                 <option value="Outros">Outros</option>
                             </select>
                         </div>
-                        <div class="form-group item-descricao"><label>Descrição</label><input type="text" id="d_descricao"></div>
+                        <div class="form-group item-descricao"><label>Descrição</label><input type="text" id="d_descricao" enterkeyhint="done"></div>
                     </div>
-                    
-                    <div style="display:flex; gap:10px; margin-top: 5px;">
+
+                    <div style="display:flex; gap:10px; margin-top: 4px;">
                         <button class="btn btn-cancel" id="btn_cancelar_despesa" style="display:none; flex:1;" onclick="cancelarEdicaoDespesa()">Cancelar</button>
                         <button class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarDespesa()">Guardar Registo</button>
                     </div>
                 </div>
-                
+
                 <h3>Histórico de Despesas</h3>
                 <div class="table-container">
                     <table>
@@ -723,7 +900,7 @@
             <section id="agenda" class="section-container">
                 <div class="card" id="cartao_form_agenda">
                     <h3 id="titulo_form_agenda"><i class="fa-regular fa-calendar-alt" style="color: var(--warning); margin-right: 6px;"></i>Novo Evento</h3>
-                    
+
                     <div class="form-group">
                         <div class="calendar-header-wrapper">
                             <div class="month-nav">
@@ -744,9 +921,9 @@
                     <div class="form-row grid-agenda">
                         <div class="form-group"><label>Início</label><input type="time" id="a_hora_inicio"></div>
                         <div class="form-group"><label>Fim</label><input type="time" id="a_hora_fim"></div>
-                        <div class="form-group item-evento"><label>Evento</label><input type="text" id="a_titulo"></div>
+                        <div class="form-group item-evento"><label>Evento</label><input type="text" id="a_titulo" enterkeyhint="done"></div>
                     </div>
-                    
+
                     <div class="form-group" id="a_recorrencia_group">
                         <label>Recorrência</label>
                         <select id="a_recorrencia">
@@ -755,8 +932,8 @@
                             <option value="mensal">Mensalmente (12 meses)</option>
                         </select>
                     </div>
-                    
-                    <div style="display:flex; gap:10px; margin-top: 5px;">
+
+                    <div style="display:flex; gap:10px; margin-top: 4px;">
                         <button class="btn btn-cancel" id="btn_cancelar_agenda" style="display:none; flex:1;" onclick="cancelarEdicaoAgenda()">Cancelar</button>
                         <button class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarAgenda()">Guardar Registo</button>
                     </div>
@@ -774,8 +951,8 @@
 
             <!-- SEPARADOR 4: ESTATÍSTICAS AVANÇADAS -->
             <section id="estatisticas" class="section-container">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; margin-top:5px;">
-                    <h3 style="margin:0;"><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i>Análise Financeira & Desempenho</h3>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <h3 style="margin:0;"><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i>Análise Financeira</h3>
                     <select id="filtro_ano_estatistica" style="width:auto; min-width:130px;" onchange="gerarGraficosGerais()">
                         <option value="todos">Ano: Todos</option>
                     </select>
@@ -785,9 +962,9 @@
                     <div class="chart-container" style="grid-column: 1 / -1;">
                         <div class="chart-title">
                             <span>Faturação Mensal — Já Pago vs. Por Receber (€)</span>
-                            <span style="font-size:0.74rem; font-weight:500;">Visão de Fluxo de Caixa</span>
+                            <span style="font-size:0.74rem; font-weight:500;">Fluxo de Caixa</span>
                         </div>
-                        <div class="chart-wrapper" style="height: 270px;"><canvas id="graficoRecebimentos"></canvas></div>
+                        <div class="chart-wrapper" style="height: 250px;"><canvas id="graficoRecebimentos"></canvas></div>
                     </div>
 
                     <div class="chart-container">
@@ -820,11 +997,11 @@
                     <div class="form-group">
                         <label>URL da Web App do Google Apps Script</label>
                         <input type="url" id="cfg_script_url" placeholder="https://script.google.com/macros/s/.../exec">
-                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;">
-                            Cole aqui o link terminado em <strong>/exec</strong> gerado ao implementar a nova versão do <code>Código.gs</code> na sua folha de cálculo.
+                        <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">
+                            Cole aqui o link terminado em <strong>/exec</strong> gerado ao implementar a Web App no Google Apps Script.
                         </p>
                     </div>
-                    <div style="display:flex; gap:10px; margin-top: 12px;">
+                    <div style="display:flex; gap:10px; margin-top: 10px;">
                         <button type="button" class="btn btn-primary" onclick="guardarUrlBaseDados()">
                             <i class="fa-solid fa-plug-circle-check"></i> Guardar Link & Testar Ligação
                         </button>
@@ -833,7 +1010,7 @@
 
                 <div class="card">
                     <h3><i class="fa-solid fa-gear" style="color: var(--primary); margin-right: 6px;"></i>Preferências Visuais</h3>
-                    
+
                     <div class="form-group">
                         <label>Título da Aplicação</label>
                         <input type="text" id="cfg_nome">
@@ -843,7 +1020,7 @@
                         <label>Nome do Botão Guardar</label>
                         <input type="text" id="cfg_btn_guardar" placeholder="Ex: Guardar Registo">
                     </div>
-                    
+
                     <div class="form-group">
                         <label>Estilo Visual (Tema)</label>
                         <select id="cfg_tema">
@@ -856,10 +1033,10 @@
                         </select>
                     </div>
 
-                    <div class="form-row">
+                    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
                         <div class="form-group">
                             <label>Cor Principal</label>
-                            <input type="color" id="cfg_cor" style="height: 45px; padding: 2px;">
+                            <input type="color" id="cfg_cor" style="height: 44px; padding: 2px;">
                         </div>
                         <div class="form-group">
                             <label>Tamanho Letra</label>
@@ -880,8 +1057,8 @@
                             <option value="'Courier New', monospace">Monospace (Tecnológico)</option>
                         </select>
                     </div>
-                    
-                    <div style="display:flex; gap:10px; margin-top: 25px;">
+
+                    <div style="display:flex; gap:10px; margin-top: 18px;">
                         <button class="btn btn-cancel" style="flex:1;" onclick="carregarConfigs()">Cancelar</button>
                         <button class="btn btn-primary" style="flex:1;" onclick="pedirConfirmacaoConfigs()">Aplicar Alterações</button>
                     </div>
@@ -900,7 +1077,6 @@
                         Personalize os critérios abaixo para gerar uma folha de turnos ou relatório financeiro pronto a imprimir ou guardar em PDF.
                     </p>
 
-                    <!-- Filtros do PDF -->
                     <div class="form-row grid-pdf-filtros">
                         <div class="form-group">
                             <label>Hospital / Cliente</label>
@@ -931,20 +1107,18 @@
                         </div>
                     </div>
 
-                    <!-- Intervalo de Datas Específico -->
                     <div class="form-row" style="grid-template-columns: 1fr 1fr; gap: 10px;">
                         <div class="form-group">
-                            <label>Data Início (Opcional / Intervalo)</label>
+                            <label>Data Início (Intervalo)</label>
                             <input type="date" id="pdf_data_inicio" onchange="atualizarResumoConfigPDF()">
                         </div>
                         <div class="form-group">
-                            <label>Data Fim (Opcional / Intervalo)</label>
+                            <label>Data Fim (Intervalo)</label>
                             <input type="date" id="pdf_data_fim" onchange="atualizarResumoConfigPDF()">
                         </div>
                     </div>
 
-                    <!-- Colunas e Elementos a Incluir no PDF -->
-                    <div class="form-group" style="margin-top: 6px;">
+                    <div class="form-group" style="margin-top: 4px;">
                         <label>Campos e Secções a Incluir no PDF</label>
                         <div class="pdf-options-grid">
                             <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_data" checked onchange="atualizarResumoConfigPDF()"> Datas dos Turnos</label>
@@ -958,7 +1132,6 @@
                         </div>
                     </div>
 
-                    <!-- Resumo em Tempo Real da Seleção -->
                     <div class="pdf-summary-strip" id="pdf_resumo_selecao">
                         <span><i class="fa-solid fa-layer-group" style="color:var(--primary); margin-right:6px;"></i><strong id="pdf_cnt_turnos">0</strong> turno(s) selecionado(s) · <strong id="pdf_cnt_horas">0h 00m</strong></span>
                         <span id="pdf_cnt_valores">Total: <strong>0.00 €</strong></span>
@@ -985,14 +1158,15 @@
         </main>
     </div>
 
-    <!-- MODAL DE EDIÇÃO RÁPIDA (POP-UP CENTRADO) -->
+    <!-- MODAL DE EDIÇÃO RÁPIDA -->
     <div id="modal-editar-registo" class="modal-overlay" style="z-index: 2500;">
         <div class="modal-content edit-modal">
+            <div class="sheet-handle"></div>
             <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:12px;">
                 <h2><i class="fa-solid fa-pen-to-square" style="color:var(--primary); margin-right:6px;"></i>Editar Turno</h2>
-                <button type="button" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--text-muted);" onclick="fecharModal('modal-editar-registo')"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" style="background:none; border:none; font-size:1.2rem; min-width:38px; min-height:38px; cursor:pointer; color:var(--text-muted);" onclick="fecharModal('modal-editar-registo')"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" style="padding-top:16px; color:var(--text-main);">
+            <div class="modal-body" style="padding-top:14px; color:var(--text-main);">
                 <input type="hidden" id="edit_id">
                 <div class="form-group">
                     <label>Data do Turno</label>
@@ -1005,7 +1179,7 @@
                 <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
                     <div class="form-group"><label>Início</label><input type="time" id="edit_inicio"></div>
                     <div class="form-group"><label>Fim</label><input type="time" id="edit_fim"></div>
-                    <div class="form-group"><label>Preço/h (€)</label><input type="number" id="edit_taxa" step="0.5"></div>
+                    <div class="form-group"><label>Preço/h (€)</label><input type="number" id="edit_taxa" step="0.5" inputmode="decimal"></div>
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                     <label>Estado do Pagamento</label>
@@ -1025,10 +1199,11 @@
     <!-- MODAL DEFINIR META MENSAL -->
     <div id="modal-meta" class="modal-overlay" style="z-index: 2600;">
         <div class="modal-content">
+            <div class="sheet-handle"></div>
             <div class="modal-header"><h2>Objetivo Mensal (€)</h2></div>
             <div class="modal-body" style="padding-top:10px;">
                 <p style="margin-bottom:12px;">Defina o valor de faturação mensal pretendido para acompanhar a barra de progresso:</p>
-                <input type="number" id="inp_meta_mensal" step="50" min="100" value="1200" style="text-align:center; font-weight:700; font-size:1.1rem;">
+                <input type="number" id="inp_meta_mensal" step="50" min="100" value="1200" inputmode="decimal" style="text-align:center; font-weight:700; font-size:1.15rem;">
             </div>
             <div class="modal-actions-mac">
                 <button type="button" onclick="fecharModal('modal-meta')">Cancelar</button>
@@ -1037,12 +1212,13 @@
         </div>
     </div>
 
-    <!-- MODAL PDF (PRÉ-VISUALIZAÇÃO, IMPRESSÃO E DOWNLOAD) -->
+    <!-- MODAL PDF -->
     <div id="modal-pdf" class="modal-overlay">
         <div class="modal-content wide">
+            <div class="sheet-handle"></div>
             <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom: 12px;">
                 <h2><i class="fa-solid fa-file-pdf" style="color:var(--danger); margin-right:6px;"></i>Pré-visualização do PDF</h2>
-                <button style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--text-main);" onclick="fecharModal('modal-pdf')"><i class="fa-solid fa-xmark"></i></button>
+                <button style="background:none; border:none; font-size:1.2rem; min-width:38px; min-height:38px; cursor:pointer; color:var(--text-main);" onclick="fecharModal('modal-pdf')"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="modal-body" style="padding:0; background:#e5e7eb;"><iframe id="pdf-preview-frame" style="width:100%; height:62vh; border:none;"></iframe></div>
             <div class="modal-actions-mac" style="background:var(--surface);">
@@ -1053,25 +1229,36 @@
         </div>
     </div>
 
-    <!-- MODAL CONFIRMAR GENÉRICO -->
+    <!-- MODAL CONFIRMAR -->
     <div id="modal-confirm" class="modal-overlay" style="z-index: 3000;">
         <div class="modal-content">
+            <div class="sheet-handle"></div>
             <div class="modal-header"><h2 id="modal-title">Atenção</h2></div>
-            <div class="modal-body"><p id="modal-text">Pretende continuar?</p></div>
+            <div class="modal-body"><div id="modal-text">Pretende continuar?</div></div>
             <div class="modal-actions-mac">
-                <button onclick="fecharModal('modal-confirm')">Cancelar</button>
-                <button id="btn-confirm-action" style="font-weight:600;">Confirmar</button>
+                <button type="button" onclick="fecharModal('modal-confirm')">Cancelar</button>
+                <button type="button" id="btn-confirm-action" style="font-weight:600;">Confirmar</button>
             </div>
         </div>
     </div>
 
-    <!-- SCRIPTS -->
     <script>
-        const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVH0G37R6Mf-UPmB4HLty3rF5LhqBYGjchyBZbc8sWnl57dFU-mdQW-WdCudbjNyhX8w/exec";
-        
+        const DEFAULT_GOOGLE_SCRIPT_URL = "";
+
         function getScriptUrl() {
             const saved = localStorage.getItem('gestao_horas_script_url');
             return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SCRIPT_URL;
+        }
+
+        function vibrarSubtil(ms = 12) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(ms); } catch (_) {}
+            }
+        }
+
+        function atualizarBadgeFilaOffline() {
+            const pill = document.getElementById('sync-status-pill');
+            if (pill) pill.setAttribute('data-queue', String(filaSync.length));
         }
 
         function setEstadoSync(estado, texto) {
@@ -1080,39 +1267,66 @@
             const icon = document.getElementById('sync-icon');
             if (!pill || !lbl) return;
             pill.className = 'sync-pill ' + estado;
-            lbl.innerText = texto;
+            lbl.innerText = filaSync.length > 0 ? `${texto} (${filaSync.length})` : texto;
+            atualizarBadgeFilaOffline();
             if (icon) {
                 if (estado === 'syncing') icon.classList.add('fa-spin');
                 else icon.classList.remove('fa-spin');
             }
         }
-        
+
         const NOME_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
         const NOME_CURTO_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
         const NOME_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-        let registos = [], despesasRegistadas = [], agendaRegistada = []; 
+        let registos = [], despesasRegistadas = [], agendaRegistada = [];
         let idEmEdicaoDespesa = null, idEmEdicaoAgenda = null;
-        let documentoPDFFinal = null, nomePDFFinal = ""; 
+        let documentoPDFFinal = null, nomePDFFinal = "";
         let chartRecebimentosInst = null, chartClientesInst = null, chartMediaHoraInst = null, chartMesesInst = null, chartDespesasInst = null;
         let metaMensal = parseFloat(localStorage.getItem('gestao_horas_meta_mensal')) || 1200;
-        
+
         let paginaAtual = 1; const ITENS_POR_PAGINA = 15;
         let pinApp = localStorage.getItem('app_pin') || '';
         let filaSync = JSON.parse(localStorage.getItem('fila_sync_dados')) || [];
+        let formRegistoVisivel = true;
 
-        // ======================= CONFIGURAÇÕES E PERSONALIZAÇÃO =======================
+        function inicializarManifestPWA(nomeApp, corPrimaria) {
+            try {
+                const manifest = {
+                    name: nomeApp || "Gestão de Horas",
+                    short_name: nomeApp || "Horas",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#F2F2F7",
+                    theme_color: corPrimaria || "#007AFF",
+                    icons: [{
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23007AFF'/%3E%3Ccircle cx='50' cy='50' r='36' fill='%23FFFFFF'/%3E%3Cline x1='50' y1='50' x2='50' y2='26' stroke='%231C1C1E' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='50' x2='67' y2='40' stroke='%23007AFF' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%231C1C1E'/%3E%3C/svg%3E",
+                        sizes: "192x192",
+                        type: "image/svg+xml"
+                    }]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                let link = document.querySelector('link[rel="manifest"]');
+                if (!link) {
+                    link = document.createElement('link');
+                    link.rel = 'manifest';
+                    document.head.appendChild(link);
+                }
+                link.href = URL.createObjectURL(blob);
+            } catch (_) {}
+        }
+
         function carregarConfigs() {
-            const defaultConfigs = { 
-                nomeApp: 'Gestão de Horas', 
-                tema: 'tema-macos', 
+            const defaultConfigs = {
+                nomeApp: 'Gestão de Horas',
+                tema: 'tema-macos',
                 cor: '#007AFF',
                 tamanho: '16px',
                 fonte: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
                 btnGuardar: 'Guardar Registo'
             };
             const cfg = JSON.parse(localStorage.getItem('user_configs')) || defaultConfigs;
-            
+
             document.getElementById('cfg_nome').value = cfg.nomeApp || defaultConfigs.nomeApp;
             document.getElementById('cfg_tema').value = cfg.tema || defaultConfigs.tema;
             document.getElementById('cfg_cor').value = cfg.cor || defaultConfigs.cor;
@@ -1121,8 +1335,9 @@
             document.getElementById('cfg_btn_guardar').value = cfg.btnGuardar || defaultConfigs.btnGuardar;
             const urlInp = document.getElementById('cfg_script_url');
             if (urlInp) urlInp.value = getScriptUrl();
-            
+
             aplicarConfigs(cfg);
+            inicializarManifestPWA(cfg.nomeApp, cfg.cor);
         }
 
         async function guardarUrlBaseDados() {
@@ -1153,20 +1368,20 @@
             };
             localStorage.setItem('user_configs', JSON.stringify(cfg));
             aplicarConfigs(cfg);
-            if (chartRecebimentosInst) gerarGraficosGerais(); 
+            if (chartRecebimentosInst) gerarGraficosGerais();
         }
 
         function aplicarConfigs(cfg) {
             document.getElementById('app-title').innerText = cfg.nomeApp;
             document.getElementById('main-title').innerText = cfg.nomeApp;
             document.body.className = cfg.tema;
-            
+
             const hex = cfg.cor || '#007AFF';
             let r = 0, g = 0, b = 0;
             if (hex.length === 7) { r = parseInt(hex.slice(1,3),16); g = parseInt(hex.slice(3,5),16); b = parseInt(hex.slice(5,7),16); }
             document.documentElement.style.setProperty('--primary', hex);
-            document.documentElement.style.setProperty('--primary-light', `rgba(${r}, ${g}, ${b}, 0.1)`);
-            
+            document.documentElement.style.setProperty('--primary-light', `rgba(${r}, ${g}, ${b}, 0.12)`);
+
             document.documentElement.style.setProperty('--font-family', cfg.fonte);
             document.documentElement.style.fontSize = cfg.tamanho;
 
@@ -1177,17 +1392,25 @@
 
         function mostrarMensagemCentral(msg) {
             const m = document.createElement('div');
-            m.style.cssText = "position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:var(--surface-glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:30px 40px; border-radius:16px; box-shadow:var(--shadow-lg); border:1px solid var(--border-light); font-weight:600; text-align:center; z-index:10000; animation: centerFadeInOut 2.5s forwards; color: var(--text-main); font-size:1.1rem; width: 85%; max-width: 320px;";
-            m.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--secondary); font-size:3rem; margin-bottom:15px; display:block;"></i> ${msg}`;
+            m.style.cssText = "position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:var(--surface-glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:28px 32px; border-radius:18px; box-shadow:var(--shadow-lg); border:1px solid var(--border-light); font-weight:600; text-align:center; z-index:10000; animation: centerFadeInOut 2.5s forwards; color: var(--text-main); font-size:1.05rem; width: 85%; max-width: 320px;";
+            m.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--secondary); font-size:2.8rem; margin-bottom:12px; display:block;"></i> ${msg}`;
             document.body.appendChild(m);
             setTimeout(() => m.remove(), 2600);
         }
 
-        // ======================= UI E NAVEGAÇÃO =======================
+        function atualizarMetaThemeColor() {
+            const meta = document.getElementById('meta-theme-color');
+            if (!meta) return;
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            meta.setAttribute('content', isDark ? '#1C1C1E' : '#F2F2F7');
+        }
+
         window.onload = () => {
             carregarConfigs();
             const isDark = localStorage.getItem('tema_sistema') === 'dark';
             if(isDark) document.documentElement.setAttribute('data-theme', 'dark');
+            atualizarMetaThemeColor();
+            atualizarBadgeFilaOffline();
 
             document.getElementById('lbl_meta_valor').innerText = metaMensal.toFixed(0);
 
@@ -1195,24 +1418,56 @@
             document.getElementById('data').value = dHojeStr;
             document.getElementById('d_data').value = dHojeStr;
             document.getElementById('a_data').value = dHojeStr;
-            
+
             renderizarCarrosselMes('container-data-horas', 'data');
             renderizarCarrosselMes('container-data-despesas', 'd_data');
             renderizarCarrosselMes('container-data-agenda', 'a_data');
-            
+
             const t = localStorage.getItem('taxa_hora_guardada'); if(t) document.getElementById('taxa_hora').value = t;
             ['tx_irs','tx_ss'].forEach((k,i)=>{ let v=localStorage.getItem(k); if(v) document.getElementById(['inp_irs','inp_ss'][i]).value=v; });
             atualizarPreviewNovoTurno();
-            
+            configurarObserverFAB();
+
             if (pinApp) iniciarAppApósLogin();
         };
 
-        function alternarTemaSistema() { 
+        function configurarObserverFAB() {
+            const formCard = document.getElementById('cartao_form_registo');
+            if (!formCard || !('IntersectionObserver' in window)) return;
+            const obs = new IntersectionObserver((entries) => {
+                formRegistoVisivel = entries[0].isIntersecting;
+                atualizarVisibilidadeFAB();
+            }, { threshold: 0.15 });
+            obs.observe(formCard);
+        }
+
+        function atualizarVisibilidadeFAB() {
+            const fab = document.getElementById('mobile-fab-novo');
+            if (!fab) return;
+            const separadorAtivo = document.querySelector('.section-container.active')?.id;
+            if (separadorAtivo === 'horas' && !formRegistoVisivel) {
+                fab.classList.remove('hidden-fab');
+            } else {
+                fab.classList.add('hidden-fab');
+            }
+        }
+
+        function scrollParaFormularioNovo() {
+            vibrarSubtil(15);
+            const card = document.getElementById('cartao_form_registo');
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function alternarTemaSistema() {
+            vibrarSubtil(10);
             const root = document.documentElement;
             const isDark = root.getAttribute('data-theme') === 'dark';
-            root.setAttribute('data-theme', isDark ? 'light' : 'dark'); 
-            localStorage.setItem('tema_sistema', isDark ? 'light' : 'dark'); 
-            if(chartRecebimentosInst) gerarGraficosGerais(); 
+            root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            localStorage.setItem('tema_sistema', isDark ? 'light' : 'dark');
+            atualizarMetaThemeColor();
+            if(chartRecebimentosInst) gerarGraficosGerais();
         }
 
         function setCarregando(ativo) {
@@ -1221,28 +1476,30 @@
         }
 
         function showToast(msg, tipo="success") {
-            const t = document.createElement('div'); t.className = 'toast'; 
+            const t = document.createElement('div'); t.className = 'toast';
             let icon = 'fa-check-circle', cor = 'var(--secondary)';
             if(tipo === 'error') { icon = 'fa-circle-exclamation'; cor = 'var(--danger)'; }
             if(tipo === 'warning') { icon = 'fa-triangle-exclamation'; cor = 'var(--warning)'; }
             if(tipo === 'info') { icon = 'fa-info-circle'; cor = 'var(--primary)'; }
-            t.innerHTML = `<i class="fa-solid ${icon}" style="color:${cor}; font-size:1.1rem;"></i> <span>${msg}</span>`;
+            t.innerHTML = `<i class="fa-solid ${icon}" style="color:${cor}; font-size:1.1rem; flex-shrink:0;"></i> <span>${msg}</span>`;
             document.getElementById('toast-container').appendChild(t);
-            setTimeout(() => { t.style.animation = 'toastIn 0.3s forwards reverse'; setTimeout(()=>t.remove(),300); }, 2800);
+            setTimeout(() => { t.style.animation = 'toastIn 0.3s forwards reverse'; setTimeout(()=>t.remove(),300); }, 2600);
         }
 
         function mudarSeparador(id) {
+            vibrarSubtil(10);
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             const btnMenu = document.getElementById('menu-'+id);
             if(btnMenu) btnMenu.classList.add('active');
-            
+
             document.querySelectorAll('.section-container').forEach(sec => sec.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-            
+
             const scrollArea = document.getElementById('main-scroll-area');
             scrollArea.scrollTop = 0;
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
+            atualizarVisibilidadeFAB();
             if(id !== 'exportacoes' && id !== 'estatisticas' && id !== 'configuracoes') centrarCalendario('container-data-' + id);
             if(id === 'estatisticas') gerarGraficosGerais();
             if(id === 'exportacoes') atualizarResumoConfigPDF();
@@ -1250,28 +1507,43 @@
 
         function fecharModal(id) { document.getElementById(id).classList.remove('show'); }
 
-        let touchstartX = 0, touchendX = 0;
-        const tabsOrder = ['horas', 'despesas', 'agenda', 'estatisticas', 'configuracoes', 'exportacoes'];
-        document.getElementById('main-scroll-area').addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; }, {passive: true});
-        document.getElementById('main-scroll-area').addEventListener('touchend', e => {
-            touchendX = e.changedTouches[0].screenX;
-            let dX = touchendX - touchstartX;
-            if (Math.abs(dX) > 80) { 
-                let cur = document.querySelector('.section-container.active').id;
-                let i = tabsOrder.indexOf(cur);
-                if (dX < 0 && i < tabsOrder.length - 1) mudarSeparador(tabsOrder[i + 1]); 
-                else if (dX > 0 && i > 0) mudarSeparador(tabsOrder[i - 1]); 
-            }
-        }, {passive: true});
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('show');
+            });
+        });
 
-        // ======================= ATALHOS DE TURNO & PREVIEW =======================
+        let touchstartX = 0, touchstartY = 0, touchIgnored = false;
+        const tabsOrder = ['horas', 'despesas', 'agenda', 'estatisticas', 'configuracoes', 'exportacoes'];
+        const scrollAreaEl = document.getElementById('main-scroll-area');
+
+        scrollAreaEl.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+            touchstartY = e.changedTouches[0].screenY;
+            touchIgnored = Boolean(e.target.closest('.calendar-carousel, .preset-pills, .table-container, input[type="range"]'));
+        }, { passive: true });
+
+        scrollAreaEl.addEventListener('touchend', e => {
+            if (touchIgnored) return;
+            const dX = e.changedTouches[0].screenX - touchstartX;
+            const dY = e.changedTouches[0].screenY - touchstartY;
+            if (Math.abs(dX) > 95 && Math.abs(dX) > Math.abs(dY) * 1.65) {
+                const cur = document.querySelector('.section-container.active')?.id;
+                const i = tabsOrder.indexOf(cur);
+                if (dX < 0 && i < tabsOrder.length - 1) mudarSeparador(tabsOrder[i + 1]);
+                else if (dX > 0 && i > 0) mudarSeparador(tabsOrder[i - 1]);
+            }
+        }, { passive: true });
+
         function aplicarAtalhoTurno(ini, fim) {
+            vibrarSubtil(12);
             document.getElementById('hora_inicio').value = ini;
             document.getElementById('hora_fim').value = fim;
             atualizarPreviewNovoTurno();
         }
 
         function repetirUltimoTurno() {
+            vibrarSubtil(12);
             if (!registos.length) {
                 showToast("Ainda não existem registos anteriores.", "info");
                 return;
@@ -1300,8 +1572,8 @@
             badge.innerText = `${c.texto} · ${(c.dec * t).toFixed(2)} €`;
         }
 
-        // ======================= PAINEL FINANCEIRO & META =======================
         function togglePainelFinancas() {
+            vibrarSubtil(10);
             const painel = document.getElementById('painel-financas');
             const icon = document.getElementById('icon_financas_toggle');
             painel.classList.toggle('collapsed');
@@ -1325,31 +1597,31 @@
             }
         }
 
-        // ======================= CALENDÁRIO COM INDICADORES =======================
         function formatLocalYYYYMMDD(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
         function formatMesAno(date) { return `${NOME_MESES[date.getMonth()]} ${date.getFullYear()}`; }
 
         function centrarCalendario(containerId) {
             setTimeout(() => {
                 const c = document.getElementById(containerId);
-                if (c && c.offsetParent !== null) { 
+                if (c && c.offsetParent !== null) {
                     const atv = c.querySelector('.date-item.active');
                     if (atv) atv.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
                     else c.scrollTo({ left: 0, behavior: 'smooth' });
                 }
-            }, 50); 
+            }, 50);
         }
 
         function renderizarCarrosselMes(containerId, inputId, forceViewDate = null) {
             const container = document.getElementById(containerId);
             const hiddenInput = document.getElementById(inputId);
             const monthLabel = document.getElementById(containerId.replace('container-data-', 'month-label-'));
-            
-            let activeDate = new Date(); 
+            const hojeStr = formatLocalYYYYMMDD(new Date());
+
+            let activeDate = new Date();
             if (hiddenInput.value) { const p = hiddenInput.value.split('-'); if(p.length===3) activeDate = new Date(p[0], p[1]-1, p[2]); }
-            
+
             let viewDate = forceViewDate || container.viewDate || new Date(activeDate);
-            container.viewDate = new Date(viewDate); 
+            container.viewDate = new Date(viewDate);
             if (monthLabel) monthLabel.innerText = formatMesAno(viewDate);
             container.innerHTML = '';
 
@@ -1361,15 +1633,17 @@
                     turnosPorDia[r.data].push(isRegistoPago(r));
                 });
             }
-            
+
             const year = viewDate.getFullYear(), month = viewDate.getMonth();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
-            
+
             for (let i = 1; i <= daysInMonth; i++) {
                 const d = new Date(year, month, i);
                 const dateStr = formatLocalYYYYMMDD(d);
                 const item = document.createElement('div');
-                item.className = 'date-item' + (hiddenInput.value === dateStr ? ' active' : '');
+                item.className = 'date-item'
+                    + (hiddenInput.value === dateStr ? ' active' : '')
+                    + (dateStr === hojeStr ? ' is-today' : '');
 
                 let dotsHtml = '';
                 if (containerId === 'container-data-horas') {
@@ -1379,13 +1653,14 @@
                 }
 
                 item.innerHTML = `<span class="day-name">${NOME_DIAS[d.getDay()]}</span><span class="day-number">${d.getDate()}</span>${dotsHtml}`;
-                item.onclick = () => { hiddenInput.value = dateStr; renderizarCarrosselMes(containerId, inputId); };
+                item.onclick = () => { vibrarSubtil(8); hiddenInput.value = dateStr; renderizarCarrosselMes(containerId, inputId); };
                 container.appendChild(item);
             }
             centrarCalendario(containerId);
         }
 
         function mudarDia(delta, containerId, inputId) {
+            vibrarSubtil(8);
             const hiddenInput = document.getElementById(inputId);
             let p = hiddenInput.value.split('-');
             let date = new Date(p[0], p[1]-1, p[2]);
@@ -1395,11 +1670,12 @@
         }
 
         function mudarMesCalendario(delta, containerId, inputId) {
+            vibrarSubtil(10);
             const container = document.getElementById(containerId);
             let viewDate = container.viewDate ? new Date(container.viewDate) : new Date();
-            viewDate.setDate(1); 
+            viewDate.setDate(1);
             viewDate.setMonth(viewDate.getMonth() + delta);
-            
+
             const hoje = new Date();
             if (viewDate.getMonth() === hoje.getMonth() && viewDate.getFullYear() === hoje.getFullYear()) {
                 document.getElementById(inputId).value = formatLocalYYYYMMDD(hoje);
@@ -1411,17 +1687,21 @@
         }
 
         function irParaHoje(containerId, inputId) {
+            vibrarSubtil(10);
             const h = new Date(); document.getElementById(inputId).value = formatLocalYYYYMMDD(h);
             renderizarCarrosselMes(containerId, inputId, h);
         }
 
-        // ======================= LOGIN E DADOS =======================
         let pinTemp = "";
-        function teclarPIN(num) { if(pinTemp.length<4){pinTemp+=num; atualizarBolinhas();} if(pinTemp.length===4) document.getElementById('btn-login').disabled=false; }
-        function limparPIN() { pinTemp=""; atualizarBolinhas(); document.getElementById('btn-login').disabled=true; }
-        function apagarUltimoPIN() { pinTemp=pinTemp.slice(0,-1); atualizarBolinhas(); document.getElementById('btn-login').disabled=true; }
+        function teclarPIN(num) {
+            vibrarSubtil(14);
+            if(pinTemp.length<4){pinTemp+=num; atualizarBolinhas();}
+            if(pinTemp.length===4) document.getElementById('btn-login').disabled=false;
+        }
+        function limparPIN() { vibrarSubtil(18); pinTemp=""; atualizarBolinhas(); document.getElementById('btn-login').disabled=true; }
+        function apagarUltimoPIN() { vibrarSubtil(12); pinTemp=pinTemp.slice(0,-1); atualizarBolinhas(); document.getElementById('btn-login').disabled=true; }
         function atualizarBolinhas(erro=false) { document.querySelectorAll('.pin-dot').forEach((d,i)=>{ d.className='pin-dot'; if(erro)d.style.borderColor='var(--danger)'; else if(i<pinTemp.length)d.classList.add('filled'); }); }
-        
+
         async function verificarPinLogin() { pinApp = pinTemp; localStorage.setItem('app_pin', pinApp); await iniciarAppApósLogin(); }
         async function iniciarAppApósLogin() {
             setCarregando(true);
@@ -1429,10 +1709,11 @@
             setCarregando(false);
             if (suc) {
                 document.getElementById('login-screen').style.opacity = '0';
-                setTimeout(() => { document.getElementById('login-screen').style.display='none'; document.getElementById('app-content').style.display='flex'; redefinirPagina(); centrarCalendario('container-data-horas'); }, 500);
+                setTimeout(() => { document.getElementById('login-screen').style.display='none'; document.getElementById('app-content').style.display='flex'; redefinirPagina(); centrarCalendario('container-data-horas'); }, 350);
             } else {
+                vibrarSubtil(40);
                 atualizarBolinhas(true); setTimeout(()=>limparPIN(), 600);
-                pinApp = ''; localStorage.removeItem('app_pin'); showToast("PIN Incorreto", "error");
+                pinApp = ''; localStorage.removeItem('app_pin'); showToast("PIN Incorreto ou URL em falta", "error");
             }
         }
         function sairApp() { pinApp = ''; localStorage.removeItem('app_pin'); location.reload(); }
@@ -1458,9 +1739,14 @@
         }
 
         async function carregarDadosDoGoogle() {
+            const scriptUrl = getScriptUrl();
+            if (!scriptUrl) {
+                setEstadoSync('error', 'Sem URL');
+                return false;
+            }
             setEstadoSync('syncing', 'A ler...');
             try {
-                const res = await fetch(`${getScriptUrl()}?nocache=${Date.now()}&pin=${encodeURIComponent(pinApp)}`, {
+                const res = await fetch(`${scriptUrl}?nocache=${Date.now()}&pin=${encodeURIComponent(pinApp)}`, {
                     method: 'GET',
                     cache: 'no-store',
                     redirect: 'follow'
@@ -1470,34 +1756,40 @@
                     setEstadoSync('error', 'Erro PIN');
                     return false;
                 }
-                const fix = (r) => { if(r.data && String(r.data).includes('T')) r.data = String(r.data).split('T')[0]; }; 
+                const fix = (r) => { if(r.data && String(r.data).includes('T')) r.data = String(r.data).split('T')[0]; };
                 if(json.registos){
                     json.registos.forEach(r => { fix(r); r.pago = isRegistoPago(r); });
                     garantirIdsUnicos(json.registos);
                     registos = json.registos;
-                } 
-                if(json.despesas){ json.despesas.forEach(fix); despesasRegistadas = json.despesas; } 
-                if(json.agenda){ json.agenda.forEach(fix); agendaRegistada = json.agenda; } 
+                }
+                if(json.despesas){ json.despesas.forEach(fix); despesasRegistadas = json.despesas; }
+                if(json.agenda){ json.agenda.forEach(fix); agendaRegistada = json.agenda; }
                 atualizarFiltros();
                 setEstadoSync('synced', 'Sincronizado');
                 return true;
             } catch(e) {
-                setEstadoSync('error', 'Offline / Erro');
+                setEstadoSync('error', 'Offline');
                 showToast("Modo Offline Ativo", "warning");
                 return false;
             }
         }
-        async function atualizarDados(m=false) { if(m)setCarregando(true); const ok = await carregarDadosDoGoogle(); if(m){setCarregando(false); redefinirPagina(); if(ok) showToast("Sincronizado com sucesso!");} }
+        async function atualizarDados(m=false) {
+            vibrarSubtil(12);
+            if(m)setCarregando(true);
+            const ok = await carregarDadosDoGoogle();
+            if(m){setCarregando(false); redefinirPagina(); if(ok) showToast("Sincronizado com sucesso!");}
+        }
 
         async function sincronizarAPI(payload, sucessoMsg) {
-            if (!navigator.onLine) {
+            const scriptUrl = getScriptUrl();
+            if (!navigator.onLine || !scriptUrl) {
                 filaSync.push({ payload, sucessoMsg }); localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
-                setEstadoSync('error', 'Offline');
-                if(sucessoMsg) showToast("Offline: Guardado local", "warning"); return false;
+                setEstadoSync('error', !scriptUrl ? 'Sem URL' : 'Offline');
+                if(sucessoMsg) showToast("Guardado na fila de sincronização", "warning"); return false;
             }
             setEstadoSync('syncing', 'A gravar...');
             try {
-                const res = await fetch(getScriptUrl(), {
+                const res = await fetch(scriptUrl, {
                     method: 'POST',
                     cache: 'no-store',
                     redirect: 'follow',
@@ -1506,43 +1798,53 @@
                 });
                 const data = await res.json();
                 if(data.sucesso) {
-                    if (payload.tipo === 'registo' && data.versao !== 'v3-pago') {
-                        setEstadoSync('error', 'Script Desatualizado');
-                        showToast("Atenção: O URL na Google Drive ainda está na versão antiga. Publique uma Nova Versão no Apps Script!", "error");
-                        return false;
-                    }
                     setEstadoSync('synced', 'Sincronizado');
                     if(sucessoMsg) showToast(sucessoMsg);
                     return true;
                 } else {
                     setEstadoSync('error', 'Erro Nuvem');
-                    showToast("Erro: " + (data.erro || "Falha ao gravar"), "error");
+                    if(sucessoMsg) showToast("Erro: " + (data.erro || "Falha ao gravar"), "error");
                     return false;
                 }
-            } catch(e) { 
+            } catch(e) {
                 filaSync.push({ payload, sucessoMsg }); localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
-                setEstadoSync('error', 'Erro Rede');
-                if(sucessoMsg) showToast("Sem rede. Guardado fila.", "warning"); 
+                setEstadoSync('error', 'Fila');
+                if(sucessoMsg) showToast("Sem rede. Guardado na fila.", "warning");
                 return false;
             }
         }
         window.addEventListener('online', async () => {
-            if(filaSync.length > 0) {
+            if(filaSync.length > 0 && getScriptUrl()) {
                 showToast("A sincronizar pendentes...", "info");
                 const pend = [...filaSync]; filaSync = []; localStorage.setItem('fila_sync_dados', JSON.stringify(filaSync));
+                atualizarBadgeFilaOffline();
                 for (let i of pend) await sincronizarAPI(i.payload, i.sucessoMsg ? "Sincronizado!" : null);
             }
         });
 
         function confirmarAcao(t, m, d, txt, cb) {
-            document.getElementById('modal-title').innerText=t; document.getElementById('modal-text').innerText=m;
-            const btn = document.getElementById('btn-confirm-action'); btn.innerText=txt; btn.style.color = d ? 'var(--danger)' : 'var(--primary)';
+            document.getElementById('modal-title').innerText = t;
+            const modalText = document.getElementById('modal-text');
+            modalText.innerHTML = `<p style="margin:0;">${m}</p>`;
+
+            const acoesContainer = document.querySelector('#modal-confirm .modal-actions-mac');
+            const btnCancelar = acoesContainer.children[0];
+            btnCancelar.innerText = "Cancelar";
+            btnCancelar.style.color = "var(--primary)";
+            btnCancelar.style.fontWeight = "500";
+            btnCancelar.onclick = () => fecharModal('modal-confirm');
+
+            const btn = document.getElementById('btn-confirm-action');
+            btn.innerText = txt;
+            btn.style.color = d ? 'var(--danger)' : 'var(--primary)';
+            btn.style.fontWeight = "600";
             btn.onclick = () => { fecharModal('modal-confirm'); cb(); };
+
             document.getElementById('modal-confirm').classList.add('show');
         }
 
-        // ======================= LÓGICA HORAS, DUPLICAR & MODAL EDIÇÃO =======================
         function atualizarVisualCheckboxPago() {
+            vibrarSubtil(10);
             const chk = document.getElementById('registo_pago');
             const box = document.getElementById('box_pago_form');
             const lbl = document.getElementById('lbl_pago_form');
@@ -1551,6 +1853,7 @@
         }
 
         function atualizarVisualCheckboxEdit() {
+            vibrarSubtil(10);
             const chk = document.getElementById('edit_pago');
             const box = document.getElementById('edit_box_pago');
             const lbl = document.getElementById('edit_lbl_pago');
@@ -1558,17 +1861,17 @@
             lbl.innerText = chk.checked ? 'Pago' : 'Por Pagar';
         }
 
-        function formatHora(h) { 
+        function formatHora(h) {
             if(!h) return '--:--'; const s=String(h);
-            if(s.includes('T')) { const dt=new Date(s); if(!isNaN(dt.getTime())) return dt.getHours().toString().padStart(2,'0')+':'+dt.getMinutes().toString().padStart(2,'0'); } 
-            return s.substring(0,5); 
+            if(s.includes('T')) { const dt=new Date(s); if(!isNaN(dt.getTime())) return dt.getHours().toString().padStart(2,'0')+':'+dt.getMinutes().toString().padStart(2,'0'); }
+            return s.substring(0,5);
         }
         function calcDiferenca(i, f) { const [hI,mI]=i.split(':').map(Number), [hF,mF]=f.split(':').map(Number); let tot=(hF*60+mF)-(hI*60+mI); if(tot<0)tot+=24*60; const h=Math.floor(tot/60); return { texto:`${h}h ${(tot%60).toString().padStart(2,'0')}m`, mins:tot, dec:h+((tot%60)/60) }; }
 
         function atualizarFiltros() {
             const cls = [...new Set(registos.map(r=>r.cliente).filter(c=>c))].sort();
             document.getElementById('lista_clientes').innerHTML = cls.map(c=>`<option value="${c}">`).join('');
-            
+
             const sC = document.getElementById('filtro_cliente'); const valC = sC.value;
             sC.innerHTML = '<option value="todos">Hospital: Todos</option>' + cls.map(c=>`<option value="${c}">${c}</option>`).join('');
             if(cls.includes(valC)) sC.value = valC;
@@ -1626,14 +1929,20 @@
         }
 
         function redefinirPagina() { paginaAtual=1; renderizarTabelaRegistos(); renderizarDespesas(); renderizarAgenda(); }
-        function mudarPagina(d) { paginaAtual+=d; renderizarTabelaRegistos(); document.getElementById('main-scroll-area').scrollTop=0; }
+        function mudarPagina(d) {
+            vibrarSubtil(10);
+            paginaAtual+=d;
+            renderizarTabelaRegistos();
+            const tb = document.getElementById('tabela_registos');
+            if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
 
         function renderizarTabelaRegistos() {
             const tb = document.getElementById('tabela_registos'); tb.innerHTML = '';
             const todos = getRegistosFiltrados();
-            
+
             let sMin=0, sVal=0, sPago=0, sPendente=0;
-            const dias=new Set(); 
+            const dias=new Set();
             todos.forEach(r => {
                 if(r.data) dias.add(r.data);
                 sMin += parseInt(r.minutosTotais||0);
@@ -1657,15 +1966,15 @@
 
             const pctMeta = Math.min(100, Math.round((sVal / metaMensal) * 100));
             document.getElementById('bar_meta').style.width = `${pctMeta}%`;
-            
-            const totalP = Math.ceil(todos.length/ITENS_POR_PAGINA)||1; 
+
+            const totalP = Math.ceil(todos.length/ITENS_POR_PAGINA)||1;
             if(paginaAtual<1)paginaAtual=1; if(paginaAtual>totalP)paginaAtual=totalP;
-            document.getElementById('paginacao_info').innerText = `Pág ${paginaAtual}/${totalP}`; 
+            document.getElementById('paginacao_info').innerText = `Pág ${paginaAtual}/${totalP}`;
             document.getElementById('btn_pag_ant').disabled = (paginaAtual===1); document.getElementById('btn_pag_prox').disabled = (paginaAtual===totalP);
 
             const slice = todos.slice((paginaAtual-1)*ITENS_POR_PAGINA, paginaAtual*ITENS_POR_PAGINA);
-            if(slice.length===0) tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 20px; color:var(--text-muted);">Sem registos.</td></tr>';
-            slice.forEach(r => { 
+            if(slice.length===0) tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 24px; color:var(--text-muted); width:100%;">Sem registos encontrados.</td></tr>';
+            slice.forEach(r => {
                 const dBr = r.data ? String(r.data).split('-').reverse().join('/') : '--';
                 const pago = isRegistoPago(r);
                 const idEscapado = String(r.id).replace(/'/g, "\\'");
@@ -1673,21 +1982,21 @@
                     ? `<button type="button" class="badge-pago pago" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Por Pagar"><i class="fa-solid fa-circle-check"></i> Pago</button>`
                     : `<button type="button" class="badge-pago pendente" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Pago"><i class="fa-regular fa-clock"></i> Por Pagar</button>`;
 
-                tb.innerHTML += `<tr>
-                    <td data-label="Data">${dBr}</td>
-                    <td data-label="Cliente"><strong>${r.cliente||'--'}</strong></td>
-                    <td data-label="Início">${formatHora(r.inicio)}</td>
-                    <td data-label="Fim">${formatHora(r.fim)}</td>
-                    <td data-label="Duração"><span style="background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:12px; font-weight: 500; font-size:0.8rem;">${r.duracaoTexto}</span></td>
-                    <td data-label="Val/h">${parseFloat(r.taxaUsada).toFixed(2)}€</td>
-                    <td data-label="Total" style="font-weight:600;">${parseFloat(r.valorGasto).toFixed(2)}€</td>
-                    <td data-label="Estado">${badgeHtml}</td>
-                    <td class="action-btns">
+                tb.innerHTML += `<tr class="registo-row">
+                    <td class="col-date">${dBr}</td>
+                    <td class="col-title"><strong>${r.cliente||'Sem Cliente'}</strong></td>
+                    <td class="col-time-in">${formatHora(r.inicio)}</td>
+                    <td class="col-time-out">${formatHora(r.fim)}</td>
+                    <td class="col-dur"><span style="background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:10px; font-weight: 600; font-size:0.78rem;">${r.duracaoTexto}</span></td>
+                    <td class="col-rate">${parseFloat(r.taxaUsada).toFixed(2)}€/h</td>
+                    <td class="col-total" style="font-weight:700;">${parseFloat(r.valorGasto).toFixed(2)}€</td>
+                    <td class="col-status">${badgeHtml}</td>
+                    <td class="col-actions action-btns">
                         <button class="icon-action-btn dup-btn" onclick="duplicarRegisto('${idEscapado}')" title="Duplicar turno para hoje"><i class="fa-regular fa-copy"></i></button>
                         <button class="icon-action-btn edit-btn" onclick="abrirModalEdicao('${idEscapado}')" title="Editar turno"><i class="fa-solid fa-pen"></i></button>
                         <button class="icon-action-btn delete-btn" onclick="apagarAPI('${idEscapado}')" title="Apagar"><i class="fa-solid fa-trash"></i></button>
                     </td>
-                </tr>`; 
+                </tr>`;
             });
             calcularFinancas();
             renderizarCarrosselMes('container-data-horas', 'data');
@@ -1695,6 +2004,7 @@
         }
 
         async function alternarPagoRegisto(id) {
+            vibrarSubtil(14);
             const idx = registos.findIndex(x => String(x.id) === String(id));
             if (idx === -1) return;
             const estadoAnterior = isRegistoPago(registos[idx]);
@@ -1705,13 +2015,14 @@
                 { pin: pinApp, tipo: 'registo', ...r },
                 r.pago ? "Turno marcado como Pago!" : "Turno marcado como Por Pagar"
             );
-            if (!ok && navigator.onLine) {
+            if (!ok && navigator.onLine && getScriptUrl()) {
                 registos[idx].pago = estadoAnterior;
                 renderizarTabelaRegistos();
             }
         }
 
         async function duplicarRegisto(id) {
+            vibrarSubtil(14);
             const orig = registos.find(x => String(x.id) === String(id));
             if (!orig) return;
             const hojeStr = formatLocalYYYYMMDD(new Date());
@@ -1734,6 +2045,7 @@
         }
 
         function abrirModalEdicao(id) {
+            vibrarSubtil(10);
             const r = registos.find(x => String(x.id) === String(id));
             if (!r) return;
             document.getElementById('edit_id').value = r.id;
@@ -1776,42 +2088,99 @@
         }
 
         function pedirMarcarFiltradosPagos() {
+            vibrarSubtil(12);
             const pendentes = getRegistosFiltrados().filter(r => !isRegistoPago(r));
             if (pendentes.length === 0) {
                 showToast("Não existem turnos por pagar neste filtro.", "info");
                 return;
             }
+
             const totalValor = pendentes.reduce((acc, r) => acc + parseFloat(r.valorGasto || 0), 0);
-            confirmarAcao(
-                "Marcar Turnos como Pagos",
-                `Pretende marcar ${pendentes.length} turno(s) (${totalValor.toFixed(2)} €) como Pagos?`,
-                false,
-                "Marcar Pagos",
-                async () => {
-                    for (const r of pendentes) {
-                        r.pago = true;
-                    }
-                    renderizarTabelaRegistos();
-                    for (const r of pendentes) {
-                        await sincronizarAPI({ pin: pinApp, tipo: 'registo', ...r }, null);
-                    }
-                    showToast(`${pendentes.length} turno(s) marcados como Pagos!`);
+
+            const itensHtml = pendentes.slice(0, 8).map(r => {
+                const dataFmt = r.data ? String(r.data).split('-').reverse().join('/') : '--';
+                const clienteFmt = r.cliente || 'Sem Cliente';
+                const valorFmt = parseFloat(r.valorGasto || 0).toFixed(2);
+                return `<li style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--border-light); font-size:0.82rem;">
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong>${dataFmt}</strong> · ${clienteFmt}</span>
+                    <span style="font-weight:700; color:var(--text-main); flex-shrink:0;">${valorFmt} €</span>
+                </li>`;
+            }).join('');
+
+            const extraCount = pendentes.length - 8;
+            const extraHtml = extraCount > 0
+                ? `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">+ ${extraCount} outro(s) registo(s)...</div>`
+                : '';
+
+            document.getElementById('modal-title').innerText = "Aplicar Estado Pago";
+            document.getElementById('modal-text').innerHTML = `
+                <p style="margin-bottom:10px; color:var(--text-main);">
+                    Marcar <strong>${pendentes.length}</strong> turno(s) no total de <strong style="color:var(--secondary);">${totalValor.toFixed(2)} €</strong> como <strong>Pago</strong>?
+                </p>
+                <ul style="list-style:none; max-height:190px; overflow-y:auto; text-align:left; background:var(--bg-color); padding:6px 10px; border-radius:var(--border-radius-sm); border:1px solid var(--border-light);">
+                    ${itensHtml}
+                </ul>
+                ${extraHtml}
+            `;
+
+            const acoesContainer = document.querySelector('#modal-confirm .modal-actions-mac');
+            const btnRejeitar = acoesContainer.children[0];
+            const btnAceitar = document.getElementById('btn-confirm-action');
+
+            btnRejeitar.innerText = "Rejeitar";
+            btnRejeitar.style.color = "var(--danger)";
+            btnRejeitar.style.fontWeight = "600";
+            btnRejeitar.onclick = () => {
+                fecharModal('modal-confirm');
+                showToast("Alteração rejeitada.", "info");
+            };
+
+            btnAceitar.innerText = "Aceitar";
+            btnAceitar.style.color = "var(--secondary)";
+            btnAceitar.style.fontWeight = "700";
+            btnAceitar.onclick = async () => {
+                fecharModal('modal-confirm');
+
+                const snapshots = pendentes.map(r => {
+                    r.pago = true;
+                    return { ...r };
+                });
+
+                renderizarTabelaRegistos();
+                setCarregando(true);
+
+                const resultados = await Promise.allSettled(
+                    snapshots.map(reg => sincronizarAPI({ pin: pinApp, tipo: 'registo', ...reg }, null))
+                );
+
+                setCarregando(false);
+                const sucessos = resultados.filter(res => res.status === 'fulfilled' && res.value === true).length;
+
+                if (sucessos === snapshots.length) {
+                    showToast(`${sucessos} turno(s) marcados como Pagos!`);
+                } else if (sucessos > 0) {
+                    showToast(`${sucessos} de ${snapshots.length} sincronizados; restantes na fila.`, "warning");
+                } else {
+                    showToast("Marcados localmente; pendentes de sincronização.", "warning");
                 }
-            );
+            };
+
+            document.getElementById('modal-confirm').classList.add('show');
         }
 
         async function adicionarRegisto() {
-            const d=document.getElementById('data').value, cli=document.getElementById('cliente').value.trim(), i=document.getElementById('hora_inicio').value, f=document.getElementById('hora_fim').value, t=parseFloat(document.getElementById('taxa_hora').value); 
+            vibrarSubtil(15);
+            const d=document.getElementById('data').value, cli=document.getElementById('cliente').value.trim(), i=document.getElementById('hora_inicio').value, f=document.getElementById('hora_fim').value, t=parseFloat(document.getElementById('taxa_hora').value);
             const pago = document.getElementById('registo_pago').checked;
-            if(!d||!i||!f||isNaN(t)){showToast("Preencha data, horas e preço/hora", "error");return;} 
-            
+            if(!d||!i||!f||isNaN(t)){showToast("Preencha data, horas e preço/hora", "error");return;}
+
             let sobrep = false;
             for(let r of registos) if(r.data===d && i<formatHora(r.fim) && f>formatHora(r.inicio)) sobrep=true;
             if(sobrep) showToast("Aviso: Sobreposição de horas neste dia", "warning");
 
             const c = calcDiferenca(i,f); const id = 'R_'+Date.now()+'_'+Math.random().toString(36).substring(2,6);
             const novo = { id: id, data: d, cliente: cli, inicio: i, fim: f, duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec*t, pago: pago };
-            
+
             registos.unshift(novo);
             document.getElementById('registo_pago').checked = false;
             atualizarVisualCheckboxPago();
@@ -1833,49 +2202,73 @@
             localStorage.setItem('tx_irs', document.getElementById('inp_irs').value); localStorage.setItem('tx_ss', document.getElementById('inp_ss').value);
         }
 
-        // ======================= DESPESAS =======================
         function renderizarDespesas() {
             const tb = document.getElementById('tabela_despesas'); tb.innerHTML='';
             let ods = [...despesasRegistadas].sort((a,b)=>new Date(b.data)-new Date(a.data));
-            if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 20px; color:var(--text-muted);">Sem despesas.</td></tr>';
-            ods.forEach(d => { const dBr = d.data?String(d.data).split('-').reverse().join('/'):'--'; tb.innerHTML+=`<tr><td data-label="Data">${dBr}</td><td data-label="Cat">${d.categoria}</td><td data-label="Desc">${d.descricao}</td><td data-label="Valor" style="color:var(--danger); font-weight:600;">${parseFloat(d.valor).toFixed(2)}€</td><td class="action-btns"><button class="icon-action-btn edit-btn" onclick="editarDespesa('${d.id}')"><i class="fa-solid fa-pen"></i></button><button class="icon-action-btn delete-btn" onclick="apagarAPI('${d.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`; });
+            if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 24px; color:var(--text-muted); width:100%;">Sem despesas.</td></tr>';
+            ods.forEach(d => {
+                const dBr = d.data?String(d.data).split('-').reverse().join('/'):'--';
+                tb.innerHTML+=`<tr class="despesa-row">
+                    <td class="col-date">${dBr}</td>
+                    <td class="col-cat">${d.categoria}</td>
+                    <td class="col-title"><strong>${d.descricao || d.categoria}</strong></td>
+                    <td class="col-total" style="color:var(--danger); font-weight:700;">${parseFloat(d.valor).toFixed(2)}€</td>
+                    <td class="col-actions action-btns">
+                        <button class="icon-action-btn edit-btn" onclick="editarDespesa('${d.id}')"><i class="fa-solid fa-pen"></i></button>
+                        <button class="icon-action-btn delete-btn" onclick="apagarAPI('${d.id}')"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            });
         }
         function guardarDespesa() {
-            const d=document.getElementById('d_data').value, cat=document.getElementById('d_categoria').value, desc=document.getElementById('d_descricao').value, val=parseFloat(document.getElementById('d_valor').value); 
-            if(!d || isNaN(val)) { showToast("Preencha data e valor", "error"); return; } 
+            vibrarSubtil(14);
+            const d=document.getElementById('d_data').value, cat=document.getElementById('d_categoria').value, desc=document.getElementById('d_descricao').value, val=parseFloat(document.getElementById('d_valor').value);
+            if(!d || isNaN(val)) { showToast("Preencha data e valor", "error"); return; }
             const id = idEmEdicaoDespesa || 'D_'+Date.now(); const nova = { id: id, data: d, categoria: cat, descricao: desc, valor: val };
             if(idEmEdicaoDespesa){ const ix=despesasRegistadas.findIndex(x=>x.id===idEmEdicaoDespesa); if(ix!==-1)despesasRegistadas[ix]=nova; } else despesasRegistadas.unshift(nova);
             cancelarEdicaoDespesa(); renderizarDespesas(); calcularFinancas(); sincronizarAPI({ pin: pinApp, tipo: 'despesa', ...nova }, "Guardado!");
         }
         function editarDespesa(id) {
             const d = despesasRegistadas.find(x=>x.id===id); if(!d)return; idEmEdicaoDespesa = id;
-            document.getElementById('titulo_form_despesa').innerHTML = 'A Editar Despesa'; document.getElementById('d_data').value = d.data; 
-            const p = d.data.split('-'); renderizarCarrosselMes('container-data-despesas', 'd_data', new Date(p[0], p[1]-1, p[2])); 
+            document.getElementById('titulo_form_despesa').innerHTML = 'A Editar Despesa'; document.getElementById('d_data').value = d.data;
+            const p = d.data.split('-'); renderizarCarrosselMes('container-data-despesas', 'd_data', new Date(p[0], p[1]-1, p[2]));
             document.getElementById('d_categoria').value=d.categoria; document.getElementById('d_descricao').value=d.descricao; document.getElementById('d_valor').value=d.valor;
-            document.getElementById('btn_cancelar_despesa').style.display='block'; 
+            document.getElementById('btn_cancelar_despesa').style.display='block';
             setTimeout(() => { document.getElementById('cartao_form_despesa').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
         }
         function cancelarEdicaoDespesa() { idEmEdicaoDespesa=null; document.getElementById('titulo_form_despesa').innerHTML='<i class="fa-solid fa-receipt" style="color: var(--danger); margin-right: 6px;"></i>Nova Despesa'; document.getElementById('btn_cancelar_despesa').style.display='none'; document.getElementById('d_valor').value=''; document.getElementById('d_descricao').value=''; irParaHoje('container-data-despesas', 'd_data'); }
 
-        // ======================= AGENDA =======================
         function renderizarAgenda() {
             const tb = document.getElementById('tabela_agenda'); tb.innerHTML='';
             let ods = [...agendaRegistada].sort((a,b)=>new Date(a.data)-new Date(b.data));
-            if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 20px; color:var(--text-muted);">Agenda vazia.</td></tr>';
-            ods.forEach(a => { 
-                const dBr = a.data?String(a.data).split('-').reverse().join('/'):'--'; 
-                tb.innerHTML+=`<tr><td data-label="Data">${dBr}</td><td data-label="Início">${formatHora(a.horaInicio)}</td><td data-label="Fim">${formatHora(a.horaFim)}</td><td data-label="Evento"><strong>${a.titulo}</strong></td><td class="action-btns"><button class="icon-action-btn edit-btn" onclick="editarAgenda('${a.id}')"><i class="fa-solid fa-pen"></i></button><button class="icon-action-btn delete-btn" onclick="apagarAPI('${a.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`; 
+            if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 24px; color:var(--text-muted); width:100%;">Agenda vazia.</td></tr>';
+            ods.forEach(a => {
+                const dBr = a.data?String(a.data).split('-').reverse().join('/'):'--';
+                const hIni = formatHora(a.horaInicio);
+                const hFim = formatHora(a.horaFim);
+                tb.innerHTML+=`<tr class="agenda-row">
+                    <td class="col-date">${dBr}</td>
+                    <td class="desktop-only">${hIni}</td>
+                    <td class="desktop-only">${hFim}</td>
+                    <td class="col-time-range mobile-only" style="font-size:0.78rem; color:var(--primary); font-weight:600;">${hIni} → ${hFim}</td>
+                    <td class="col-title"><strong>${a.titulo}</strong></td>
+                    <td class="col-actions action-btns">
+                        <button class="icon-action-btn edit-btn" onclick="editarAgenda('${a.id}')"><i class="fa-solid fa-pen"></i></button>
+                        <button class="icon-action-btn delete-btn" onclick="apagarAPI('${a.id}')"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
             });
         }
         function guardarAgenda() {
+            vibrarSubtil(14);
             const d=document.getElementById('a_data').value, hi=document.getElementById('a_hora_inicio').value, hf=document.getElementById('a_hora_fim').value, t=document.getElementById('a_titulo').value, rec=document.getElementById('a_recorrencia').value;
             if(!d || !t) { showToast("Preencha data e título", "error"); return; }
             const id = idEmEdicaoAgenda || 'A_'+Date.now(); const novo = { id: id, data: d, horaInicio: hi, horaFim: hf, titulo: t };
             if(idEmEdicaoAgenda){ const ix=agendaRegistada.findIndex(x=>x.id===idEmEdicaoAgenda); if(ix!==-1)agendaRegistada[ix]=novo; } else agendaRegistada.push(novo);
             sincronizarAPI({ pin: pinApp, tipo: 'agenda', ...novo }, "Agendado!");
-            
+
             if(!idEmEdicaoAgenda && rec!=='nenhuma') {
-                const b = new Date(d); const isS = rec==='semanal'; const l = isS ? 9 : 11; 
+                const b = new Date(d); const isS = rec==='semanal'; const l = isS ? 9 : 11;
                 for (let j=1; j<=l; j++) {
                     let nD = new Date(b); if(isS) nD.setDate(nD.getDate()+(j*7)); else nD.setMonth(nD.getMonth()+j);
                     const nEv = { id: 'A_'+Date.now()+j, data: formatLocalYYYYMMDD(nD), horaInicio: hi, horaFim: hf, titulo: t };
@@ -1887,36 +2280,39 @@
         }
         function editarAgenda(id) {
             const a = agendaRegistada.find(x=>x.id===id); if(!a) return; idEmEdicaoAgenda = id;
-            document.getElementById('titulo_form_agenda').innerHTML = 'A Editar Evento'; document.getElementById('a_data').value = a.data; 
+            document.getElementById('titulo_form_agenda').innerHTML = 'A Editar Evento'; document.getElementById('a_data').value = a.data;
             const p = a.data.split('-'); renderizarCarrosselMes('container-data-agenda', 'a_data', new Date(p[0], p[1]-1, p[2]));
-            document.getElementById('a_hora_inicio').value=(formatHora(a.horaInicio)!=='--:--')?formatHora(a.horaInicio):''; 
-            document.getElementById('a_hora_fim').value=(formatHora(a.horaFim)!=='--:--')?formatHora(a.horaFim):''; 
+            document.getElementById('a_hora_inicio').value=(formatHora(a.horaInicio)!=='--:--')?formatHora(a.horaInicio):'';
+            document.getElementById('a_hora_fim').value=(formatHora(a.horaFim)!=='--:--')?formatHora(a.horaFim):'';
             document.getElementById('a_titulo').value=a.titulo;
             document.getElementById('btn_cancelar_agenda').style.display='block'; document.getElementById('a_recorrencia_group').style.display='none';
             setTimeout(() => { document.getElementById('cartao_form_agenda').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
         }
         function cancelarEdicaoAgenda() { idEmEdicaoAgenda=null; document.getElementById('titulo_form_agenda').innerHTML='<i class="fa-regular fa-calendar-alt" style="color: var(--warning); margin-right: 6px;"></i>Novo Evento'; document.getElementById('btn_cancelar_agenda').style.display='none'; document.getElementById('a_hora_inicio').value=''; document.getElementById('a_hora_fim').value=''; document.getElementById('a_titulo').value=''; document.getElementById('a_recorrencia_group').style.display='block'; document.getElementById('a_recorrencia').value='nenhuma'; irParaHoje('container-data-agenda', 'a_data'); }
 
-        // ======================= APAGAR GERAL =======================
         function apagarAPI(id) {
+            vibrarSubtil(15);
             confirmarAcao("Eliminar", `Pretende apagar permanentemente?`, true, "Apagar", () => {
                 registos = registos.filter(x=>String(x.id)!==String(id));
                 despesasRegistadas = despesasRegistadas.filter(x=>String(x.id)!==String(id));
                 agendaRegistada = agendaRegistada.filter(x=>String(x.id)!==String(id));
                 atualizarFiltros();
                 redefinirPagina();
-                if(!navigator.onLine){ showToast("Apagado localmente", "warning"); fetch(`${getScriptUrl()}?apagar=${encodeURIComponent(id)}&pin=${encodeURIComponent(pinApp)}&nocache=${Date.now()}`, { redirect: 'follow' }).catch(()=>{}); } 
-                else { fetch(`${getScriptUrl()}?apagar=${encodeURIComponent(id)}&pin=${encodeURIComponent(pinApp)}&nocache=${Date.now()}`, { redirect: 'follow' }).then(()=>showToast("Eliminado")).catch(()=>showToast("Pendente", "warning")); }
+                const scriptUrl = getScriptUrl();
+                if (!scriptUrl) { showToast("Apagado localmente", "warning"); return; }
+                fetch(`${scriptUrl}?apagar=${encodeURIComponent(id)}&pin=${encodeURIComponent(pinApp)}&nocache=${Date.now()}`, { redirect: 'follow' })
+                    .then(() => showToast("Eliminado"))
+                    .catch(() => showToast("Pendente", "warning"));
             });
         }
 
-        // ======================= ESTATÍSTICAS E GRÁFICOS AVANÇADOS =======================
-        function gerarGraficosGerais() { 
+        function gerarGraficosGerais() {
+            if(typeof Chart === 'undefined') return;
             if(chartRecebimentosInst) chartRecebimentosInst.destroy();
-            if(chartClientesInst) chartClientesInst.destroy(); 
+            if(chartClientesInst) chartClientesInst.destroy();
             if(chartMediaHoraInst) chartMediaHoraInst.destroy();
-            if(chartMesesInst) chartMesesInst.destroy(); 
-            if(chartDespesasInst) chartDespesasInst.destroy(); 
+            if(chartMesesInst) chartMesesInst.destroy();
+            if(chartDespesasInst) chartDespesasInst.destroy();
 
             const rootStyle = getComputedStyle(document.documentElement);
             const isDark = document.body.className!=='tema-minimal' && document.body.className!=='tema-rustico' && document.documentElement.getAttribute('data-theme')==='dark';
@@ -1924,7 +2320,7 @@
             const corBlue = rootStyle.getPropertyValue('--primary').trim();
             const corGrid = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
             const anoFiltro = document.getElementById('filtro_ano_estatistica').value;
-            
+
             Chart.defaults.color = corTexto;
             Chart.defaults.font.family = rootStyle.getPropertyValue('--font-family');
 
@@ -2026,7 +2422,6 @@
             });
         }
 
-        // ======================= CONFIGURADOR DE PDF, IMPRESSÃO E EXPORTAÇÃO =======================
         function aoMudarMesPDF() {
             const mesVal = document.getElementById('pdf_mes').value;
             const dIni = document.getElementById('pdf_data_inicio');
@@ -2106,19 +2501,20 @@
             });
         }
 
-        function iniciarBackupCSV() { 
-            const f = getRegistosParaPDF(); if(f.length===0){showToast("Sem registos para exportar", "error");return;} 
-            let c = "\uFEFFData;Hospital/Cliente;Entrada;Saida;Duracao;Valor Hora;Valor Total;Estado\n"; 
+        function iniciarBackupCSV() {
+            const f = getRegistosParaPDF(); if(f.length===0){showToast("Sem registos para exportar", "error");return;}
+            let c = "\uFEFFData;Hospital/Cliente;Entrada;Saida;Duracao;Valor Hora;Valor Total;Estado\n";
             f.forEach(r => {
                 const estado = isRegistoPago(r) ? 'Pago' : 'Por Pagar';
                 c += `${(r.data||'')};${r.cliente||''};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)};${estado}\n`;
-            }); 
-            const a = document.createElement("a"); a.href=URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download="Registos_Turnos.csv"; a.click(); showToast("CSV Transferido"); 
+            });
+            const a = document.createElement("a"); a.href=URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download="Registos_Turnos.csv"; a.click(); showToast("CSV Transferido");
         }
 
-        function preVisualizarPDF(downloadDireto = false) { 
+        function preVisualizarPDF(downloadDireto = false) {
+            if (!window.jspdf) { showToast("Biblioteca PDF ainda a carregar...", "warning"); return; }
             const d = getRegistosParaPDF();
-            if(d.length===0){showToast("Nenhum turno encontrado para os filtros escolhidos.", "error");return;} 
+            if(d.length===0){showToast("Nenhum turno encontrado para os filtros escolhidos.", "error");return;}
 
             const incData = document.getElementById('pdf_col_data').checked;
             const incCliente = document.getElementById('pdf_col_cliente').checked;
@@ -2157,14 +2553,12 @@
             const rootStyle = getComputedStyle(document.documentElement);
             const hexCor = rootStyle.getPropertyValue('--primary').trim() || '#007AFF';
 
-            // Cabeçalho do PDF
             doc.setFillColor(hexCor); doc.rect(0, 0, 210, 36, 'F');
             doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(16);
             const fCliente = document.getElementById('pdf_cliente').value;
             const tituloDoc = fCliente !== 'todos' ? `REGISTO DE TURNOS — ${fCliente.toUpperCase()}` : "RELATÓRIO DE TURNOS E HORAS";
             doc.text(tituloDoc, 14, 18);
 
-            // Subtítulo com filtros ativos
             const fMes = document.getElementById('pdf_mes').value;
             const fPag = document.getElementById('pdf_pagamento').value;
             const dIni = document.getElementById('pdf_data_inicio').value;
@@ -2185,7 +2579,7 @@
 
             doc.setTextColor(90, 90, 95); doc.setFontSize(8.5);
             doc.text(`Emitido em: ${new Date().toLocaleDateString('pt-PT')}`, 14, 44);
-            
+
             doc.autoTable({
                 startY: 48,
                 head: [headRow],
@@ -2194,10 +2588,9 @@
                 headStyles: { fillColor: [242, 242, 247], textColor: [0, 0, 0], fontStyle: 'bold' },
                 styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 3 }
             });
-            
+
             let currentY = (doc.lastAutoTable.finalY || 50) + 12;
 
-            // Totais calculados exclusivamente sobre a seleção
             let mins = 0, totalVal = 0, totalPago = 0, totalPend = 0;
             d.forEach(r => {
                 mins += parseInt(r.minutosTotais || 0);
@@ -2249,7 +2642,7 @@
                 doc.save(nomePDFFinal);
                 showToast("PDF descarregado!");
             } else {
-                document.getElementById('pdf-preview-frame').src = URL.createObjectURL(doc.output('blob')); 
+                document.getElementById('pdf-preview-frame').src = URL.createObjectURL(doc.output('blob'));
                 document.getElementById('modal-pdf').classList.add('show');
             }
         }
