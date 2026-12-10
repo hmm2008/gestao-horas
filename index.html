@@ -875,8 +875,7 @@
                     </div>
 
                     <div style="display:flex; gap:10px; margin-top: 4px;">
-                        <button class="btn btn-cancel" id="btn_cancelar_despesa" style="display:none; flex:1;" onclick="cancelarEdicaoDespesa()">Cancelar</button>
-                        <button id="btn-guardar-despesa" class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarDespesa()">Guardar Registo</button>
+                        <button id="btn-guardar-despesa" class="btn btn-primary btn-save-custom" style="flex:1;" onclick="guardarDespesa()">Guardar Registo</button>
                     </div>
                 </div>
 
@@ -927,8 +926,7 @@
                     </div>
 
                     <div style="display:flex; gap:10px; margin-top: 4px;">
-                        <button class="btn btn-cancel" id="btn_cancelar_agenda" style="display:none; flex:1;" onclick="cancelarEdicaoAgenda()">Cancelar</button>
-                        <button id="btn-guardar-agenda" class="btn btn-primary btn-save-custom" style="flex:2;" onclick="guardarAgenda()">Guardar Registo</button>
+                        <button id="btn-guardar-agenda" class="btn btn-primary btn-save-custom" style="flex:1;" onclick="guardarAgenda()">Guardar Registo</button>
                     </div>
                 </div>
 
@@ -1161,7 +1159,7 @@
         </main>
     </div>
 
-    <!-- MODAL DE EDIÇÃO RÁPIDA -->
+    <!-- MODAL DE EDIÇÃO RÁPIDA DE TURNO -->
     <div id="modal-editar-registo" class="modal-overlay" style="z-index: 2500;">
         <div class="modal-content edit-modal">
             <div class="sheet-handle"></div>
@@ -1195,6 +1193,75 @@
             <div class="modal-actions-mac">
                 <button type="button" onclick="fecharModal('modal-editar-registo')">Cancelar</button>
                 <button type="button" style="font-weight:700;" onclick="guardarEdicaoModal()">Guardar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO RÁPIDA DE DESPESA -->
+    <div id="modal-editar-despesa" class="modal-overlay" style="z-index: 2500;">
+        <div class="modal-content edit-modal">
+            <div class="sheet-handle"></div>
+            <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:12px;">
+                <h2><i class="fa-solid fa-receipt" style="color:var(--danger); margin-right:6px;"></i>Editar Despesa</h2>
+                <button type="button" style="background:none; border:none; font-size:1.2rem; min-width:38px; min-height:38px; cursor:pointer; color:var(--text-muted);" onclick="fecharModal('modal-editar-despesa')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding-top:14px; color:var(--text-main);">
+                <input type="hidden" id="edit_d_id">
+                <div class="form-group">
+                    <label>Data da Despesa</label>
+                    <input type="date" id="edit_d_data">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:8px;">
+                    <div class="form-group"><label>Valor (€)</label><input type="number" id="edit_d_valor" step="0.01" inputmode="decimal"></div>
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <select id="edit_d_categoria">
+                            <option value="Combustível">Combustível</option>
+                            <option value="Portagens">Portagens</option>
+                            <option value="Alimentação">Alimentação</option>
+                            <option value="Materiais">Materiais</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Descrição</label>
+                    <input type="text" id="edit_d_descricao" enterkeyhint="done">
+                </div>
+            </div>
+            <div class="modal-actions-mac">
+                <button type="button" onclick="fecharModal('modal-editar-despesa')">Cancelar</button>
+                <button type="button" style="font-weight:700;" onclick="guardarEdicaoDespesaModal()">Guardar Alterações</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO RÁPIDA DE AGENDA -->
+    <div id="modal-editar-agenda" class="modal-overlay" style="z-index: 2500;">
+        <div class="modal-content edit-modal">
+            <div class="sheet-handle"></div>
+            <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:12px;">
+                <h2><i class="fa-regular fa-calendar-alt" style="color:var(--warning); margin-right:6px;"></i>Editar Evento</h2>
+                <button type="button" style="background:none; border:none; font-size:1.2rem; min-width:38px; min-height:38px; cursor:pointer; color:var(--text-muted);" onclick="fecharModal('modal-editar-agenda')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding-top:14px; color:var(--text-main);">
+                <input type="hidden" id="edit_a_id">
+                <div class="form-group">
+                    <label>Data do Evento</label>
+                    <input type="date" id="edit_a_data">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                    <div class="form-group"><label>Início</label><input type="time" id="edit_a_inicio"></div>
+                    <div class="form-group"><label>Fim</label><input type="time" id="edit_a_fim"></div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Evento</label>
+                    <input type="text" id="edit_a_titulo" enterkeyhint="done">
+                </div>
+            </div>
+            <div class="modal-actions-mac">
+                <button type="button" onclick="fecharModal('modal-editar-agenda')">Cancelar</button>
+                <button type="button" style="font-weight:700;" onclick="guardarEdicaoAgendaModal()">Guardar Alterações</button>
             </div>
         </div>
     </div>
@@ -1299,7 +1366,6 @@
         const NOME_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
         let registos = [], despesasRegistadas = [], agendaRegistada = [];
-        let idEmEdicaoDespesa = null, idEmEdicaoAgenda = null;
         let documentoPDFFinal = null, nomePDFFinal = "";
         let chartRecebimentosInst = null, chartClientesInst = null, chartMediaHoraInst = null, chartMesesInst = null, chartDespesasInst = null;
         let metaMensal = parseFloat(localStorage.getItem('gestao_horas_meta_mensal')) || 1200;
@@ -2415,30 +2481,62 @@
                     <td class="col-title"><strong>${escapeHTML(d.descricao || d.categoria)}</strong></td>
                     <td class="col-total" style="color:var(--danger); font-weight:700;">${parseFloat(d.valor).toFixed(2)}€</td>
                     <td class="col-actions action-btns">
-                        <button class="icon-action-btn edit-btn" onclick="editarDespesa('${idEsc}')"><i class="fa-solid fa-pen"></i></button>
-                        <button class="icon-action-btn delete-btn" onclick="apagarAPI('${idEsc}')"><i class="fa-solid fa-trash"></i></button>
+                        <button class="icon-action-btn edit-btn" onclick="editarDespesa('${idEsc}')" title="Editar despesa"><i class="fa-solid fa-pen"></i></button>
+                        <button class="icon-action-btn delete-btn" onclick="apagarAPI('${idEsc}')" title="Apagar despesa"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>`;
             });
         }
+
         function guardarDespesa() {
             bloquearDuploToque('btn-guardar-despesa', 450);
             vibrarSubtil(14);
-            const d=document.getElementById('d_data').value, cat=document.getElementById('d_categoria').value, desc=document.getElementById('d_descricao').value, val=parseFloat(document.getElementById('d_valor').value);
+            const d=document.getElementById('d_data').value, cat=document.getElementById('d_categoria').value, desc=document.getElementById('d_descricao').value.trim(), val=parseFloat(document.getElementById('d_valor').value);
             if(!d || isNaN(val)) { showToast("Preencha data e valor", "error"); return; }
-            const id = idEmEdicaoDespesa || 'D_'+Date.now(); const nova = { id: id, data: d, categoria: cat, descricao: desc, valor: val };
-            if(idEmEdicaoDespesa){ const ix=despesasRegistadas.findIndex(x=>x.id===idEmEdicaoDespesa); if(ix!==-1)despesasRegistadas[ix]=nova; } else despesasRegistadas.unshift(nova);
-            cancelarEdicaoDespesa(); renderizarDespesas(); calcularFinancas(); sincronizarAPI({ pin: pinApp, tipo: 'despesa', ...nova }, "Guardado!");
+            const id = 'D_'+Date.now()+'_'+Math.random().toString(36).substring(2,6);
+            const nova = { id: id, data: d, categoria: cat, descricao: desc, valor: val };
+            despesasRegistadas.unshift(nova);
+            document.getElementById('d_valor').value='';
+            document.getElementById('d_descricao').value='';
+            irParaHoje('container-data-despesas', 'd_data');
+            renderizarDespesas();
+            calcularFinancas();
+            sincronizarAPI({ pin: pinApp, tipo: 'despesa', ...nova }, "Guardado!");
         }
+
         function editarDespesa(id) {
-            const d = despesasRegistadas.find(x=>x.id===id); if(!d)return; idEmEdicaoDespesa = id;
-            document.getElementById('titulo_form_despesa').innerHTML = 'A Editar Despesa'; document.getElementById('d_data').value = d.data;
-            const p = d.data.split('-'); renderizarCarrosselMes('container-data-despesas', 'd_data', new Date(p[0], p[1]-1, p[2]), true);
-            document.getElementById('d_categoria').value=d.categoria; document.getElementById('d_descricao').value=d.descricao; document.getElementById('d_valor').value=d.valor;
-            document.getElementById('btn_cancelar_despesa').style.display='block';
-            setTimeout(() => { document.getElementById('cartao_form_despesa').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+            vibrarSubtil(10);
+            const d = despesasRegistadas.find(x => String(x.id) === String(id));
+            if (!d) return;
+            document.getElementById('edit_d_id').value = d.id;
+            document.getElementById('edit_d_data').value = d.data || '';
+            document.getElementById('edit_d_valor').value = d.valor ?? '';
+            document.getElementById('edit_d_categoria').value = d.categoria || 'Outros';
+            document.getElementById('edit_d_descricao').value = d.descricao || '';
+            document.getElementById('modal-editar-despesa').classList.add('show');
         }
-        function cancelarEdicaoDespesa() { idEmEdicaoDespesa=null; document.getElementById('titulo_form_despesa').innerHTML='<i class="fa-solid fa-receipt" style="color: var(--danger); margin-right: 6px;"></i>Nova Despesa'; document.getElementById('btn_cancelar_despesa').style.display='none'; document.getElementById('d_valor').value=''; document.getElementById('d_descricao').value=''; irParaHoje('container-data-despesas', 'd_data'); }
+
+        async function guardarEdicaoDespesaModal() {
+            const id = document.getElementById('edit_d_id').value;
+            const d = document.getElementById('edit_d_data').value;
+            const val = parseFloat(document.getElementById('edit_d_valor').value);
+            const cat = document.getElementById('edit_d_categoria').value;
+            const desc = document.getElementById('edit_d_descricao').value.trim();
+
+            if (!d || isNaN(val)) {
+                showToast("Preencha data e valor", "error");
+                return;
+            }
+
+            const atualizada = { id, data: d, categoria: cat, descricao: desc, valor: val };
+            const ix = despesasRegistadas.findIndex(x => String(x.id) === String(id));
+            if (ix !== -1) despesasRegistadas[ix] = atualizada;
+
+            fecharModal('modal-editar-despesa');
+            renderizarDespesas();
+            calcularFinancas();
+            await sincronizarAPI({ pin: pinApp, tipo: 'despesa', ...atualizada }, "Despesa atualizada!");
+        }
 
         function renderizarAgenda() {
             const tb = document.getElementById('tabela_agenda'); tb.innerHTML='';
@@ -2456,43 +2554,72 @@
                     <td class="col-time-range mobile-only" style="font-size:0.78rem; color:var(--primary); font-weight:600;">${escapeHTML(hIni)} → ${escapeHTML(hFim)}</td>
                     <td class="col-title"><strong>${escapeHTML(a.titulo)}</strong></td>
                     <td class="col-actions action-btns">
-                        <button class="icon-action-btn edit-btn" onclick="editarAgenda('${idEsc}')"><i class="fa-solid fa-pen"></i></button>
-                        <button class="icon-action-btn delete-btn" onclick="apagarAPI('${idEsc}')"><i class="fa-solid fa-trash"></i></button>
+                        <button class="icon-action-btn edit-btn" onclick="editarAgenda('${idEsc}')" title="Editar evento"><i class="fa-solid fa-pen"></i></button>
+                        <button class="icon-action-btn delete-btn" onclick="apagarAPI('${idEsc}')" title="Apagar evento"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>`;
             });
         }
+
         function guardarAgenda() {
             bloquearDuploToque('btn-guardar-agenda', 450);
             vibrarSubtil(14);
-            const d=document.getElementById('a_data').value, hi=document.getElementById('a_hora_inicio').value, hf=document.getElementById('a_hora_fim').value, t=document.getElementById('a_titulo').value, rec=document.getElementById('a_recorrencia').value;
+            const d=document.getElementById('a_data').value, hi=document.getElementById('a_hora_inicio').value, hf=document.getElementById('a_hora_fim').value, t=document.getElementById('a_titulo').value.trim(), rec=document.getElementById('a_recorrencia').value;
             if(!d || !t) { showToast("Preencha data e título", "error"); return; }
-            const id = idEmEdicaoAgenda || 'A_'+Date.now(); const novo = { id: id, data: d, horaInicio: hi, horaFim: hf, titulo: t };
-            if(idEmEdicaoAgenda){ const ix=agendaRegistada.findIndex(x=>x.id===idEmEdicaoAgenda); if(ix!==-1)agendaRegistada[ix]=novo; } else agendaRegistada.push(novo);
+            const id = 'A_'+Date.now()+'_'+Math.random().toString(36).substring(2,6);
+            const novo = { id: id, data: d, horaInicio: hi, horaFim: hf, titulo: t };
+            agendaRegistada.push(novo);
             sincronizarAPI({ pin: pinApp, tipo: 'agenda', ...novo }, "Agendado!");
 
-            if(!idEmEdicaoAgenda && rec!=='nenhuma') {
+            if(rec!=='nenhuma') {
                 const b = new Date(d); const isS = rec==='semanal'; const l = isS ? 9 : 11;
                 for (let j=1; j<=l; j++) {
                     let nD = new Date(b); if(isS) nD.setDate(nD.getDate()+(j*7)); else nD.setMonth(nD.getMonth()+j);
-                    const nEv = { id: 'A_'+Date.now()+j, data: formatLocalYYYYMMDD(nD), horaInicio: hi, horaFim: hf, titulo: t };
+                    const nEv = { id: 'A_'+Date.now()+j+'_'+Math.random().toString(36).substring(2,5), data: formatLocalYYYYMMDD(nD), horaInicio: hi, horaFim: hf, titulo: t };
                     agendaRegistada.push(nEv); sincronizarAPI({ pin: pinApp, tipo: 'agenda', ...nEv }, null);
                 }
                 showToast(`Repetições criadas!`, "info");
             }
-            cancelarEdicaoAgenda(); renderizarAgenda();
+            document.getElementById('a_hora_inicio').value='';
+            document.getElementById('a_hora_fim').value='';
+            document.getElementById('a_titulo').value='';
+            document.getElementById('a_recorrencia').value='nenhuma';
+            irParaHoje('container-data-agenda', 'a_data');
+            renderizarAgenda();
         }
+
         function editarAgenda(id) {
-            const a = agendaRegistada.find(x=>x.id===id); if(!a) return; idEmEdicaoAgenda = id;
-            document.getElementById('titulo_form_agenda').innerHTML = 'A Editar Evento'; document.getElementById('a_data').value = a.data;
-            const p = a.data.split('-'); renderizarCarrosselMes('container-data-agenda', 'a_data', new Date(p[0], p[1]-1, p[2]), true);
-            document.getElementById('a_hora_inicio').value=(formatHora(a.horaInicio)!=='--:--')?formatHora(a.horaInicio):'';
-            document.getElementById('a_hora_fim').value=(formatHora(a.horaFim)!=='--:--')?formatHora(a.horaFim):'';
-            document.getElementById('a_titulo').value=a.titulo;
-            document.getElementById('btn_cancelar_agenda').style.display='block'; document.getElementById('a_recorrencia_group').style.display='none';
-            setTimeout(() => { document.getElementById('cartao_form_agenda').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+            vibrarSubtil(10);
+            const a = agendaRegistada.find(x => String(x.id) === String(id));
+            if (!a) return;
+            document.getElementById('edit_a_id').value = a.id;
+            document.getElementById('edit_a_data').value = a.data || '';
+            document.getElementById('edit_a_inicio').value = (formatHora(a.horaInicio) !== '--:--') ? formatHora(a.horaInicio) : '';
+            document.getElementById('edit_a_fim').value = (formatHora(a.horaFim) !== '--:--') ? formatHora(a.horaFim) : '';
+            document.getElementById('edit_a_titulo').value = a.titulo || '';
+            document.getElementById('modal-editar-agenda').classList.add('show');
         }
-        function cancelarEdicaoAgenda() { idEmEdicaoAgenda=null; document.getElementById('titulo_form_agenda').innerHTML='<i class="fa-regular fa-calendar-alt" style="color: var(--warning); margin-right: 6px;"></i>Novo Evento'; document.getElementById('btn_cancelar_agenda').style.display='none'; document.getElementById('a_hora_inicio').value=''; document.getElementById('a_hora_fim').value=''; document.getElementById('a_titulo').value=''; document.getElementById('a_recorrencia_group').style.display='block'; document.getElementById('a_recorrencia').value='nenhuma'; irParaHoje('container-data-agenda', 'a_data'); }
+
+        async function guardarEdicaoAgendaModal() {
+            const id = document.getElementById('edit_a_id').value;
+            const d = document.getElementById('edit_a_data').value;
+            const hi = document.getElementById('edit_a_inicio').value;
+            const hf = document.getElementById('edit_a_fim').value;
+            const t = document.getElementById('edit_a_titulo').value.trim();
+
+            if (!d || !t) {
+                showToast("Preencha data e evento", "error");
+                return;
+            }
+
+            const atualizado = { id, data: d, horaInicio: hi, horaFim: hf, titulo: t };
+            const ix = agendaRegistada.findIndex(x => String(x.id) === String(id));
+            if (ix !== -1) agendaRegistada[ix] = atualizado;
+
+            fecharModal('modal-editar-agenda');
+            renderizarAgenda();
+            await sincronizarAPI({ pin: pinApp, tipo: 'agenda', ...atualizado }, "Evento atualizado!");
+        }
 
         function apagarAPI(id) {
             vibrarSubtil(15);
@@ -2514,7 +2641,7 @@
 
         function exportarBackupJSON() {
             const payload = {
-                versao: "1.2",
+                versao: "1.3",
                 exportadoEm: new Date().toISOString(),
                 registos,
                 despesas: despesasRegistadas,
