@@ -1,1162 +1,2002 @@
 <!DOCTYPE html>
-<html lang="pt-PT" data-theme="light">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta id="meta-theme-color" name="theme-color" content="#F2F2F7">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" id="meta-theme-color" content="#F2F2F7">
+    <meta name="mobile-web-app-capable" content="yes">
     <title id="app-title">Gestão de Horas</title>
-
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23007AFF'/%3E%3Ccircle cx='50' cy='50' r='38' fill='%23FFFFFF'/%3E%3Cline x1='50' y1='50' x2='50' y2='26' stroke='%231C1C1E' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='50' x2='67' y2='40' stroke='%23007AFF' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%231C1C1E'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23007AFF'/%3E%3Ccircle cx='50' cy='50' r='36' fill='%23FFFFFF'/%3E%3Cline x1='50' y1='50' x2='50' y2='26' stroke='%231C1C1E' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='50' x2='67' y2='40' stroke='%23007AFF' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%231C1C1E'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23007AFF'/%3E%3Ccircle cx='50' cy='50' r='36' fill='%23FFFFFF'/%3E%3Cline x1='50' y1='50' x2='50' y2='26' stroke='%231C1C1E' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='50' y1='50' x2='67' y2='40' stroke='%23007AFF' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%231C1C1E'/%3E%3C/svg%3E">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js" defer></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
+            --bg-color: #F2F2F7;
+            --surface: #FFFFFF;
+            --surface-glass: rgba(255, 255, 255, 0.85);
+            --text-main: #1C1C1E;
+            --text-muted: #8E8E93;
             --primary: #007AFF;
             --primary-light: rgba(0, 122, 255, 0.12);
             --secondary: #34C759;
             --danger: #FF3B30;
             --warning: #FF9500;
-
-            --bg-color: #F2F2F7;
-            --surface: #FFFFFF;
-            --surface-glass: rgba(255, 255, 255, 0.92);
-
-            --border: #C6C6C8;
-            --border-light: #E5E5EA;
-
-            --text-main: #000000;
-            --text-muted: #6E6E73;
-
-            --input-bg: #FFFFFF;
-            --input-border: #D1D1D6;
-
-            --border-radius-sm: 12px;
-            --border-radius: 16px;
+            --border-light: rgba(60, 60, 67, 0.12);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
             --border-radius-lg: 20px;
-            --border-radius-xl: 24px;
-
-            --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.04);
-            --shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
-            --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.16);
-
+            --border-radius-md: 14px;
+            --border-radius-sm: 10px;
             --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
-
-            --header-height: 56px;
-            --tab-bar-height: 64px;
-            --safe-top: env(safe-area-inset-top, 0px);
-            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --nav-bg: rgba(255, 255, 255, 0.88);
+            --nav-border: rgba(60, 60, 67, 0.14);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
+        [data-theme="dark"] {
+            --bg-color: #000000;
+            --surface: #1C1C1E;
+            --surface-glass: rgba(28, 28, 30, 0.85);
+            --text-main: #FFFFFF;
+            --text-muted: #98989F;
+            --border-light: rgba(255, 255, 255, 0.12);
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.6);
+            --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.8);
+            --nav-bg: rgba(22, 22, 24, 0.88);
+            --nav-border: rgba(255, 255, 255, 0.12);
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         html, body {
-            overscroll-behavior-y: contain;
-        }
-
-        body {
             font-family: var(--font-family);
             background-color: var(--bg-color);
             color: var(--text-main);
-            line-height: 1.4;
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
+            line-height: 1.5;
             min-height: 100dvh;
-            transition: background-color 0.25s, color 0.25s;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+            -webkit-font-smoothing: antialiased;
         }
 
-        h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.01em; }
-        h2 { font-size: 1.15rem; margin-bottom: 0.7rem; }
-        h3 { font-size: 0.98rem; margin-bottom: 0.7rem; color: var(--text-main); }
-
-        body.tema-rustico {
-            --primary: #6B4E31; --primary-light: rgba(107, 78, 49, 0.12); --bg-color: #F4F1EA; --surface: #FFFFFF; --text-main: #3E362E; --text-muted: #7C7369; --border-light: #E0DCD3; --font-family: "Georgia", "Times New Roman", serif; --secondary: #556B2F;
-        }
-        body.tema-minimal {
-            --primary: #111111; --primary-light: rgba(17, 17, 17, 0.06); --bg-color: #FAFAFA; --surface: #FFFFFF; --text-main: #111111; --text-muted: #666666; --border-light: #EEEEEE; --font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; --border-radius: 6px; --border-radius-sm: 6px; --shadow-sm: none; --shadow: none;
-        }
         body.tema-premium {
-            --bg-color: #ffffff; --surface: #ffffff; --border-light: #000000; --input-border: #000000; --border-radius: 0px; --border-radius-sm: 0px; --border-radius-lg: 0px; --border-radius-xl: 0px; --shadow-sm: 4px 4px 0px 0px rgba(0,0,0,1); --shadow: 6px 6px 0px 0px rgba(0,0,0,1); --shadow-lg: 8px 8px 0px 0px rgba(0,0,0,1);
+            --bg-color: #F8FAFC;
+            --surface: #FFFFFF;
+            --primary: #0F172A;
+            --primary-light: rgba(15, 23, 42, 0.08);
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --border-light: #E2E8F0;
+            --border-radius-lg: 12px;
+            --border-radius-md: 8px;
+            --border-radius-sm: 6px;
         }
-        body.tema-premium .card, body.tema-premium .modal-content, body.tema-premium .btn, body.tema-premium input, body.tema-premium select, body.tema-premium .day-nav-btn, body.tema-premium .nav-btn { border: 2px solid #000000; }
+        [data-theme="dark"] body.tema-premium {
+            --bg-color: #090D16;
+            --surface: #111827;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border-light: #1E293B;
+        }
 
         body.tema-glass {
-            --bg-color: transparent; --surface: rgba(255, 255, 255, 0.68); --surface-glass: rgba(255, 255, 255, 0.78); --border-light: rgba(255, 255, 255, 0.65); --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.05); --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) fixed;
+            --bg-color: transparent;
+            --surface: rgba(255, 255, 255, 0.72);
+            --surface-glass: rgba(255, 255, 255, 0.65);
+            --text-main: #1A202C;
+            --text-muted: #4A5568;
+            --border-light: rgba(255, 255, 255, 0.45);
+            --shadow-md: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            --border-radius-lg: 24px;
+            --border-radius-md: 16px;
         }
-        body.tema-glass::before { content: ""; position: fixed; inset: 0; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); z-index: -1; }
-        body.tema-glass .card, body.tema-glass header, body.tema-glass nav.tab-bar, body.tema-glass .modal-content, body.tema-glass .summary-card, body.tema-glass .finance-wrapper, body.tema-glass tbody tr { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+        [data-theme="dark"] body.tema-glass {
+            background: linear-gradient(135deg, #1E1B4B 0%, #311042 100%) fixed;
+            --surface: rgba(23, 25, 35, 0.68);
+            --surface-glass: rgba(23, 25, 35, 0.6);
+            --text-main: #F7FAFC;
+            --text-muted: #CBD5E0;
+            --border-light: rgba(255, 255, 255, 0.14);
+        }
+        body.tema-glass .card, body.tema-glass .sidebar, body.tema-glass .mobile-header {
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        }
 
         body.tema-bento {
-            --bg-color: #f1f5f9; --surface: #ffffff; --border-light: transparent; --border-radius: 22px; --border-radius-sm: 14px; --border-radius-lg: 26px; --border-radius-xl: 32px; --shadow-sm: 0 10px 30px -5px rgba(0, 0, 0, 0.06); --shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+            --bg-color: #F4F5F7;
+            --surface: #FFFFFF;
+            --primary: #2563EB;
+            --primary-light: #EFF6FF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --border-light: #E5E7EB;
+            --border-radius-lg: 24px;
+            --border-radius-md: 18px;
+            --border-radius-sm: 12px;
         }
-        body.tema-bento .card, body.tema-bento .summary-card, body.tema-bento .finance-wrapper { box-shadow: var(--shadow-sm); border: none; }
+        [data-theme="dark"] body.tema-bento {
+            --bg-color: #0B0F19;
+            --surface: #111827;
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            --border-light: #1F2937;
+        }
 
-        [data-theme="dark"]:not(.tema-rustico):not(.tema-minimal):not(.tema-premium):not(.tema-glass):not(.tema-bento) {
-            --primary: #0A84FF; --primary-light: rgba(10, 132, 255, 0.18); --bg-color: #000000; --surface: #1C1C1E; --surface-glass: rgba(28, 28, 30, 0.92); --border: #38383A; --border-light: #2C2C2E; --text-main: #FFFFFF; --text-muted: #98989D; --input-bg: #2C2C2E; --input-border: #38383A; color-scheme: dark;
+        body.tema-rustico {
+            --bg-color: #F5EFE6;
+            --surface: #FFFDF9;
+            --primary: #8C4A27;
+            --primary-light: rgba(140, 74, 39, 0.1);
+            --text-main: #3D2314;
+            --text-muted: #7C5C48;
+            --border-light: #E2D4C3;
+            --font-family: 'Georgia', serif;
+            --border-radius-lg: 16px;
+            --border-radius-md: 12px;
+            --border-radius-sm: 8px;
         }
+        [data-theme="dark"] body.tema-rustico {
+            --bg-color: #1A1410;
+            --surface: #261D18;
+            --text-main: #F5EFE6;
+            --text-muted: #B8A390;
+            --border-light: #3D2E25;
+        }
+
+        body.tema-minimal {
+            --bg-color: #FFFFFF;
+            --surface: #FFFFFF;
+            --primary: #000000;
+            --primary-light: #F3F4F6;
+            --text-main: #000000;
+            --text-muted: #525252;
+            --border-light: #D4D4D8;
+            --shadow-sm: none; --shadow-md: none; --shadow-lg: none;
+            --border-radius-lg: 8px;
+            --border-radius-md: 6px;
+            --border-radius-sm: 4px;
+        }
+        [data-theme="dark"] body.tema-minimal {
+            --bg-color: #050505;
+            --surface: #0A0A0A;
+            --primary: #FFFFFF;
+            --primary-light: #1F2937;
+            --text-main: #FFFFFF;
+            --text-muted: #A1A1AA;
+            --border-light: #27272A;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 12px) + 56px);
+            right: 16px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 90%;
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--surface-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-main);
+            border: 1px solid var(--border-light);
+            padding: 12px 16px;
+            border-radius: 14px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            animation: toastIn 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: auto;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes centerFadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -45%) scale(0.9); }
+            15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -55%) scale(0.95); }
+        }
+
+        #global-loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            color: #fff;
+        }
+        #global-loader.active { display: flex; }
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
         #login-screen {
-            position: fixed; inset: 0; background: var(--bg-color);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 9999; padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
-            transition: opacity 0.3s ease-out;
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+            transition: opacity 0.4s ease;
         }
         .login-card {
-            background-color: var(--surface); padding: 26px 20px; border-radius: var(--border-radius-xl);
-            box-shadow: var(--shadow-lg); width: 100%; max-width: 360px; text-align: center;
+            background: var(--surface);
+            padding: 32px 24px;
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
             border: 1px solid var(--border-light);
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
         }
-        .login-title { font-size: 1.2rem; margin-bottom: 4px; font-weight: 700; }
-        .pin-display { display: flex; justify-content: center; gap: 18px; margin: 18px 0 22px; }
-        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--primary); background-color: transparent; transition: var(--transition); }
-        .pin-dot.filled { background-color: var(--primary); transform: scale(1.18); }
-        .teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
-        .tecla {
-            background-color: var(--surface); border: 1px solid var(--border-light);
-            border-radius: var(--border-radius-lg); font-size: 1.5rem; font-weight: 500;
-            min-height: 56px; display: flex; justify-content: center; align-items: center;
-            cursor: pointer; transition: transform 0.1s, background-color 0.15s;
-            user-select: none; box-shadow: var(--shadow-sm); touch-action: manipulation;
-        }
-        .tecla:active { background-color: var(--primary-light); border-color: var(--primary); transform: scale(0.94); }
-        .tecla.tecla-acao { background-color: var(--bg-color); color: var(--text-muted); font-size: 1.15rem; }
-        .btn-entrar {
-            width: 100%; background-color: var(--primary); color: white; border: none;
-            min-height: 48px; padding: 12px; border-radius: var(--border-radius-sm);
-            font-size: 1rem; font-weight: 600; cursor: pointer; transition: var(--transition);
-            touch-action: manipulation;
-        }
-        .btn-entrar:disabled { background-color: var(--border-light); cursor: not-allowed; color: var(--text-muted); }
-
-        #app-content { display: none; flex-direction: column; height: 100vh; height: 100dvh; width: 100%; }
-        header {
-            background-color: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            color: var(--text-main); height: calc(var(--header-height) + var(--safe-top));
-            padding: var(--safe-top) 10px 0 10px;
-            display: flex; align-items: center; justify-content: space-between;
-            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-            border-bottom: 1px solid var(--border-light);
-        }
-        .header-side { display: flex; align-items: center; flex-shrink: 0; }
-        .header-side.left { justify-content: flex-start; gap: 6px; }
-        .header-side.right { justify-content: flex-end; gap: 2px; }
-        .header-title {
-            flex: 1; text-align: center; font-size: 1.04rem; font-weight: 700;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            letter-spacing: -0.3px; padding: 0 4px;
-        }
-        .header-btn {
-            background: none; border: none; color: var(--primary); font-size: 1.05rem;
-            cursor: pointer; min-width: 38px; min-height: 38px; border-radius: 50%;
-            display: inline-flex; align-items: center; justify-content: center;
-            transition: var(--transition); touch-action: manipulation;
-        }
-        .header-btn:active { background: var(--primary-light); transform: scale(0.92); }
-
-        .sync-pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 5px 10px; min-height: 34px; border-radius: 20px;
-            font-size: 0.72rem; font-weight: 600; background: var(--bg-color);
-            border: 1px solid var(--border-light); color: var(--text-muted);
-            cursor: pointer; transition: var(--transition); white-space: nowrap;
-            touch-action: manipulation;
-        }
-        .sync-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0; }
-        .sync-pill.synced { background: rgba(52, 199, 89, 0.14); color: var(--secondary); border-color: rgba(52, 199, 89, 0.3); }
-        .sync-pill.synced .dot { background: var(--secondary); }
-        .sync-pill.syncing { background: var(--primary-light); color: var(--primary); border-color: rgba(0, 122, 255, 0.3); }
-        .sync-pill.syncing .dot { background: var(--primary); animation: pulseSync 0.9s infinite; }
-        .sync-pill.error { background: rgba(255, 149, 0, 0.15); color: var(--warning); border-color: rgba(255, 149, 0, 0.35); }
-        .sync-pill.error .dot { background: var(--warning); }
-        @keyframes pulseSync { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-        @media (max-width: 520px) {
-            .sync-pill-text { display: none; }
-            .sync-pill { padding: 0; width: 34px; height: 34px; justify-content: center; position: relative; }
-            .sync-pill[data-queue]:not([data-queue="0"])::after {
-                content: attr(data-queue); position: absolute; top: -4px; right: -4px;
-                background: var(--warning); color: #fff; font-size: 0.62rem; font-weight: 700;
-                min-width: 16px; height: 16px; border-radius: 99px; display: flex; align-items: center; justify-content: center; padding: 0 3px;
-            }
-            .header-logo-svg { width: 30px !important; height: 30px !important; }
-            .header-title { font-size: 0.98rem; }
-        }
-
-        main {
-            flex: 1;
-            padding: calc(var(--header-height) + var(--safe-top) + 12px) 12px calc(var(--tab-bar-height) + var(--safe-bottom) + 74px) 12px;
-            overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
-        }
-        .section-container { display: none; max-width: 1080px; margin: 0 auto; position: relative; padding-bottom: 12px; }
-        .section-container.active { display: block; animation: fadeIn 0.2s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
-        nav.tab-bar {
-            background-color: var(--surface-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            height: calc(var(--tab-bar-height) + var(--safe-bottom));
-            padding-bottom: var(--safe-bottom);
-            display: flex; justify-content: space-around; align-items: center;
-            position: fixed; bottom: 0; left: 0; right: 0;
-            border-top: 1px solid var(--border-light); z-index: 100;
-        }
-        .tab-btn {
-            background: none; border: none; flex: 1; height: 100%; min-height: 48px;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            gap: 2px; color: var(--text-muted); font-size: 0.64rem; font-weight: 500;
-            cursor: pointer; touch-action: manipulation; position: relative;
-        }
-        .tab-btn .tab-icon-wrap {
-            width: 38px; height: 26px; border-radius: 13px;
+        .login-icon {
+            width: 60px; height: 60px;
+            border-radius: 16px;
+            background: var(--primary-light);
+            color: var(--primary);
             display: flex; align-items: center; justify-content: center;
-            transition: var(--transition);
+            font-size: 1.7rem;
+            margin: 0 auto 14px auto;
         }
-        .tab-btn i { font-size: 1.12rem; transition: var(--transition); }
-        .tab-btn.active { color: var(--primary); font-weight: 700; }
-        .tab-btn.active .tab-icon-wrap { background: var(--primary-light); }
-        .tab-btn.active i { transform: scale(1.06); }
-        .desktop-only { display: none !important; }
+        .login-card h1 { font-size: 1.45rem; margin-bottom: 4px; font-weight: 700; }
+        .login-card p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px; }
 
-        .mobile-fab {
-            position: fixed; right: 14px; bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 12px);
-            background: var(--primary); color: #FFFFFF; border: none;
-            height: 46px; padding: 0 16px; border-radius: 23px;
-            font-size: 0.86rem; font-weight: 600;
-            display: inline-flex; align-items: center; gap: 7px;
-            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.35);
-            z-index: 95; cursor: pointer; touch-action: manipulation;
-            transition: transform 0.22s ease, opacity 0.22s ease;
+        .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 20px; }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-light); transition: all 0.2s ease; }
+        .pin-dot.filled { background: var(--primary); border-color: var(--primary); transform: scale(1.1); }
+
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+        .numpad-btn {
+            height: 52px;
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s, transform 0.1s;
         }
-        .mobile-fab.hidden-fab { opacity: 0; pointer-events: none; transform: translateY(18px) scale(0.92); }
-        .mobile-fab:active { transform: scale(0.94); }
-        @media (min-width: 801px) { .mobile-fab { display: none !important; } }
+        .numpad-btn:active { background: var(--primary-light); transform: scale(0.95); }
+        .numpad-btn.func { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+
+        .btn-login {
+            width: 100%; padding: 14px;
+            border-radius: 14px; border: none;
+            background: var(--primary); color: white;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .btn-login:active { transform: scale(0.98); }
+        .btn-login:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .login-url-toggle {
+            margin-top: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        .login-url-toggle:hover { color: var(--primary); background: var(--primary-light); }
+        .login-url-box {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-light);
+            text-align: left;
+        }
+        .login-url-box.open { display: block; }
+        .login-url-box input {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+
+        .app-shell { display: none; min-height: 100dvh; }
+        .sidebar {
+            width: 240px;
+            background: var(--surface);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 14px;
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            z-index: 100;
+        }
+        .sidebar-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 1.15rem; font-weight: 700;
+            padding: 0 10px 24px 10px;
+            border-bottom: 1px solid var(--border-light);
+            margin-bottom: 16px;
+        }
+        .sidebar-brand i { color: var(--primary); font-size: 1.4rem; }
+
+        .nav-menu { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 14px;
+            border-radius: var(--border-radius-md);
+            color: var(--text-muted);
+            font-weight: 500; font-size: 0.92rem;
+            cursor: pointer; border: none; background: transparent;
+            width: 100%; text-align: left;
+            transition: all 0.2s ease;
+        }
+        .nav-item i { width: 20px; text-align: center; font-size: 1.05rem; }
+        .nav-item:hover { background: var(--primary-light); color: var(--text-main); }
+        .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+
+        .sidebar-footer { border-top: 1px solid var(--border-light); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+
+        .top-status-bar {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 16px;
+            padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+            background: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--nav-border);
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .topbar-title-label {
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .sync-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            min-height: 36px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid rgba(0, 122, 255, 0.16);
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.2s ease;
+        }
+        .sync-pill:active { transform: scale(0.95); }
+        .sync-pill.synced {
+            background: rgba(52, 199, 89, 0.14);
+            color: #16803C;
+            border-color: rgba(52, 199, 89, 0.28);
+        }
+        [data-theme="dark"] .sync-pill.synced {
+            background: rgba(48, 209, 88, 0.16);
+            color: #30D158;
+            border-color: rgba(48, 209, 88, 0.3);
+        }
+        .sync-pill.syncing {
+            background: rgba(0, 122, 255, 0.14);
+            color: var(--primary);
+        }
+        .sync-pill.error {
+            background: rgba(255, 59, 48, 0.14);
+            color: var(--danger);
+            border-color: rgba(255, 59, 48, 0.28);
+        }
+        .sync-pill[data-queue]:not([data-queue="0"])::after {
+            content: attr(data-queue);
+            background: var(--warning);
+            color: #FFFFFF;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-left: 2px;
+        }
+        .topbar-icon-btn {
+            min-width: 36px;
+            min-height: 36px;
+            border-radius: 999px;
+            border: 1px solid var(--border-light);
+            background: var(--surface);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: transform 0.12s ease, background 0.2s ease;
+        }
+        .topbar-icon-btn:active { transform: scale(0.93); }
+
+        .main-content {
+            flex: 1;
+            margin-left: 240px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+            width: calc(100% - 240px);
+        }
+        .scroll-container {
+            padding: 20px 28px 40px 28px;
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .mobile-header { display: none; }
+        .bottom-nav { display: none; }
+        .mobile-fab { display: none; }
+
+        @media (max-width: 800px) {
+            .sidebar { display: none; }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+            }
+            .scroll-container {
+                padding: 14px 14px 28px 14px;
+                width: 100%;
+                max-width: 100%;
+            }
+            .top-status-bar {
+                padding: 8px 14px;
+                padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+            }
+            .topbar-title-label { font-size: 1.02rem; }
+            .sync-pill {
+                padding: 5px 10px;
+                min-height: 34px;
+                font-size: 0.75rem;
+            }
+            .topbar-icon-btn {
+                min-width: 34px;
+                min-height: 34px;
+            }
+
+            .bottom-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0; left: 0; right: 0;
+                background: var(--nav-bg);
+                backdrop-filter: blur(22px);
+                -webkit-backdrop-filter: blur(22px);
+                border-top: 1px solid var(--nav-border);
+                z-index: 1000;
+                justify-content: space-around;
+                align-items: center;
+                padding: 6px 2px;
+                padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+                box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+            }
+            .bottom-nav .tab-btn {
+                background: none;
+                border: none;
+                color: var(--text-muted);
+                font-size: 0.65rem;
+                font-weight: 500;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                padding: 5px 4px;
+                min-height: 44px;
+                min-width: 44px;
+                justify-content: center;
+                border-radius: 10px;
+                cursor: pointer;
+                flex: 1;
+                transition: all 0.2s ease;
+            }
+            .bottom-nav .tab-btn i { font-size: 1.12rem; }
+            .bottom-nav .tab-btn.active {
+                color: var(--primary);
+                font-weight: 700;
+            }
+            .bottom-nav .tab-btn.active i {
+                transform: translateY(-1px);
+            }
+
+            .mobile-fab {
+                display: flex;
+                position: fixed;
+                right: 18px;
+                bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+                width: 52px;
+                height: 52px;
+                border-radius: 999px;
+                border: none;
+                background: var(--primary);
+                color: #FFFFFF;
+                font-size: 1.25rem;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 8px 24px rgba(0, 122, 255, 0.35);
+                z-index: 950;
+                cursor: pointer;
+                transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            }
+            .mobile-fab:active { transform: scale(0.92); }
+            .mobile-fab.hidden-fab {
+                opacity: 0;
+                transform: translateY(20px) scale(0.8);
+                pointer-events: none;
+            }
+        }
+
+        .section-container { display: none; animation: fadeIn 0.25s ease-out; }
+        .section-container.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
         .card {
-            background-color: var(--surface); border-radius: var(--border-radius);
-            padding: 14px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);
-            margin-bottom: 12px; scroll-margin-top: calc(var(--header-height) + var(--safe-top) + 10px);
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            margin-bottom: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            min-width: 0;
         }
-        .form-group { margin-bottom: 10px; }
-
-        .form-row { display: grid; gap: 10px; align-items: start; }
-        .grid-registos { grid-template-columns: repeat(3, 1fr) 1.4fr minmax(105px, 125px); }
-        .grid-despesas { grid-template-columns: minmax(90px, 110px) 1.2fr 2fr; }
-        .grid-agenda { grid-template-columns: repeat(2, 1fr) 1.6fr; }
-        .grid-pdf-filtros { grid-template-columns: repeat(4, 1fr); gap: 10px; }
-
-        label { display: block; margin-bottom: 4px; font-weight: 600; color: var(--text-muted); font-size: 0.72rem; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        input, select {
-            width: 100%; min-height: 44px; padding: 8px 11px;
-            border: 1px solid var(--input-border); border-radius: var(--border-radius-sm);
-            font-family: inherit; font-size: 16px;
-            background-color: var(--input-bg); color: var(--text-main);
-            -webkit-appearance: none; appearance: none;
+        .card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
         }
-        select {
-            background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-            background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
-            background-size: 5px 5px, 5px 5px;
-            background-repeat: no-repeat;
-            padding-right: 28px;
-        }
-        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
 
-        .preset-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-        .preset-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; width: 100%; }
-        .preset-pills::-webkit-scrollbar { display: none; }
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .summary-box {
+            background: var(--surface);
+            padding: 13px 14px;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .summary-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; }
+        .summary-value { font-size: 1.15rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .payment-health-card {
+            background: var(--surface);
+            border-radius: var(--border-radius-md);
+            padding: 12px 16px;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .payment-health-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 600;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .payment-health-bar {
+            height: 7px;
+            width: 100%;
+            background: var(--bg-color);
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+        }
+        .payment-bar-paid {
+            height: 100%;
+            background: var(--secondary);
+            transition: width 0.35s ease;
+        }
+        .payment-bar-pending {
+            height: 100%;
+            background: var(--warning);
+            transition: width 0.35s ease;
+        }
+
+        .calendar-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--surface);
+            padding: 12px 14px;
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            width: 100%;
+        }
+        .calendar-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .month-nav-group { display: flex; align-items: center; gap: 4px; }
+        .month-nav-btn {
+            background: var(--bg-color);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            border-radius: 8px;
+            min-width: 34px;
+            min-height: 34px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .month-nav-btn:active { background: var(--primary-light); color: var(--primary); }
+        .month-label { font-weight: 700; font-size: 0.92rem; color: var(--text-main); text-align: center; min-width: 110px; }
+
+        .calendar-carousel-wrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .day-step-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            min-width: 28px;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .day-step-btn:active { color: var(--primary); }
+
+        .calendar-carousel {
+            display: flex;
+            overflow-x: auto;
+            gap: 6px;
+            padding: 4px 2px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            flex: 1;
+            scroll-snap-type: x proximity;
+        }
+        .calendar-carousel::-webkit-scrollbar { display: none; }
+
+        .date-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            height: 58px;
+            border-radius: 12px;
+            background: var(--bg-color);
+            border: 1px solid transparent;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            scroll-snap-align: center;
+            position: relative;
+        }
+        .date-item.is-today { border-color: rgba(0, 122, 255, 0.35); }
+        .date-item .day-name { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+        .date-item .day-number { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+        .date-item.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.28);
+        }
+        .date-item.active .day-name, .date-item.active .day-number { color: #FFFFFF; }
+
+        .day-dots {
+            display: flex;
+            gap: 3px;
+            margin-top: 2px;
+            height: 5px;
+            align-items: center;
+        }
+        .day-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+        .day-dot.paid { background: var(--secondary); }
+        .day-dot.unpaid { background: var(--warning); }
+        .date-item.active .day-dot { background: #FFFFFF; }
+
+        .btn-hoje {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            border-radius: 8px;
+            padding: 0 12px;
+            min-height: 34px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .form-grid, .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; min-width: 0; }
+        .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            padding: 11px 13px;
+            min-height: 42px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 0.92rem;
+            font-family: var(--font-family);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .preset-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .preset-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
         .preset-pill {
-            background: var(--bg-color); border: 1px solid var(--border-light);
-            color: var(--text-main); border-radius: 18px; min-height: 36px; padding: 6px 12px;
-            font-size: 0.76rem; font-weight: 600; cursor: pointer; flex-shrink: 0;
-            display: inline-flex; align-items: center; gap: 5px; transition: var(--transition);
-            touch-action: manipulation;
+            background: var(--bg-color);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            border-radius: 999px;
+            padding: 6px 12px;
+            min-height: 32px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
         }
-        .preset-pill:active { transform: scale(0.95); border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .preset-pill:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+        .preset-pill:active { transform: scale(0.95); }
         .live-calc-badge {
-            font-size: 0.78rem; font-weight: 700; color: var(--primary);
-            background: var(--primary-light); padding: 5px 11px; border-radius: 18px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
         }
 
+        .form-footer-row {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
         .pago-check-box {
-            display: flex; align-items: center; justify-content: center; gap: 7px;
-            min-height: 44px; padding: 0 10px;
-            border: 1px solid var(--input-border); border-radius: var(--border-radius-sm);
-            background-color: var(--input-bg); cursor: pointer; user-select: none;
-            font-size: 0.84rem; font-weight: 600; transition: var(--transition);
-            touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 14px;
+            min-height: 44px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
         }
         .pago-check-box input[type="checkbox"] {
-            width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0;
-            -webkit-appearance: checkbox; appearance: checkbox;
-            accent-color: var(--secondary); cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--secondary);
+            cursor: pointer;
         }
         .pago-check-box.is-paid {
+            background: rgba(52, 199, 89, 0.14);
             border-color: var(--secondary);
-            background-color: rgba(52, 199, 89, 0.14);
             color: var(--secondary);
         }
 
-        .pdf-options-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; margin-top: 6px; }
-        .pdf-opt-item {
-            display: flex; align-items: center; gap: 8px; min-height: 42px;
-            padding: 8px 11px; border-radius: var(--border-radius-sm);
-            border: 1px solid var(--border-light); background: var(--bg-color);
-            font-size: 0.82rem; font-weight: 500; color: var(--text-main);
-            cursor: pointer; user-select: none; transition: var(--transition); margin-bottom: 0;
+        .btn {
+            padding: 11px 16px;
+            min-height: 44px;
+            border-radius: var(--border-radius-sm);
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-family: var(--font-family);
         }
-        .pdf-opt-item input[type="checkbox"] {
-            width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 0; flex-shrink: 0;
-            -webkit-appearance: checkbox; appearance: checkbox;
-            accent-color: var(--primary); cursor: pointer;
+        .btn:active { transform: scale(0.97); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { filter: brightness(1.06); }
+        .btn-save-custom { flex: 1; min-width: 160px; }
+        .btn-cancel { background: var(--bg-color); color: var(--text-main); border: 1px solid var(--border-light); }
+        .btn-success-soft {
+            background: rgba(52, 199, 89, 0.14);
+            color: #16803C;
+            border: 1px solid rgba(52, 199, 89, 0.35);
+            padding: 7px 12px;
+            min-height: 36px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 10px;
         }
-        .pdf-summary-strip {
-            background: var(--primary-light); border: 1px solid rgba(0, 122, 255, 0.22);
-            border-radius: var(--border-radius-sm); padding: 11px 14px; margin: 12px 0;
-            display: flex; align-items: center; justify-content: space-between;
-            flex-wrap: wrap; gap: 8px; font-size: 0.84rem; color: var(--text-main);
+        [data-theme="dark"] .btn-success-soft {
+            background: rgba(48, 209, 88, 0.16);
+            color: #30D158;
+            border-color: rgba(48, 209, 88, 0.35);
         }
-        .pdf-summary-strip strong { color: var(--primary); }
 
         .badge-pago {
-            display: inline-flex; align-items: center; gap: 5px;
-            min-height: 34px; padding: 4px 12px; border-radius: 16px;
-            font-size: 0.78rem; font-weight: 600; border: 1px solid transparent;
-            cursor: pointer; transition: var(--transition); touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            min-height: 32px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            white-space: nowrap;
         }
-        .badge-pago.pago { background-color: rgba(52, 199, 89, 0.15); color: var(--secondary); border-color: rgba(52, 199, 89, 0.35); }
-        .badge-pago.pendente { background-color: rgba(255, 149, 0, 0.15); color: var(--warning); border-color: rgba(255, 149, 0, 0.35); }
         .badge-pago:active { transform: scale(0.94); }
-
-        .btn {
-            display: inline-flex; justify-content: center; align-items: center; gap: 8px;
-            width: 100%; min-height: 46px; padding: 11px 14px;
-            border-radius: var(--border-radius-sm); font-size: 0.95rem; font-weight: 600;
-            cursor: pointer; border: 1px solid transparent; transition: var(--transition);
-            touch-action: manipulation;
+        .badge-pago.pago {
+            background: rgba(52, 199, 89, 0.16);
+            color: #16803C;
         }
-        .btn:active { transform: scale(0.98); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-primary { background-color: var(--primary); color: #FFF; }
-        .btn-cancel { background-color: var(--surface); color: var(--text-main); border-color: var(--border-light); box-shadow: var(--shadow-sm); }
-
-        .calendar-header-wrapper { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-        .month-nav { display: flex; align-items: center; gap: 2px; }
-        .nav-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.95rem; min-width: 36px; min-height: 36px; border-radius: var(--border-radius-sm); transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
-        .nav-btn:active { color: var(--primary); background-color: var(--primary-light); }
-        .current-month-label { font-weight: 600; font-size: 0.9rem; color: var(--text-main); text-transform: capitalize; min-width: 108px; text-align: center; }
-        .btn-hoje { background-color: var(--primary-light); color: var(--primary); border: none; min-height: 34px; padding: 5px 12px; border-radius: 14px; font-size: 0.76rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
-
-        .carousel-wrapper { display: flex; align-items: center; gap: 6px; width: 100%; margin-bottom: 2px; }
-        .day-nav-btn { background: var(--surface); border: 1px solid var(--border-light); color: var(--primary); min-width: 36px; min-height: 54px; border-radius: var(--border-radius-sm); cursor: pointer; font-size: 0.9rem; flex-shrink: 0; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
-        .day-nav-btn:active { transform: scale(0.92); background-color: var(--primary-light); }
-
-        .calendar-carousel {
-            display: flex; overflow-x: auto; gap: 7px; padding: 3px 2px;
-            scrollbar-width: none; -ms-overflow-style: none;
-            scroll-behavior: smooth; -webkit-overflow-scrolling: touch; flex-grow: 1;
+        .badge-pago.pendente {
+            background: rgba(255, 149, 0, 0.16);
+            color: #B25000;
         }
-        .calendar-carousel::-webkit-scrollbar { display: none; }
-        .date-item {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            min-width: 50px; min-height: 56px; padding: 6px 5px; border-radius: 14px;
-            background: var(--input-bg); border: 1px solid var(--border-light); cursor: pointer;
-            transition: var(--transition); flex-shrink: 0; user-select: none; touch-action: manipulation;
+        [data-theme="dark"] .badge-pago.pago {
+            background: rgba(48, 209, 88, 0.18);
+            color: #30D158;
         }
-        .date-item.is-today:not(.active) { border-color: var(--primary); border-width: 1.5px; }
-        .date-item .day-name { font-size: 0.62rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-        .date-item .day-number { font-size: 1.02rem; font-weight: 700; color: var(--text-main); margin-top: 1px; }
-        .date-item .day-dots { display: flex; gap: 3px; height: 6px; align-items: center; margin-top: 2px; }
-        .date-item .day-dot { width: 5px; height: 5px; border-radius: 50%; }
-        .date-item .day-dot.paid { background-color: var(--secondary); }
-        .date-item .day-dot.unpaid { background-color: var(--warning); }
-        .date-item.active { background: linear-gradient(135deg, var(--primary), #5184ff); border: none; color: white; box-shadow: 0 4px 10px rgba(0, 122, 255, 0.25); }
-        .date-item.active .day-name, .date-item.active .day-number { color: white; }
-        .date-item.active .day-dot { box-shadow: 0 0 0 1px rgba(255,255,255,0.85); }
-
-        .summary-card { background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); margin-bottom: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
-        .summary-panel { display: grid; grid-template-columns: repeat(5, 1fr); }
-        .summary-item { display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid var(--border-light); padding: 11px 6px; text-align: center; }
-        .summary-item:last-child { border-right: none; }
-        .summary-item .val { font-size: 1.06rem; font-weight: 700; }
-        .summary-item .lab { font-size: 0.68rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
-
-        .current-month-strip {
-            padding: 8px 14px; border-top: 1px solid var(--border-light);
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-            font-size: 0.75rem; color: var(--text-muted); background: var(--bg-color);
+        [data-theme="dark"] .badge-pago.pendente {
+            background: rgba(255, 159, 10, 0.18);
+            color: #FF9F0A;
         }
-        .current-month-strip strong { color: var(--text-main); }
 
-        .progress-bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--border-light); background: rgba(0, 0, 0, 0.015); }
-        .prog-block { display: flex; flex-direction: column; gap: 5px; }
-        .prog-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
-        .prog-track { width: 100%; height: 8px; border-radius: 99px; background: var(--border-light); overflow: hidden; display: flex; }
-        .prog-fill-paid { height: 100%; background: var(--secondary); transition: width 0.35s ease; }
-        .prog-fill-unpaid { height: 100%; background: var(--warning); transition: width 0.35s ease; }
-        .prog-fill-goal { height: 100%; background: linear-gradient(90deg, var(--primary), #5ac8fa); transition: width 0.35s ease; }
-        .goal-edit-btn { background: none; border: none; color: var(--primary); font-size: 0.74rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 2px 4px; }
-
-        .finance-wrapper { background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); margin-bottom: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
-        .finance-toggle-bar { width: 100%; min-height: 46px; padding: 10px 14px; background: transparent; border: none; display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: var(--text-main); font-size: 0.84rem; font-weight: 600; text-align: left; gap: 8px; touch-action: manipulation; }
-        .finance-panel { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 12px 14px 14px; align-items: center; text-align: center; border-top: 1px solid var(--border-light); }
-        .finance-panel.collapsed { display: none; }
-        .finance-item input { width: 85%; min-height: 40px; padding: 6px; font-weight: 600; text-align: center; margin-top: 4px; }
-        .finance-item .lab { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
-        .finance-item .val { font-size: 0.98rem; font-weight: 600; margin-top: 4px; display: block; }
-        .finance-item.highlight .val { color: var(--primary); font-size: 1.15rem; font-weight: 700; }
-
-        .filter-panel { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-        .filter-panel select, .filter-panel input { flex: 1; min-width: 135px; }
-        .search-box { position: relative; flex: 1.3; min-width: 170px; }
-        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.88rem; pointer-events: none; }
-        .search-box input { padding-left: 34px; }
-        .btn-marcar-todos {
-            background-color: rgba(52, 199, 89, 0.14); color: var(--secondary);
-            border: 1px solid rgba(52, 199, 89, 0.35); border-radius: var(--border-radius-sm);
-            min-height: 44px; padding: 9px 14px; font-size: 0.84rem; font-weight: 600;
-            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-            gap: 6px; white-space: nowrap; transition: var(--transition); touch-action: manipulation;
+        .finance-panel {
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            overflow: hidden;
         }
-        .btn-marcar-todos:active { background-color: var(--secondary); color: #fff; transform: scale(0.98); }
+        .finance-header {
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            background: var(--surface);
+            gap: 10px;
+        }
+        .finance-header:active { background: var(--primary-light); }
+        .finance-header-title { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+        .finance-content {
+            padding: 0 18px 18px 18px;
+            border-top: 1px solid var(--border-light);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            padding-top: 14px;
+        }
+        .finance-panel.collapsed .finance-content { display: none; }
+        .finance-result-box {
+            background: var(--primary-light);
+            padding: 12px 14px;
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .finance-result-label { font-size: 0.72rem; color: var(--primary); font-weight: 600; }
+        .finance-result-val { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
 
-        .table-container { overflow-x: auto; background: var(--surface); border-radius: var(--border-radius); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; margin-bottom: 14px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border-light); font-size: 0.86rem; white-space: nowrap; }
-        th { background: var(--bg-color); color: var(--text-muted); font-weight: 600; font-size: 0.74rem; }
-        tbody tr { transition: transform 0.2s ease, background-color 0.15s; }
-        tbody tr:hover { background-color: rgba(0, 122, 255, 0.03); }
-        .action-btns { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .filter-grid input, .filter-grid select {
+            width: 100%;
+            min-width: 0;
+            padding: 9px 12px;
+            min-height: 40px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-family: var(--font-family);
+        }
+
+        .table-container { width: 100%; overflow-x: auto; border-radius: var(--border-radius-md); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th {
+            text-align: left;
+            padding: 11px 12px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        td { padding: 12px; border-bottom: 1px solid var(--border-light); color: var(--text-main); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: var(--primary-light); }
+
+        .action-btns { display: flex; gap: 6px; justify-content: flex-end; }
         .icon-action-btn {
-            background: var(--bg-color); border: 1px solid var(--border-light);
-            cursor: pointer; font-size: 0.92rem; min-width: 40px; min-height: 40px;
-            border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-            transition: transform 0.15s; touch-action: manipulation;
+            min-width: 34px;
+            min-height: 34px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all 0.2s;
         }
-        .icon-action-btn:active { transform: scale(0.92); }
-        .dup-btn { color: var(--text-muted); }
-        .edit-btn { color: var(--primary); }
-        .delete-btn { color: var(--danger); }
-        .pagination { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--bg-color); border-top: 1px solid var(--border-light); border-radius: var(--border-radius); }
-        .pagination .btn-acao { border: 1px solid var(--input-border); min-width: 44px; min-height: 40px; padding: 6px 12px; border-radius: var(--border-radius-sm); font-size: 0.88rem; background: var(--surface); color: var(--text-main); cursor: pointer; touch-action: manipulation; }
+        .icon-action-btn:active { transform: scale(0.9); }
+        .edit-btn { background: var(--primary-light); color: var(--primary); }
+        .dup-btn { background: rgba(52, 199, 89, 0.14); color: var(--secondary); }
+        .delete-btn { background: rgba(255, 59, 48, 0.12); color: var(--danger); }
 
-        .dashboard-grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
-        .chart-container { background: var(--surface); padding: 15px; border-radius: var(--border-radius); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); }
-        .chart-wrapper { width: 100%; height: 230px; position: relative; margin-top: 10px; }
-        .chart-title { font-size: 0.84rem; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
-
-        .modal-overlay, #global-loader {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 2000;
-            display: flex; justify-content: center; align-items: center;
-            opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
-            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-            padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
         }
-        .modal-overlay.show, #global-loader.active { opacity: 1; pointer-events: auto; }
+        .page-btn {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            border-radius: 8px;
+            min-width: 38px;
+            min-height: 38px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        .chart-box { position: relative; height: 260px; width: 100%; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.show { display: flex; animation: fadeIn 0.2s ease-out; }
         .modal-content {
-            background: var(--surface); width: 350px; max-width: 100%; max-height: 86vh; max-height: 86dvh;
-            border-radius: var(--border-radius-lg); display: flex; flex-direction: column;
-            overflow: hidden; border: 1px solid var(--border-light); text-align: center;
+            background: var(--surface);
+            border-radius: var(--border-radius-lg);
+            max-width: 400px;
+            width: 100%;
             box-shadow: var(--shadow-lg);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            transition: transform 0.2s ease;
         }
-        .sheet-handle {
-            display: none; width: 42px; height: 5px; border-radius: 99px;
-            background: var(--border); margin: 10px auto 2px; flex-shrink: 0;
-            touch-action: none; cursor: grab;
-        }
-        .modal-header { padding: 14px 18px 10px; flex-shrink: 0; }
-        .modal-header h2 { font-size: 1.04rem; font-weight: 700; margin: 0; }
-        .modal-body { padding: 4px 18px 16px; font-size: 0.9rem; color: var(--text-muted); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-        .modal-actions-mac { display: flex; border-top: 1px solid var(--border-light); flex-shrink: 0; padding-bottom: 0; }
-        .modal-actions-mac button {
-            flex: 1; min-height: 50px; padding: 12px 8px; background: transparent;
-            border: none; font-size: 0.95rem; cursor: pointer; color: var(--primary);
-            font-weight: 500; border-right: 1px solid var(--border-light);
-            touch-action: manipulation;
-        }
-        .modal-actions-mac button:active { background: var(--bg-color); }
-        .modal-actions-mac button:last-child { border-right: none; }
-        .modal-content.wide { width: 96%; max-width: 840px; text-align: left; }
-        .modal-content.edit-modal { width: 100%; max-width: 480px; text-align: left; }
-        .spinner { border: 3px solid rgba(255,255,255,0.3); border-top: 3px solid #FFF; border-radius: 50%; width: 36px; height: 36px; animation: spin 1s linear infinite; }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .modal-content.wide { max-width: 780px; }
+        .modal-content.edit-modal { max-width: 440px; }
+        .sheet-handle { display: none; }
+        .modal-header { padding: 18px 20px 8px 20px; text-align: center; }
+        .modal-header h2 { font-size: 1.15rem; font-weight: 700; }
+        .modal-body { padding: 8px 20px 20px 20px; font-size: 0.9rem; color: var(--text-muted); text-align: center; }
 
-        #toast-container { position: fixed; top: calc(14px + var(--safe-top)); left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: max-content; max-width: 92vw; }
-        .toast { background-color: var(--surface-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--text-main); padding: 10px 16px; border-radius: 24px; font-size: 0.84rem; font-weight: 500; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); border: 1px solid var(--border-light); animation: toastIn 0.25s forwards; }
-        @keyframes toastIn { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes centerFadeInOut {
-            0% { opacity: 0; transform: translate(-50%, -40%) scale(0.95); }
-            15% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            100% { opacity: 0; transform: translate(-50%, -60%) scale(0.95); }
+        .modal-actions-mac {
+            display: flex;
+            border-top: 1px solid var(--border-light);
         }
+        .modal-actions-mac button {
+            flex: 1;
+            padding: 14px 8px;
+            min-height: 46px;
+            border: none;
+            background: transparent;
+            font-size: 0.92rem;
+            cursor: pointer;
+            color: var(--primary);
+            border-right: 1px solid var(--border-light);
+        }
+        .modal-actions-mac button:last-child { border-right: none; }
+        .modal-actions-mac button:active { background: var(--primary-light); }
+
+        .grid-pdf-filtros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 10px;
+        }
+        .pdf-options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .pdf-opt-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            background: var(--bg-color);
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            user-select: none;
+        }
+        .pdf-opt-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .pdf-summary-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--primary-light);
+            border: 1px solid rgba(0, 122, 255, 0.2);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.84rem;
+            margin: 12px 0 14px 0;
+        }
+
+        .mobile-only { display: none; }
 
         @media (max-width: 800px) {
-            .summary-panel { grid-template-columns: repeat(3, 1fr); }
-            .summary-item:nth-child(3) { border-right: none; }
-            .summary-item:nth-child(4) { grid-column: span 1; border-top: 1px solid var(--border-light); }
-            .summary-item:nth-child(5) { grid-column: span 2; border-top: 1px solid var(--border-light); border-right: none; }
-            .progress-bars-grid { grid-template-columns: 1fr; gap: 10px; }
+            .desktop-only { display: none !important; }
+            .mobile-only { display: inline-flex; }
 
-            .finance-panel { grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; }
-            .finance-item.highlight { grid-column: 1 / -1; border-top: 1px solid var(--border-light); padding-top: 12px; }
+            .summary-bar {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .summary-box { padding: 11px 12px; }
+            .summary-value { font-size: 1.05rem; }
 
-            .dashboard-grid { grid-template-columns: 1fr; }
-            .filter-panel { flex-direction: column; gap: 8px; }
+            .card {
+                padding: 16px 14px;
+                border-radius: 18px;
+                margin-bottom: 12px;
+            }
 
-            .grid-registos { grid-template-columns: 1fr 1fr 0.85fr; }
-            .item-cliente { grid-column: 1 / 3; }
-            .item-pago { grid-column: 3 / 4; }
+            .form-grid, .form-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+            .form-group { margin-bottom: 8px; }
+            .form-group input, .form-group select {
+                padding: 10px 11px;
+                min-height: 44px;
+                font-size: 1rem;
+            }
+            .filter-grid input, .filter-grid select {
+                min-height: 42px;
+                font-size: 0.95rem;
+            }
 
-            .grid-despesas { grid-template-columns: 0.9fr 1.1fr; }
-            .item-descricao { grid-column: 1 / -1; }
+            .btn { min-height: 44px; }
 
-            .grid-agenda { grid-template-columns: 1fr 1fr; }
-            .item-evento { grid-column: 1 / -1; }
+            .table-container {
+                overflow-x: hidden;
+                border-radius: 0;
+            }
+            table, thead, tbody, th, td, tr {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+            }
+            thead { display: none; }
+            tbody tr {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                grid-template-areas:
+                    "title total"
+                    "meta status"
+                    "actions actions";
+                gap: 6px 10px;
+                background: var(--surface);
+                border: 1px solid var(--border-light);
+                border-radius: 16px;
+                padding: 12px 14px;
+                margin-bottom: 10px;
+                box-shadow: var(--shadow-sm);
+                width: 100%;
+                min-width: 0;
+                position: relative;
+            }
+            tbody tr:hover { background: var(--surface); }
+            td {
+                border: none;
+                padding: 0;
+                display: flex;
+                align-items: center;
+                min-width: 0;
+            }
+            td[colspan] {
+                grid-column: 1 / -1;
+                justify-content: center;
+            }
+            td.col-title {
+                grid-area: title;
+                font-size: 0.98rem;
+                overflow: hidden;
+            }
+            td.col-title strong {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: block;
+            }
+            td.col-total {
+                grid-area: total;
+                justify-content: flex-end;
+                font-size: 1rem !important;
+                white-space: nowrap;
+            }
+            td.col-date, td.col-time-in, td.col-time-out, td.col-dur, td.col-rate, td.col-cat, td.col-time-range {
+                grid-area: meta;
+                font-size: 0.78rem;
+                color: var(--text-muted);
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            tbody tr.registo-row td.col-date { display: inline-flex; width: auto; }
+            tbody tr.registo-row td.col-time-in,
+            tbody tr.registo-row td.col-time-out,
+            tbody tr.registo-row td.col-dur,
+            tbody tr.registo-row td.col-rate { display: none; }
+            tbody tr.registo-row {
+                grid-template-areas:
+                    "title total"
+                    "date status"
+                    "times dur"
+                    "actions actions";
+            }
+            tbody tr.registo-row td.col-date { grid-area: date; font-weight: 600; color: var(--text-main); }
+            tbody tr.registo-row td.col-status { grid-area: status; justify-content: flex-end; }
+            tbody tr.registo-row td.col-time-in { display: inline-flex; grid-area: times; }
+            tbody tr.registo-row td.col-time-out { display: inline-flex; grid-area: times; margin-left: 34px; }
+            tbody tr.registo-row td.col-time-out::before { content: "→"; margin-right: 4px; color: var(--text-muted); }
+            tbody tr.registo-row td.col-dur { display: inline-flex; grid-area: dur; justify-content: flex-end; }
+            tbody tr.registo-row td.col-rate { display: none; }
 
-            .grid-pdf-filtros { grid-template-columns: 1fr 1fr; }
+            tbody tr.despesa-row {
+                grid-template-areas:
+                    "title total"
+                    "date cat"
+                    "actions actions";
+            }
+            tbody tr.despesa-row td.col-date { grid-area: date; }
+            tbody tr.despesa-row td.col-cat { grid-area: cat; justify-content: flex-end; font-weight: 600; color: var(--primary); }
+
+            tbody tr.agenda-row {
+                grid-template-areas:
+                    "title actions"
+                    "date range";
+            }
+            tbody tr.agenda-row td.col-date { grid-area: date; font-weight: 600; color: var(--text-main); }
+            tbody tr.agenda-row td.col-time-range { display: inline-flex; grid-area: range; justify-content: flex-end; }
+            tbody tr.agenda-row td.col-actions { grid-area: actions; border-top: none; padding-top: 0; }
+
+            td.col-actions {
+                grid-area: actions;
+                justify-content: flex-end;
+                padding-top: 8px;
+                border-top: 1px dashed var(--border-light);
+                gap: 8px;
+            }
+            .icon-action-btn {
+                min-width: 38px;
+                min-height: 38px;
+                border-radius: 10px;
+                font-size: 0.9rem;
+            }
 
             .modal-overlay {
                 align-items: flex-end;
-                padding: calc(20px + var(--safe-top)) 0 0 0;
+                padding: 0;
             }
-            .modal-content, .modal-content.edit-modal, .modal-content.wide {
-                width: 100%; max-width: 100%;
+            .modal-content, .modal-content.wide, .modal-content.edit-modal {
+                max-width: 100%;
+                width: 100%;
                 border-radius: 24px 24px 0 0;
-                border-bottom: none; border-left: none; border-right: none;
-                transform: translateY(100%);
                 max-height: 90dvh;
+                overflow-y: auto;
+                padding-bottom: env(safe-area-inset-bottom, 12px);
             }
-            .modal-overlay.show .modal-content {
-                transform: translateY(0);
+            .sheet-handle {
+                display: block;
+                width: 38px;
+                height: 5px;
+                border-radius: 999px;
+                background: var(--text-muted);
+                opacity: 0.4;
+                margin: 10px auto 2px auto;
+                cursor: grab;
+                touch-action: none;
             }
-            .sheet-handle { display: block; }
-            .modal-actions-mac {
-                padding-bottom: var(--safe-bottom);
+            .modal-actions-mac button {
+                min-height: 50px;
+                font-size: 0.96rem;
             }
-
-            table, thead, tbody { display: block; width: 100%; }
-            thead tr { display: none; }
-            .table-container { background: transparent; border: none; box-shadow: none; overflow-x: visible; }
-
-            tbody tr {
-                display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-                gap: 6px 8px;
-                background: var(--surface); border: 1px solid var(--border-light);
-                border-radius: var(--border-radius); margin-bottom: 10px;
-                padding: 12px 14px; box-shadow: var(--shadow-sm);
-                touch-action: pan-y;
-            }
-            tbody tr td {
-                border-bottom: none; padding: 0; white-space: normal;
-            }
-
-            tr.registo-row td.col-title { order: 1; flex: 1 1 58%; font-size: 0.96rem; color: var(--text-main); text-align: left; }
-            tr.registo-row td.col-total { order: 2; flex: 0 0 auto; font-size: 1.06rem; color: var(--primary); text-align: right; }
-            tr.registo-row td.col-date { order: 3; flex: 1 1 45%; font-size: 0.78rem; color: var(--text-muted); font-weight: 500; text-align: left; }
-            tr.registo-row td.col-status { order: 4; flex: 0 0 auto; text-align: right; }
-            tr.registo-row td.col-time-in { order: 5; font-size: 0.78rem; color: var(--text-muted); background: var(--bg-color); padding: 3px 8px; border-radius: 8px; }
-            tr.registo-row td.col-time-in::before { content: "Ent: "; font-weight: 600; }
-            tr.registo-row td.col-time-out { order: 6; font-size: 0.78rem; color: var(--text-muted); background: var(--bg-color); padding: 3px 8px; border-radius: 8px; }
-            tr.registo-row td.col-time-out::before { content: "Saí: "; font-weight: 600; }
-            tr.registo-row td.col-dur { order: 7; }
-            tr.registo-row td.col-rate { order: 8; font-size: 0.78rem; color: var(--text-muted); margin-left: auto; }
-            tr.registo-row td.col-actions {
-                order: 9; flex: 1 1 100%; border-top: 1px dashed var(--border-light);
-                padding-top: 9px; margin-top: 4px; justify-content: flex-end; gap: 10px;
-            }
-
-            tr.despesa-row td.col-title, tr.agenda-row td.col-title { order: 1; flex: 1 1 60%; font-size: 0.94rem; text-align: left; }
-            tr.despesa-row td.col-total, tr.agenda-row td.col-time-range { order: 2; flex: 0 0 auto; font-size: 0.96rem; text-align: right; }
-            tr.despesa-row td.col-date, tr.agenda-row td.col-date { order: 3; flex: 1 1 45%; font-size: 0.78rem; color: var(--text-muted); text-align: left; }
-            tr.despesa-row td.col-cat { order: 4; font-size: 0.75rem; background: var(--primary-light); color: var(--primary); padding: 2px 9px; border-radius: 10px; font-weight: 600; }
-            tr.despesa-row td.col-actions, tr.agenda-row td.col-actions {
-                order: 5; flex: 1 1 100%; border-top: 1px dashed var(--border-light);
-                padding-top: 9px; margin-top: 4px; justify-content: flex-end;
-            }
-        }
-
-        @media (max-width: 450px) {
-            .grid-pdf-filtros { grid-template-columns: 1fr; }
-        }
-
-        @media (min-width: 801px) {
-            #app-content { flex-direction: row; }
-            nav.tab-bar { position: static; flex-direction: column; width: 96px; height: 100vh; justify-content: flex-start; padding-top: calc(var(--header-height) + 18px); border-top: none; border-right: 1px solid var(--border-light); }
-            .tab-btn { height: 74px; flex: none; width: 100%; }
-            .tab-btn span { display: block; margin-top: 4px; font-size: 0.7rem; }
-            header { width: calc(100% - 96px); left: 96px; }
-            main { width: calc(100% - 96px); margin-left: 0; padding-bottom: 30px; }
-            .desktop-only { display: flex !important; }
-            .mobile-only { display: none !important; }
         }
     </style>
 </head>
 <body class="tema-macos">
+    <div id="global-loader"><div class="spinner"></div><span>A carregar...</span></div>
+    <div class="toast-container" id="toast-container"></div>
 
-    <div id="global-loader"><div class="spinner"></div><div style="font-weight: 500; color: #FFF; margin-left: 12px;">A processar...</div></div>
-    <div id="toast-container"></div>
-
-    <!-- ECRÃ DE LOGIN -->
+    <!-- ECRÃ DE LOGIN (PIN) -->
     <div id="login-screen">
         <div class="login-card">
-            <div style="margin-bottom: 10px;">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="60" height="60" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));">
-                    <circle cx="50" cy="50" r="46" fill="#FFFFFF" />
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="#D1D1D6" stroke-width="3" />
-                    <line x1="50" y1="50" x2="50" y2="28" stroke="#1C1C1E" stroke-width="4.5" stroke-linecap="round" />
-                    <line x1="50" y1="50" x2="65" y2="40" stroke="#1C1C1E" stroke-width="3.5" stroke-linecap="round" />
-                    <circle cx="50" cy="50" r="3.5" fill="#1C1C1E" />
-                </svg>
-            </div>
-            <h1 class="login-title">Insira o seu código</h1>
-            <div class="pin-display">
+            <div class="login-icon"><i class="fa-solid fa-clock"></i></div>
+            <h1 id="main-title">Gestão de Horas</h1>
+            <p>Introduza o PIN de acesso de 4 dígitos</p>
+
+            <div class="pin-dots">
                 <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
             </div>
-            <div class="teclado">
-                <div class="tecla" onclick="teclarPIN('1')">1</div><div class="tecla" onclick="teclarPIN('2')">2</div><div class="tecla" onclick="teclarPIN('3')">3</div>
-                <div class="tecla" onclick="teclarPIN('4')">4</div><div class="tecla" onclick="teclarPIN('5')">5</div><div class="tecla" onclick="teclarPIN('6')">6</div>
-                <div class="tecla" onclick="teclarPIN('7')">7</div><div class="tecla" onclick="teclarPIN('8')">8</div><div class="tecla" onclick="teclarPIN('9')">9</div>
-                <div class="tecla tecla-acao" onclick="limparPIN()"><i class="fa-solid fa-xmark"></i></div><div class="tecla" onclick="teclarPIN('0')">0</div><div class="tecla tecla-acao" onclick="apagarUltimoPIN()"><i class="fa-solid fa-delete-left"></i></div>
+
+            <div class="numpad">
+                <button type="button" class="numpad-btn" onclick="teclarPIN('1')">1</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('2')">2</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('3')">3</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('4')">4</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('5')">5</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('6')">6</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('7')">7</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('8')">8</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('9')">9</button>
+                <button type="button" class="numpad-btn func" onclick="limparPIN()">Limpar</button>
+                <button type="button" class="numpad-btn" onclick="teclarPIN('0')">0</button>
+                <button type="button" class="numpad-btn func" onclick="apagarUltimoPIN()"><i class="fa-solid fa-delete-left"></i></button>
             </div>
-            <button class="btn-entrar" id="btn-login" onclick="verificarPinLogin()" disabled>Entrar</button>
+
+            <button type="button" class="btn-login" id="btn-login" onclick="verificarPinLogin()" disabled>Entrar</button>
+
+            <button type="button" class="login-url-toggle" onclick="toggleCaixaUrlLogin()">
+                <i class="fa-solid fa-link"></i> <span id="lbl-login-url-status">Configurar URL Apps Script</span>
+            </button>
+            <div class="login-url-box" id="login-url-box">
+                <input type="text" id="login_script_url" placeholder="https://script.google.com/macros/s/.../exec">
+                <button type="button" class="btn btn-primary" style="width:100%; min-height:38px; padding:8px 12px; font-size:0.84rem;" onclick="guardarUrlNoLogin()">
+                    Guardar URL
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- APP PRINCIPAL -->
-    <div id="app-content">
-        <header>
-            <div class="header-side left">
-                <svg class="header-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="34" height="34" style="flex-shrink:0;">
-                    <circle cx="50" cy="50" r="46" fill="#FFFFFF" />
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="#D1D1D6" stroke-width="3" />
-                    <line x1="50" y1="50" x2="50" y2="28" stroke="#1C1C1E" stroke-width="4.5" stroke-linecap="round" />
-                    <line x1="50" y1="50" x2="65" y2="40" stroke="#1C1C1E" stroke-width="3.5" stroke-linecap="round" />
-                    <circle cx="50" cy="50" r="3.5" fill="#1C1C1E" />
-                </svg>
+    <!-- ESTRUTURA PRINCIPAL DA APP -->
+    <div class="app-shell" id="app-content">
+        <aside class="sidebar">
+            <div class="sidebar-brand"><i class="fa-solid fa-clock"></i> <span>Gestão de Horas</span></div>
+            <div class="nav-menu">
+                <button class="nav-item tab-btn active" id="menu-horas" onclick="mudarSeparador('horas')"><i class="fa-solid fa-clock"></i> <span>Registos</span></button>
+                <button class="nav-item tab-btn" id="menu-despesas" onclick="mudarSeparador('despesas')"><i class="fa-solid fa-receipt"></i> <span>Despesas</span></button>
+                <button class="nav-item tab-btn" id="menu-agenda" onclick="mudarSeparador('agenda')"><i class="fa-regular fa-calendar-alt"></i> <span>Agenda</span></button>
+                <button class="nav-item tab-btn" id="menu-estatisticas" onclick="mudarSeparador('estatisticas')"><i class="fa-solid fa-chart-pie"></i> <span>Estatísticas</span></button>
+                <button class="nav-item tab-btn" id="menu-configuracoes" onclick="mudarSeparador('configuracoes')"><i class="fa-solid fa-sliders"></i> <span>Configurações</span></button>
+                <button class="nav-item tab-btn" id="menu-exportacoes" onclick="mudarSeparador('exportacoes')"><i class="fa-solid fa-file-export"></i> <span>Exportações</span></button>
             </div>
-
-            <div class="header-title" id="main-title">Gestão de Horas</div>
-
-            <div class="header-side right">
-                <button type="button" id="sync-status-pill" class="sync-pill" data-queue="0" onclick="mudarSeparador('configuracoes')" title="Estado da ligação à Google Drive">
-                    <span class="dot"></span>
-                    <span class="sync-pill-text" id="sync-status-label">Local</span>
-                </button>
-                <button class="header-btn" onclick="alternarTemaSistema()" title="Alternar Modo Claro / Escuro"><i class="fa-solid fa-circle-half-stroke" id="theme-icon"></i></button>
-                <button class="header-btn" onclick="atualizarDados(true)" title="Sincronizar agora"><i class="fa-solid fa-arrow-rotate-right" id="sync-icon"></i></button>
-                <button class="header-btn" onclick="sairApp()" title="Sair"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+            <div class="sidebar-footer">
+                <button class="nav-item" onclick="alternarTemaSistema()"><i class="fa-solid fa-circle-half-stroke"></i> <span>Alternar Modo Escuro</span></button>
+                <button class="nav-item" onclick="sairApp()" style="color:var(--danger);"><i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Bloquear / Sair</span></button>
             </div>
-        </header>
+        </aside>
 
-        <nav class="tab-bar">
-            <button class="tab-btn active" id="menu-horas" onclick="mudarSeparador('horas')">
-                <span class="tab-icon-wrap"><i class="fa-solid fa-stopwatch"></i></span>
-                <span>Registos</span>
-            </button>
-            <button class="tab-btn" id="menu-despesas" onclick="mudarSeparador('despesas')">
-                <span class="tab-icon-wrap"><i class="fa-solid fa-receipt"></i></span>
-                <span>Despesas</span>
-            </button>
-            <button class="tab-btn" id="menu-agenda" onclick="mudarSeparador('agenda')">
-                <span class="tab-icon-wrap"><i class="fa-solid fa-calendar-alt"></i></span>
-                <span>Agenda</span>
-            </button>
-            <button class="tab-btn" id="menu-estatisticas" onclick="mudarSeparador('estatisticas')">
-                <span class="tab-icon-wrap"><i class="fa-solid fa-chart-pie"></i></span>
-                <span>Estatística</span>
-            </button>
-            <button class="tab-btn" id="menu-configuracoes" onclick="mudarSeparador('configuracoes')">
-                <span class="tab-icon-wrap"><i class="fa-solid fa-gear"></i></span>
-                <span>Config</span>
-            </button>
-            <button class="tab-btn" id="menu-exportacoes" onclick="mudarSeparador('exportacoes')">
-                <span class="tab-icon-wrap"><i class="fa-solid fa-download"></i></span>
-                <span>Exportar</span>
-            </button>
-            <div style="flex-grow: 1;" class="desktop-only"></div>
-        </nav>
-
-        <button type="button" id="mobile-fab-novo" class="mobile-fab hidden-fab" onclick="scrollParaFormularioNovo()">
-            <i class="fa-solid fa-plus"></i> Novo Turno
-        </button>
-
-        <main id="main-scroll-area">
-
-            <!-- SEPARADOR 1: HORAS -->
-            <section id="horas" class="section-container active">
-                <div class="summary-card">
-                    <div class="summary-panel">
-                        <div class="summary-item"><span class="val" id="total_dias">0</span><span class="lab">Dias</span></div>
-                        <div class="summary-item"><span class="val" id="total_horas">0h</span><span class="lab">Horas</span></div>
-                        <div class="summary-item"><span class="val" id="total_ganho">0 €</span><span class="lab">Total Faturado</span></div>
-                        <div class="summary-item"><span class="val" id="total_pago" style="color: var(--secondary);">0 €</span><span class="lab">Já Pago</span></div>
-                        <div class="summary-item"><span class="val" id="total_pendente" style="color: var(--warning);">0 €</span><span class="lab">Por Receber</span></div>
-                    </div>
-
-                    <div class="current-month-strip" id="resumo_mes_corrente_bar">
-                        <span><i class="fa-regular fa-calendar" style="color:var(--primary); margin-right:5px;"></i>Mês atual (<span id="lbl_mes_corrente">--</span>): <strong id="val_mes_corrente_horas">0h 00m</strong></span>
-                        <span>Faturado no mês: <strong id="val_mes_corrente_valor" style="color:var(--primary);">0.00 €</strong></span>
-                    </div>
-
-                    <div class="progress-bars-grid">
-                        <div class="prog-block">
-                            <div class="prog-header">
-                                <span><i class="fa-solid fa-circle-check" style="color:var(--secondary);"></i> Estado de Recebimento</span>
-                                <span id="lbl_pct_pago">0% Pago</span>
-                            </div>
-                            <div class="prog-track">
-                                <div class="prog-fill-paid" id="bar_pago" style="width: 0%;"></div>
-                                <div class="prog-fill-unpaid" id="bar_pendente" style="width: 0%;"></div>
-                            </div>
-                        </div>
-
-                        <div class="prog-block">
-                            <div class="prog-header">
-                                <span><i class="fa-solid fa-bullseye" style="color:var(--primary);"></i> Objetivo Mensal (<span id="lbl_meta_valor">1200</span> €)</span>
-                                <button type="button" class="goal-edit-btn" onclick="abrirModalMeta()">Alterar Meta</button>
-                            </div>
-                            <div class="prog-track">
-                                <div class="prog-fill-goal" id="bar_meta" style="width: 0%;"></div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="main-content">
+            <header class="top-status-bar">
+                <div class="topbar-left">
+                    <span class="topbar-title-label" id="topbar-title-label">Gestão de Horas</span>
                 </div>
-
-                <div class="finance-wrapper">
-                    <button type="button" class="finance-toggle-bar" onclick="togglePainelFinancas()">
-                        <span><i class="fa-solid fa-calculator" style="color: var(--primary); margin-right: 7px;"></i>Simulador Fiscal & Líquido (<strong id="resumo_liquido_topo" style="color: var(--primary);">0.00 €</strong>)</span>
-                        <i class="fa-solid fa-chevron-down" id="icon_financas_toggle" style="color: var(--text-muted); transition: transform 0.2s; flex-shrink:0;"></i>
+                <div class="topbar-right">
+                    <button type="button" id="sync-status-pill" class="sync-pill synced" onclick="atualizarDados(true)" title="Clique para sincronizar agora">
+                        <i class="fa-solid fa-rotate" id="sync-icon"></i>
+                        <span id="sync-status-label">Sincronizado</span>
                     </button>
-                    <div class="finance-panel collapsed" id="painel-financas">
-                        <div class="finance-item"><span class="lab">SS (%)</span><input type="number" id="inp_ss" value="0" step="1" min="0" inputmode="decimal" enterkeyhint="done" oninput="calcularFinancas()"></div>
-                        <div class="finance-item"><span class="lab">IRS (%)</span><input type="number" id="inp_irs" value="0" step="1" min="0" inputmode="decimal" enterkeyhint="done" oninput="calcularFinancas()"></div>
-                        <div class="finance-item"><span class="lab">Impostos</span><span class="val" id="f_impostos">0 €</span></div>
-                        <div class="finance-item"><span class="lab">Despesas</span><span class="val" id="f_despesas_totais" style="color: var(--danger);">0 €</span></div>
-                        <div class="finance-item highlight"><span class="lab">Líquido</span><span class="val" id="f_liquido">0 €</span></div>
-                    </div>
+                    <button type="button" class="topbar-icon-btn" onclick="alternarTemaSistema()" title="Modo Claro / Escuro">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                    </button>
                 </div>
+            </header>
 
-                <div class="card" id="cartao_form_registo">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                        <h3 id="titulo_form_registo" style="margin:0;"><i class="fa-solid fa-stopwatch" style="color: var(--primary); margin-right: 6px;"></i>Novo Serviço</h3>
-                        <span class="live-calc-badge" id="preview_calculo_novo">--h --m · 0.00 €</span>
-                    </div>
-
-                    <div class="preset-bar">
-                        <div class="preset-pills">
-                            <button type="button" class="preset-pill" onclick="aplicarAtalhoTurno('08:00', '16:00')"><i class="fa-regular fa-sun" style="color:#FF9500;"></i> Manhã (08–16)</button>
-                            <button type="button" class="preset-pill" onclick="aplicarAtalhoTurno('14:00', '20:30')"><i class="fa-solid fa-cloud-sun" style="color:#007AFF;"></i> Tarde (14–20:30)</button>
-                            <button type="button" class="preset-pill" onclick="aplicarAtalhoTurno('20:00', '08:00')"><i class="fa-regular fa-moon" style="color:#AF52DE;"></i> Noite (20–08)</button>
-                            <button type="button" class="preset-pill" onclick="repetirUltimoTurno()"><i class="fa-solid fa-clock-rotate-left" style="color:var(--secondary);"></i> Repetir Último</button>
+            <div class="scroll-container" id="main-scroll-area">
+                <!-- SEPARADOR 1: REGISTOS -->
+                <section id="horas" class="section-container active">
+                    <div class="summary-bar">
+                        <div class="summary-box">
+                            <span class="summary-label">Dias Trabalhados</span>
+                            <span class="summary-value" id="total_dias">0</span>
+                        </div>
+                        <div class="summary-box">
+                            <span class="summary-label">Total Horas</span>
+                            <span class="summary-value" id="total_horas">0h 00m</span>
+                        </div>
+                        <div class="summary-box">
+                            <span class="summary-label">Já Pago</span>
+                            <span class="summary-value" id="total_pago" style="color:var(--secondary);">0.00 €</span>
+                        </div>
+                        <div class="summary-box">
+                            <span class="summary-label">Por Pagar</span>
+                            <span class="summary-value" id="total_pendente" style="color:var(--warning);">0.00 €</span>
+                        </div>
+                        <div class="summary-box">
+                            <span class="summary-label">Total Faturado</span>
+                            <span class="summary-value" id="total_ganho" style="color:var(--primary);">0.00 €</span>
+                        </div>
+                        <div class="summary-box">
+                            <span class="summary-label">Líquido Estimado</span>
+                            <span class="summary-value" id="resumo_liquido_topo" style="color:var(--secondary);">0.00 €</span>
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <div class="calendar-header-wrapper">
-                            <div class="month-nav">
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(-1, 'container-data-horas', 'data')"><i class="fa-solid fa-chevron-left"></i></button>
-                                <span class="current-month-label" id="month-label-horas"></span>
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(1, 'container-data-horas', 'data')"><i class="fa-solid fa-chevron-right"></i></button>
+                    <div class="payment-health-card">
+                        <div class="payment-health-top">
+                            <span>Recebimentos: <strong id="lbl_pct_pago">0% Pago</strong></span>
+                            <span style="display:flex; align-items:center; gap:8px;">
+                                <span style="color:var(--text-muted); font-weight:500;">Mês (<span id="lbl_mes_corrente">Atual</span>): <strong id="val_mes_corrente_horas">0h 00m</strong> · <strong id="val_mes_corrente_valor">0.00 €</strong></span>
+                                <button type="button" class="preset-pill" onclick="abrirModalMeta()" title="Definir objetivo mensal">
+                                    <i class="fa-solid fa-bullseye"></i> Meta: <span id="lbl_meta_valor">1200</span>€
+                                </button>
+                            </span>
+                        </div>
+                        <div class="payment-health-bar" title="Proporção Pago vs. Por Pagar">
+                            <div class="payment-bar-paid" id="bar_pago" style="width:0%;"></div>
+                            <div class="payment-bar-pending" id="bar_pendente" style="width:0%;"></div>
+                        </div>
+                        <div class="payment-health-bar" style="height:4px; opacity:0.85;" title="Progresso face ao objetivo mensal">
+                            <div class="payment-bar-paid" id="bar_meta" style="width:0%; background:var(--primary);"></div>
+                        </div>
+                    </div>
+
+                    <div class="calendar-bar">
+                        <div class="calendar-top-row">
+                            <div class="month-nav-group">
+                                <button type="button" class="month-nav-btn" onclick="mudarMesCalendario(-1, 'container-data-horas', 'data')" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span class="month-label" id="month-label-horas">Mês</span>
+                                <button type="button" class="month-nav-btn" onclick="mudarMesCalendario(1, 'container-data-horas', 'data')" title="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-size:0.7rem; color:var(--text-muted);"><span style="color:var(--secondary);">●</span> Pago &nbsp;<span style="color:var(--warning);">●</span> Por Pagar</span>
-                                <button type="button" class="btn-hoje" onclick="irParaHoje('container-data-horas', 'data')">Hoje</button>
-                            </div>
+                            <button type="button" class="btn-hoje" onclick="irParaHoje('container-data-horas', 'data')">Hoje</button>
                         </div>
-                        <div class="carousel-wrapper">
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(-1, 'container-data-horas', 'data')"><i class="fa-solid fa-chevron-left"></i></button>
-                            <div id="container-data-horas" class="calendar-carousel"></div>
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(1, 'container-data-horas', 'data')"><i class="fa-solid fa-chevron-right"></i></button>
+                        <div class="calendar-carousel-wrap">
+                            <button type="button" class="day-step-btn" onclick="mudarDia(-1, 'container-data-horas', 'data')" title="Dia anterior"><i class="fa-solid fa-angle-left"></i></button>
+                            <div class="calendar-carousel" id="container-data-horas"></div>
+                            <button type="button" class="day-step-btn" onclick="mudarDia(1, 'container-data-horas', 'data')" title="Dia seguinte"><i class="fa-solid fa-angle-right"></i></button>
                         </div>
-                        <input type="hidden" id="data">
                     </div>
 
-                    <div class="form-row grid-registos">
-                        <div class="form-group"><label>Início</label><input type="time" id="hora_inicio" oninput="atualizarPreviewNovoTurno()"></div>
-                        <div class="form-group"><label>Fim</label><input type="time" id="hora_fim" oninput="atualizarPreviewNovoTurno()"></div>
-                        <div class="form-group"><label>Preço/h</label><input type="number" id="taxa_hora" step="0.5" inputmode="decimal" enterkeyhint="next" oninput="atualizarPreviewNovoTurno()"></div>
-                        <div class="form-group item-cliente">
-                            <label>Cliente / Hospital</label>
-                            <input type="text" id="cliente" list="lista_clientes" autocomplete="off" enterkeyhint="done" placeholder="Ex: Hospital CUF" oninput="sugerirTaxaPorCliente(this.value)" onchange="sugerirTaxaPorCliente(this.value)">
-                            <datalist id="lista_clientes"></datalist>
+                    <div class="card" id="cartao_form_registo">
+                        <h3>
+                            <span><i class="fa-solid fa-plus-circle" style="color:var(--primary); margin-right:6px;"></i>Novo Registo de Turno</span>
+                            <span class="live-calc-badge" id="preview_calculo_novo">--h --m · 0.00 €</span>
+                        </h3>
+
+                        <div class="preset-row">
+                            <div class="preset-pills">
+                                <button type="button" class="preset-pill" onclick="aplicarAtalhoTurno('08:00', '16:00')"><i class="fa-regular fa-sun"></i> 08–16h</button>
+                                <button type="button" class="preset-pill" onclick="aplicarAtalhoTurno('16:00', '00:00')"><i class="fa-regular fa-moon"></i> 16–00h</button>
+                                <button type="button" class="preset-pill" onclick="aplicarAtalhoTurno('00:00', '08:00')"><i class="fa-solid fa-cloud-moon"></i> 00–08h</button>
+                                <button type="button" class="preset-pill" onclick="repetirUltimoTurno()"><i class="fa-regular fa-copy"></i> Repetir Último</button>
+                            </div>
                         </div>
-                        <div class="form-group item-pago">
-                            <label>Estado</label>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input type="date" id="data" onchange="renderizarCarrosselMes('container-data-horas', 'data', null, true)">
+                            </div>
+                            <div class="form-group">
+                                <label>Cliente / Hospital</label>
+                                <input type="text" id="cliente" list="lista_clientes" placeholder="Ex: Hospital CUF" oninput="sugerirTaxaPorCliente(this.value)">
+                                <datalist id="lista_clientes"></datalist>
+                            </div>
+                            <div class="form-group">
+                                <label>Hora Início</label>
+                                <input type="time" id="hora_inicio" onchange="atualizarPreviewNovoTurno()">
+                            </div>
+                            <div class="form-group">
+                                <label>Hora Fim</label>
+                                <input type="time" id="hora_fim" onchange="atualizarPreviewNovoTurno()">
+                            </div>
+                            <div class="form-group">
+                                <label>Preço / Hora (€)</label>
+                                <input type="number" id="taxa_hora" step="0.5" placeholder="20.00" inputmode="decimal" oninput="atualizarPreviewNovoTurno()">
+                            </div>
+                        </div>
+
+                        <div class="form-footer-row">
                             <label class="pago-check-box" id="box_pago_form" for="registo_pago">
                                 <input type="checkbox" id="registo_pago" onchange="atualizarVisualCheckboxPago()">
                                 <span id="lbl_pago_form">Por Pagar</span>
                             </label>
+                            <button type="button" id="btn-guardar-registo" class="btn btn-primary btn-save-custom" onclick="adicionarRegisto()">Guardar Registo</button>
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px; margin-top: 4px;">
-                        <button id="btn-guardar-registo" class="btn btn-primary btn-save-custom" style="flex:1;" onclick="adicionarRegisto()">Guardar Registo</button>
+                    <div class="finance-panel collapsed" id="painel-financas">
+                        <div class="finance-header" onclick="togglePainelFinancas()">
+                            <span class="finance-header-title"><i class="fa-solid fa-calculator" style="color:var(--primary);"></i> Simulador de Impostos & Líquido</span>
+                            <i class="fa-solid fa-chevron-down" id="icon_financas_toggle" style="transition: transform 0.2s;"></i>
+                        </div>
+                        <div class="finance-content">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Taxa IRS (%)</label>
+                                <input type="number" id="inp_irs" value="25" step="0.5" inputmode="decimal" oninput="calcularFinancas()">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Segurança Social (%)</label>
+                                <input type="number" id="inp_ss" value="21.4" step="0.1" inputmode="decimal" oninput="calcularFinancas()">
+                            </div>
+                            <div class="finance-result-box">
+                                <span class="finance-result-label">Despesas no Período</span>
+                                <span class="finance-result-val" id="f_despesas_totais" style="color:var(--danger);">0.00 €</span>
+                            </div>
+                            <div class="finance-result-box">
+                                <span class="finance-result-label">Impostos Estimados</span>
+                                <span class="finance-result-val" id="f_impostos" style="color:var(--warning);">0.00 €</span>
+                            </div>
+                            <div class="finance-result-box">
+                                <span class="finance-result-label">Líquido Final</span>
+                                <span class="finance-result-val" id="f_liquido" style="color:var(--secondary);">0.00 €</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="filter-panel">
-                    <div class="search-box">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="search" id="filtro_pesquisa" placeholder="Pesquisar hospital ou data..." enterkeyhint="search" oninput="redefinirPagina()">
+                    <div class="card">
+                        <h3>
+                            <span><i class="fa-solid fa-list" style="color:var(--primary); margin-right:6px;"></i>Histórico de Turnos</span>
+                            <button type="button" class="btn btn-success-soft" onclick="pedirMarcarFiltradosPagos()" title="Marcar turnos filtrados por pagar como Pagos">
+                                <i class="fa-solid fa-check-double"></i> Marcar Pagos
+                            </button>
+                        </h3>
+
+                        <div class="filter-grid">
+                            <input type="text" id="filtro_pesquisa" placeholder="Pesquisar hospital ou data..." oninput="redefinirPagina()">
+                            <select id="filtro_mes" onchange="redefinirPagina()">
+                                <option value="todos">Mês: Todos</option>
+                            </select>
+                            <select id="filtro_cliente" onchange="redefinirPagina()">
+                                <option value="todos">Hospital: Todos</option>
+                            </select>
+                            <select id="filtro_pagamento" onchange="redefinirPagina()">
+                                <option value="todos">Estado: Todos</option>
+                                <option value="pendente">Por Pagar</option>
+                                <option value="pago">Pago</option>
+                            </select>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Hospital / Cliente</th>
+                                        <th>Início</th>
+                                        <th>Fim</th>
+                                        <th>Duração</th>
+                                        <th>Preço/h</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                        <th style="text-align:right;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela_registos"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination-bar">
+                            <button type="button" class="page-btn" id="btn_pag_ant" onclick="mudarPagina(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span id="paginacao_info">Pág 1/1</span>
+                            <button type="button" class="page-btn" id="btn_pag_prox" onclick="mudarPagina(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
                     </div>
-                    <select id="filtro_mes" onchange="redefinirPagina()"><option value="todos">Mês: Todos</option></select>
-                    <select id="filtro_cliente" onchange="redefinirPagina()"><option value="todos">Hospital: Todos</option></select>
-                    <select id="filtro_pagamento" onchange="redefinirPagina()">
-                        <option value="todos">Pagamento: Todos</option>
-                        <option value="pago">Pagos</option>
-                        <option value="pendente">Por Pagar</option>
-                    </select>
-                    <button type="button" class="btn-marcar-todos" onclick="pedirMarcarFiltradosPagos()" title="Marcar todos os turnos visíveis neste filtro como Pagos">
-                        <i class="fa-solid fa-check-double"></i> Marcar Filtro Pago
-                    </button>
-                </div>
+                </section>
 
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>Data</th><th>Hospital / Cliente</th><th>Início</th><th>Fim</th><th>Duração</th><th>Valor/h</th><th>Total</th><th>Estado</th><th style="text-align:right">Ações</th></tr></thead>
-                        <tbody id="tabela_registos"></tbody>
-                    </table>
-                    <div class="pagination">
-                        <button class="btn-acao" id="btn_pag_ant" onclick="mudarPagina(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                        <span id="paginacao_info" style="font-size:0.86rem; font-weight:600;">Pág 1/1</span>
-                        <button class="btn-acao" id="btn_pag_prox" onclick="mudarPagina(1)"><i class="fa-solid fa-chevron-right"></i></button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEPARADOR 2: DESPESAS -->
-            <section id="despesas" class="section-container">
-                <div class="card" id="cartao_form_despesa">
-                    <h3 id="titulo_form_despesa"><i class="fa-solid fa-receipt" style="color: var(--danger); margin-right: 6px;"></i>Nova Despesa</h3>
-
-                    <div class="form-group">
-                        <div class="calendar-header-wrapper">
-                            <div class="month-nav">
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(-1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-chevron-left"></i></button>
-                                <span class="current-month-label" id="month-label-despesas"></span>
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-chevron-right"></i></button>
+                <!-- SEPARADOR 2: DESPESAS -->
+                <section id="despesas" class="section-container">
+                    <div class="calendar-bar">
+                        <div class="calendar-top-row">
+                            <div class="month-nav-group">
+                                <button type="button" class="month-nav-btn" onclick="mudarMesCalendario(-1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span class="month-label" id="month-label-despesas">Mês</span>
+                                <button type="button" class="month-nav-btn" onclick="mudarMesCalendario(1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
                             <button type="button" class="btn-hoje" onclick="irParaHoje('container-data-despesas', 'd_data')">Hoje</button>
                         </div>
-                        <div class="carousel-wrapper">
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(-1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-chevron-left"></i></button>
-                            <div id="container-data-despesas" class="calendar-carousel"></div>
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-chevron-right"></i></button>
+                        <div class="calendar-carousel-wrap">
+                            <button type="button" class="day-step-btn" onclick="mudarDia(-1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-angle-left"></i></button>
+                            <div class="calendar-carousel" id="container-data-despesas"></div>
+                            <button type="button" class="day-step-btn" onclick="mudarDia(1, 'container-data-despesas', 'd_data')"><i class="fa-solid fa-angle-right"></i></button>
                         </div>
-                        <input type="hidden" id="d_data">
                     </div>
 
-                    <div class="form-row grid-despesas">
-                        <div class="form-group"><label>Valor (€)</label><input type="number" id="d_valor" step="0.01" inputmode="decimal" enterkeyhint="next"></div>
-                        <div class="form-group"><label>Categoria</label>
-                            <select id="d_categoria">
-                                <option value="Combustível">Combustível</option>
-                                <option value="Portagens">Portagens</option>
-                                <option value="Alimentação">Alimentação</option>
-                                <option value="Materiais">Materiais</option>
-                                <option value="Outros">Outros</option>
-                            </select>
+                    <div class="card">
+                        <h3><i class="fa-solid fa-receipt" style="color:var(--danger); margin-right:6px;"></i>Registar Despesa</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input type="date" id="d_data" onchange="renderizarCarrosselMes('container-data-despesas', 'd_data', null, true)">
+                            </div>
+                            <div class="form-group">
+                                <label>Valor (€)</label>
+                                <input type="number" id="d_valor" step="0.01" placeholder="0.00" inputmode="decimal">
+                            </div>
+                            <div class="form-group">
+                                <label>Categoria</label>
+                                <select id="d_categoria">
+                                    <option value="Combustível">Combustível</option>
+                                    <option value="Portagens">Portagens</option>
+                                    <option value="Alimentação">Alimentação</option>
+                                    <option value="Materiais">Materiais</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Descrição</label>
+                                <input type="text" id="d_descricao" placeholder="Ex: Gasóleo, A1...">
+                            </div>
                         </div>
-                        <div class="form-group item-descricao"><label>Descrição</label><input type="text" id="d_descricao" enterkeyhint="done"></div>
+                        <button type="button" id="btn-guardar-despesa" class="btn btn-primary btn-save-custom" style="width:100%;" onclick="guardarDespesa()">Guardar Despesa</button>
                     </div>
 
-                    <div style="display:flex; gap:10px; margin-top: 4px;">
-                        <button id="btn-guardar-despesa" class="btn btn-primary btn-save-custom" style="flex:1;" onclick="guardarDespesa()">Guardar Registo</button>
+                    <div class="card">
+                        <h3><i class="fa-solid fa-list" style="color:var(--danger); margin-right:6px;"></i>Histórico de Despesas</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Categoria</th>
+                                        <th>Descrição</th>
+                                        <th>Valor</th>
+                                        <th style="text-align:right;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela_despesas"></tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <h3>Histórico de Despesas</h3>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>Data</th><th>Cat.</th><th>Descrição</th><th>Valor</th><th style="text-align:right">Ações</th></tr></thead>
-                        <tbody id="tabela_despesas"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- SEPARADOR 3: AGENDA -->
-            <section id="agenda" class="section-container">
-                <div class="card" id="cartao_form_agenda">
-                    <h3 id="titulo_form_agenda"><i class="fa-regular fa-calendar-alt" style="color: var(--warning); margin-right: 6px;"></i>Novo Evento</h3>
-
-                    <div class="form-group">
-                        <div class="calendar-header-wrapper">
-                            <div class="month-nav">
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(-1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-left"></i></button>
-                                <span class="current-month-label" id="month-label-agenda"></span>
-                                <button type="button" class="nav-btn" onclick="mudarMesCalendario(1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-right"></i></button>
+                <!-- SEPARADOR 3: AGENDA -->
+                <section id="agenda" class="section-container">
+                    <div class="calendar-bar">
+                        <div class="calendar-top-row">
+                            <div class="month-nav-group">
+                                <button type="button" class="month-nav-btn" onclick="mudarMesCalendario(-1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span class="month-label" id="month-label-agenda">Mês</span>
+                                <button type="button" class="month-nav-btn" onclick="mudarMesCalendario(1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-right"></i></button>
                             </div>
                             <button type="button" class="btn-hoje" onclick="irParaHoje('container-data-agenda', 'a_data')">Hoje</button>
                         </div>
-                        <div class="carousel-wrapper">
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(-1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-left"></i></button>
-                            <div id="container-data-agenda" class="calendar-carousel"></div>
-                            <button type="button" class="day-nav-btn" onclick="mudarDia(1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-chevron-right"></i></button>
+                        <div class="calendar-carousel-wrap">
+                            <button type="button" class="day-step-btn" onclick="mudarDia(-1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-angle-left"></i></button>
+                            <div class="calendar-carousel" id="container-data-agenda"></div>
+                            <button type="button" class="day-step-btn" onclick="mudarDia(1, 'container-data-agenda', 'a_data')"><i class="fa-solid fa-angle-right"></i></button>
                         </div>
-                        <input type="hidden" id="a_data">
                     </div>
 
-                    <div class="form-row grid-agenda">
-                        <div class="form-group"><label>Início</label><input type="time" id="a_hora_inicio"></div>
-                        <div class="form-group"><label>Fim</label><input type="time" id="a_hora_fim"></div>
-                        <div class="form-group item-evento"><label>Evento</label><input type="text" id="a_titulo" enterkeyhint="done"></div>
+                    <div class="card">
+                        <h3><i class="fa-regular fa-calendar-plus" style="color:var(--warning); margin-right:6px;"></i>Novo Evento / Turno Planeado</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input type="date" id="a_data" onchange="renderizarCarrosselMes('container-data-agenda', 'a_data', null, true)">
+                            </div>
+                            <div class="form-group">
+                                <label>Início</label>
+                                <input type="time" id="a_hora_inicio">
+                            </div>
+                            <div class="form-group">
+                                <label>Fim</label>
+                                <input type="time" id="a_hora_fim">
+                            </div>
+                            <div class="form-group">
+                                <label>Repetição</label>
+                                <select id="a_recorrencia">
+                                    <option value="nenhuma">Não repetir</option>
+                                    <option value="semanal">Semanal (10 semanas)</option>
+                                    <option value="mensal">Mensal (12 meses)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Evento / Descrição</label>
+                            <input type="text" id="a_titulo" placeholder="Ex: Escala Urgência, Reunião...">
+                        </div>
+                        <button type="button" id="btn-guardar-agenda" class="btn btn-primary btn-save-custom" style="width:100%;" onclick="guardarAgenda()">Agendar</button>
                     </div>
 
-                    <div class="form-group" id="a_recorrencia_group">
-                        <label>Recorrência</label>
-                        <select id="a_recorrencia">
-                            <option value="nenhuma">Apenas uma vez</option>
-                            <option value="semanal">Semanalmente (10 semanas)</option>
-                            <option value="mensal">Mensalmente (12 meses)</option>
+                    <div class="card">
+                        <h3><i class="fa-regular fa-calendar-alt" style="color:var(--warning); margin-right:6px;"></i>Eventos Agendados</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th class="desktop-only">Início</th>
+                                        <th class="desktop-only">Fim</th>
+                                        <th>Evento</th>
+                                        <th style="text-align:right;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela_agenda"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SEPARADOR 4: ESTATÍSTICAS -->
+                <section id="estatisticas" class="section-container">
+                    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-chart-pie" style="color:var(--primary); margin-right:6px;"></i>Análise & Gráficos</h3>
+                        <select id="filtro_ano_estatistica" onchange="gerarGraficosGerais()" style="padding:8px 12px; border-radius:var(--border-radius-sm); border:1px solid var(--border-light); background:var(--bg-color); color:var(--text-main); font-weight:600;">
+                            <option value="todos">Ano: Todos</option>
                         </select>
                     </div>
 
-                    <div style="display:flex; gap:10px; margin-top: 4px;">
-                        <button id="btn-guardar-agenda" class="btn btn-primary btn-save-custom" style="flex:1;" onclick="guardarAgenda()">Guardar Registo</button>
-                    </div>
-                </div>
-
-                <h3>Próximos Eventos</h3>
-                <div class="table-container">
-                    <table>
-                        <thead><tr><th>Data</th><th>Início</th><th>Fim</th><th>Evento</th><th style="text-align:right">Ações</th></tr></thead>
-                        <tbody id="tabela_agenda"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- SEPARADOR 4: ESTATÍSTICAS -->
-            <section id="estatisticas" class="section-container">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-                    <h3 style="margin:0;"><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i>Análise Financeira</h3>
-                    <select id="filtro_ano_estatistica" style="width:auto; min-width:130px;" onchange="gerarGraficosGerais()">
-                        <option value="todos">Ano: Todos</option>
-                    </select>
-                </div>
-
-                <div class="dashboard-grid">
-                    <div class="chart-container" style="grid-column: 1 / -1;">
-                        <div class="chart-title">
-                            <span>Faturação Mensal — Já Pago vs. Por Receber (€)</span>
-                            <span style="font-size:0.74rem; font-weight:500;">Fluxo de Caixa</span>
+                    <div class="charts-grid">
+                        <div class="card">
+                            <h3>Recebimentos por Mês (€)</h3>
+                            <div class="chart-box"><canvas id="graficoRecebimentos"></canvas></div>
                         </div>
-                        <div class="chart-wrapper" style="height: 240px;"><canvas id="graficoRecebimentos"></canvas></div>
+                        <div class="card">
+                            <h3>Faturação por Hospital / Cliente (€)</h3>
+                            <div class="chart-box"><canvas id="graficoClientes"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3>Média €/Hora por Cliente</h3>
+                            <div class="chart-box"><canvas id="graficoMediaHora"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3>Horas Trabalhadas por Mês</h3>
+                            <div class="chart-box"><canvas id="graficoMeses"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3>Despesas por Categoria (€)</h3>
+                            <div class="chart-box"><canvas id="graficoDespesas"></canvas></div>
+                        </div>
                     </div>
+                </section>
 
-                    <div class="chart-container">
-                        <div class="chart-title"><span>Volume Faturado por Hospital / Cliente (€)</span></div>
-                        <div class="chart-wrapper"><canvas id="graficoClientes"></canvas></div>
-                    </div>
-
-                    <div class="chart-container">
-                        <div class="chart-title"><span>Taxa Média Efetiva por Hospital / Cliente (€/h)</span></div>
-                        <div class="chart-wrapper"><canvas id="graficoMediaHora"></canvas></div>
-                    </div>
-
-                    <div class="chart-container">
-                        <div class="chart-title"><span>Horas Lançadas por Mês</span></div>
-                        <div class="chart-wrapper"><canvas id="graficoMeses"></canvas></div>
-                    </div>
-
-                    <div class="chart-container">
-                        <div class="chart-title"><span>Distribuição de Despesas</span></div>
-                        <div class="chart-wrapper"><canvas id="graficoDespesas"></canvas></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEPARADOR 5: CONFIGURAÇÕES -->
-            <section id="configuracoes" class="section-container">
-                <div class="card">
-                    <h3><i class="fa-solid fa-database" style="color: var(--primary); margin-right: 6px;"></i>Ligação à Base de Dados (Google Drive)</h3>
-                    <div class="form-group">
-                        <label>URL da Web App do Google Apps Script</label>
-                        <input type="url" id="cfg_script_url" placeholder="https://script.google.com/macros/s/.../exec">
-                        <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">
-                            Cole aqui o link terminado em <strong>/exec</strong> gerado ao implementar a Web App no Google Apps Script.
+                <!-- SEPARADOR 5: CONFIGURAÇÕES -->
+                <section id="configuracoes" class="section-container">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-cloud" style="color: var(--primary); margin-right: 6px;"></i>Ligação à Folha Google (Apps Script)</h3>
+                        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+                            Configure o URL da sua implantação Web do Google Apps Script (termina em <code>/exec</code>).
                         </p>
-                    </div>
-                    <div style="display:flex; gap:10px; margin-top: 10px;">
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label>URL da API Google Apps Script</label>
+                            <input type="text" id="cfg_script_url" placeholder="https://script.google.com/macros/s/.../exec">
+                        </div>
                         <button type="button" class="btn btn-primary" onclick="guardarUrlBaseDados()">
-                            <i class="fa-solid fa-plug-circle-check"></i> Guardar Link & Testar Ligação
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Guardar URL e Testar Ligação
                         </button>
                     </div>
-                </div>
 
-                <div class="card">
-                    <h3><i class="fa-solid fa-gear" style="color: var(--primary); margin-right: 6px;"></i>Preferências Visuais</h3>
+                    <div class="card">
+                        <h3><i class="fa-solid fa-palette" style="color: var(--primary); margin-right: 6px;"></i>Preferências Visuais</h3>
 
-                    <div class="form-group">
-                        <label>Título da Aplicação</label>
-                        <input type="text" id="cfg_nome">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Nome do Botão Guardar</label>
-                        <input type="text" id="cfg_btn_guardar" placeholder="Ex: Guardar Registo">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Estilo Visual (Tema)</label>
-                        <select id="cfg_tema">
-                            <option value="tema-macos">macOS System</option>
-                            <option value="tema-premium">Premium Minimalist</option>
-                            <option value="tema-glass">Glassmorphism</option>
-                            <option value="tema-bento">Bento Grid</option>
-                            <option value="tema-rustico">Rural Chic (Madeiras e Serifa)</option>
-                            <option value="tema-minimal">Minimal Clássico</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row" style="grid-template-columns: 1fr 1fr;">
                         <div class="form-group">
-                            <label>Cor Principal</label>
-                            <input type="color" id="cfg_cor" style="height: 44px; padding: 2px;">
+                            <label>Título da Aplicação</label>
+                            <input type="text" id="cfg_nome">
                         </div>
+
                         <div class="form-group">
-                            <label>Tamanho Letra</label>
-                            <select id="cfg_tamanho">
-                                <option value="14px">Pequeno (14px)</option>
-                                <option value="16px">Médio (16px)</option>
-                                <option value="18px">Grande (18px)</option>
+                            <label>Nome do Botão Guardar</label>
+                            <input type="text" id="cfg_btn_guardar" placeholder="Ex: Guardar Registo">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Estilo Visual (Tema)</label>
+                            <select id="cfg_tema">
+                                <option value="tema-macos">macOS System</option>
+                                <option value="tema-premium">Premium Minimalist</option>
+                                <option value="tema-glass">Glassmorphism</option>
+                                <option value="tema-bento">Bento Grid</option>
+                                <option value="tema-rustico">Rural Chic (Madeiras e Serifa)</option>
+                                <option value="tema-minimal">Minimal Clássico</option>
                             </select>
                         </div>
-                    </div>
 
-                    <div class="form-group">
-                        <label>Tipo de Letra</label>
-                        <select id="cfg_fonte">
-                            <option value="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Original (Sistema / Apple)</option>
-                            <option value="'Inter', sans-serif">Inter (Moderno e Limpo)</option>
-                            <option value="'Georgia', serif">Georgia (Clássico)</option>
-                            <option value="'Courier New', monospace">Monospace (Tecnológico)</option>
-                        </select>
-                    </div>
+                        <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+                            <div class="form-group">
+                                <label>Cor Principal</label>
+                                <input type="color" id="cfg_cor" style="height: 44px; padding: 2px;">
+                            </div>
+                            <div class="form-group">
+                                <label>Tamanho Letra</label>
+                                <select id="cfg_tamanho">
+                                    <option value="14px">Pequeno (14px)</option>
+                                    <option value="16px">Médio (16px)</option>
+                                    <option value="18px">Grande (18px)</option>
+                                </select>
+                            </div>
+                        </div>
 
-                    <div style="display:flex; gap:10px; margin-top: 16px;">
-                        <button class="btn btn-cancel" style="flex:1;" onclick="carregarConfigs()">Cancelar</button>
-                        <button class="btn btn-primary" style="flex:1;" onclick="pedirConfirmacaoConfigs()">Aplicar Alterações</button>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SEPARADOR 6: EXPORTAÇÕES, BACKUP JSON & GERADOR PDF -->
-            <section id="exportacoes" class="section-container">
-                <div class="card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                        <h3 style="margin:0;"><i class="fa-solid fa-file-pdf" style="color: var(--danger); margin-right: 6px;"></i>Gerar & Imprimir Relatório PDF</h3>
-                        <button type="button" class="preset-pill" onclick="limparFiltrosPDF()"><i class="fa-solid fa-rotate-left"></i> Limpar Opções</button>
-                    </div>
-                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
-                        Personalize os critérios abaixo para gerar uma folha de turnos ou relatório financeiro pronto a imprimir ou guardar em PDF.
-                    </p>
-
-                    <div class="form-row grid-pdf-filtros">
                         <div class="form-group">
-                            <label>Hospital / Cliente</label>
-                            <select id="pdf_cliente" onchange="atualizarResumoConfigPDF()">
-                                <option value="todos">Todos os Hospitais / Clientes</option>
+                            <label>Tipo de Letra</label>
+                            <select id="cfg_fonte">
+                                <option value="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Original (Sistema / Apple)</option>
+                                <option value="'Inter', sans-serif">Inter (Moderno e Limpo)</option>
+                                <option value="'Georgia', serif">Georgia (Clássico)</option>
+                                <option value="'Courier New', monospace">Monospace (Tecnológico)</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label>Mês de Referência</label>
-                            <select id="pdf_mes" onchange="aoMudarMesPDF()">
-                                <option value="todos">Todos os Meses</option>
-                            </select>
+
+                        <div style="display:flex; gap:10px; margin-top: 16px;">
+                            <button class="btn btn-cancel" style="flex:1;" onclick="carregarConfigs()">Cancelar</button>
+                            <button class="btn btn-primary" style="flex:1;" onclick="pedirConfirmacaoConfigs()">Aplicar Alterações</button>
                         </div>
-                        <div class="form-group">
-                            <label>Estado de Pagamento</label>
-                            <select id="pdf_pagamento" onchange="atualizarResumoConfigPDF()">
-                                <option value="todos">Todos (Pagos e Não Pagos)</option>
-                                <option value="pago">Apenas Pagos</option>
-                                <option value="pendente">Apenas Não Pagos</option>
-                            </select>
+                    </div>
+                </section>
+
+                <!-- SEPARADOR 6: EXPORTAÇÕES, BACKUP JSON & GERADOR PDF -->
+                <section id="exportacoes" class="section-container">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <h3 style="margin:0;"><i class="fa-solid fa-file-pdf" style="color: var(--danger); margin-right: 6px;"></i>Gerar & Imprimir Relatório PDF</h3>
+                            <button type="button" class="preset-pill" onclick="limparFiltrosPDF()"><i class="fa-solid fa-rotate-left"></i> Limpar Opções</button>
                         </div>
-                        <div class="form-group">
-                            <label>Ordenação</label>
-                            <select id="pdf_ordem" onchange="atualizarResumoConfigPDF()">
-                                <option value="asc">Datas: Mais Antigas → Recentes</option>
-                                <option value="desc">Datas: Mais Recentes → Antigas</option>
-                            </select>
+                        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+                            Personalize os critérios abaixo para gerar uma folha de turnos ou relatório financeiro pronto a imprimir ou guardar em PDF.
+                        </p>
+
+                        <div class="form-row grid-pdf-filtros">
+                            <div class="form-group">
+                                <label>Hospital / Cliente</label>
+                                <select id="pdf_cliente" onchange="atualizarResumoConfigPDF()">
+                                    <option value="todos">Todos os Hospitais / Clientes</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Mês de Referência</label>
+                                <select id="pdf_mes" onchange="aoMudarMesPDF()">
+                                    <option value="todos">Todos os Meses</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Estado de Pagamento</label>
+                                <select id="pdf_pagamento" onchange="atualizarResumoConfigPDF()">
+                                    <option value="todos">Todos (Pagos e Não Pagos)</option>
+                                    <option value="pago">Apenas Pagos</option>
+                                    <option value="pendente">Apenas Não Pagos</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Ordenação</label>
+                                <select id="pdf_ordem" onchange="atualizarResumoConfigPDF()">
+                                    <option value="asc">Datas: Mais Antigas → Recentes</option>
+                                    <option value="desc">Datas: Mais Recentes → Antigas</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div class="form-group">
+                                <label>Data Início (Intervalo)</label>
+                                <input type="date" id="pdf_data_inicio" onchange="atualizarResumoConfigPDF()">
+                            </div>
+                            <div class="form-group">
+                                <label>Data Fim (Intervalo)</label>
+                                <input type="date" id="pdf_data_fim" onchange="atualizarResumoConfigPDF()">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 4px;">
+                            <label>Campos e Secções a Incluir no PDF</label>
+                            <div class="pdf-options-grid">
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_data" checked onchange="atualizarResumoConfigPDF()"> Datas dos Turnos</label>
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_cliente" checked onchange="atualizarResumoConfigPDF()"> Hospital / Cliente</label>
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_horas_io" checked onchange="atualizarResumoConfigPDF()"> Horas Entrada e Saída</label>
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_duracao" checked onchange="atualizarResumoConfigPDF()"> Duração Total (h/m)</label>
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_valores" checked onchange="atualizarResumoConfigPDF()"> Valor/Hora e Total (€)</label>
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_estado" checked onchange="atualizarResumoConfigPDF()"> Estado (Pago / Não Pago)</label>
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_opt_resumo" checked onchange="atualizarResumoConfigPDF()"> Quadro Resumo de Totais</label>
+                                <label class="pdf-opt-item"><input type="checkbox" id="pdf_opt_assinatura" onchange="atualizarResumoConfigPDF()"> Campo para Assinatura</label>
+                            </div>
+                        </div>
+
+                        <div class="pdf-summary-strip" id="pdf_resumo_selecao">
+                            <span><i class="fa-solid fa-layer-group" style="color:var(--primary); margin-right:6px;"></i><strong id="pdf_cnt_turnos">0</strong> turno(s) selecionado(s) · <strong id="pdf_cnt_horas">0h 00m</strong></span>
+                            <span id="pdf_cnt_valores">Total: <strong>0.00 €</strong></span>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-primary" style="flex: 1.4; min-width: 190px;" onclick="preVisualizarPDF(false)">
+                                <i class="fa-solid fa-eye"></i> Pré-visualizar & Imprimir PDF
+                            </button>
+                            <button type="button" class="btn btn-cancel" style="flex: 1; min-width: 170px;" onclick="preVisualizarPDF(true)">
+                                <i class="fa-solid fa-download" style="color:var(--danger);"></i> Descarregar PDF
+                            </button>
                         </div>
                     </div>
 
-                    <div class="form-row" style="grid-template-columns: 1fr 1fr; gap: 10px;">
-                        <div class="form-group">
-                            <label>Data Início (Intervalo)</label>
-                            <input type="date" id="pdf_data_inicio" onchange="atualizarResumoConfigPDF()">
-                        </div>
-                        <div class="form-group">
-                            <label>Data Fim (Intervalo)</label>
-                            <input type="date" id="pdf_data_fim" onchange="atualizarResumoConfigPDF()">
-                        </div>
+                    <div class="card">
+                        <h3><i class="fa-solid fa-file-csv" style="color: var(--secondary); margin-right: 6px;"></i>Exportar para Excel (CSV)</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Descarrega uma folha compatível com Excel utilizando os mesmos filtros selecionados acima.</p>
+                        <button class="btn btn-cancel" onclick="pedirConfirmacaoCSV()"><i class="fa-solid fa-file-csv" style="color:var(--secondary); font-size:1.15rem;"></i> Exportar Seleção para Excel (CSV)</button>
                     </div>
 
-                    <div class="form-group" style="margin-top: 4px;">
-                        <label>Campos e Secções a Incluir no PDF</label>
-                        <div class="pdf-options-grid">
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_data" checked onchange="atualizarResumoConfigPDF()"> Datas dos Turnos</label>
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_cliente" checked onchange="atualizarResumoConfigPDF()"> Hospital / Cliente</label>
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_horas_io" checked onchange="atualizarResumoConfigPDF()"> Horas Entrada e Saída</label>
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_duracao" checked onchange="atualizarResumoConfigPDF()"> Duração Total (h/m)</label>
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_valores" checked onchange="atualizarResumoConfigPDF()"> Valor/Hora e Total (€)</label>
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_col_estado" checked onchange="atualizarResumoConfigPDF()"> Estado (Pago / Não Pago)</label>
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_opt_resumo" checked onchange="atualizarResumoConfigPDF()"> Quadro Resumo de Totais</label>
-                            <label class="pdf-opt-item"><input type="checkbox" id="pdf_opt_assinatura" onchange="atualizarResumoConfigPDF()"> Campo para Assinatura</label>
+                    <div class="card">
+                        <h3><i class="fa-solid fa-shield-halved" style="color: var(--primary); margin-right: 6px;"></i>Cópia de Segurança Completa (JSON)</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Guarde ou restaure todos os turnos, despesas e eventos da agenda num ficheiro JSON local.</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-cancel" style="flex:1; min-width:160px;" onclick="exportarBackupJSON()">
+                                <i class="fa-solid fa-file-export" style="color:var(--primary);"></i> Exportar JSON
+                            </button>
+                            <button type="button" class="btn btn-cancel" style="flex:1; min-width:160px;" onclick="document.getElementById('inp_import_json').click()">
+                                <i class="fa-solid fa-file-import" style="color:var(--warning);"></i> Importar JSON
+                            </button>
+                            <input type="file" id="inp_import_json" accept="application/json,.json" style="display:none;" onchange="importarBackupJSON(event)">
                         </div>
                     </div>
+                </section>
+            </div>
+        </div>
 
-                    <div class="pdf-summary-strip" id="pdf_resumo_selecao">
-                        <span><i class="fa-solid fa-layer-group" style="color:var(--primary); margin-right:6px;"></i><strong id="pdf_cnt_turnos">0</strong> turno(s) selecionado(s) · <strong id="pdf_cnt_horas">0h 00m</strong></span>
-                        <span id="pdf_cnt_valores">Total: <strong>0.00 €</strong></span>
-                    </div>
+        <button type="button" class="mobile-fab hidden-fab" id="mobile-fab-novo" onclick="scrollParaFormularioNovo()" title="Novo Registo">
+            <i class="fa-solid fa-plus"></i>
+        </button>
 
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button type="button" class="btn btn-primary" style="flex: 1.4; min-width: 190px;" onclick="preVisualizarPDF(false)">
-                            <i class="fa-solid fa-eye"></i> Pré-visualizar & Imprimir PDF
-                        </button>
-                        <button type="button" class="btn btn-cancel" style="flex: 1; min-width: 170px;" onclick="preVisualizarPDF(true)">
-                            <i class="fa-solid fa-download" style="color:var(--danger);"></i> Descarregar PDF
-                        </button>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h3><i class="fa-solid fa-file-csv" style="color: var(--secondary); margin-right: 6px;"></i>Exportar para Excel (CSV)</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Descarrega uma folha compatível com Excel utilizando os mesmos filtros selecionados acima.</p>
-                    <button class="btn btn-cancel" onclick="pedirConfirmacaoCSV()"><i class="fa-solid fa-file-csv" style="color:var(--secondary); font-size:1.15rem;"></i> Exportar Seleção para Excel (CSV)</button>
-                </div>
-
-                <div class="card">
-                    <h3><i class="fa-solid fa-shield-halved" style="color: var(--primary); margin-right: 6px;"></i>Cópia de Segurança Completa (JSON)</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Guarde ou restaure todos os turnos, despesas e eventos da agenda num ficheiro JSON local.</p>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-cancel" style="flex:1; min-width:160px;" onclick="exportarBackupJSON()">
-                            <i class="fa-solid fa-file-export" style="color:var(--primary);"></i> Exportar JSON
-                        </button>
-                        <button type="button" class="btn btn-cancel" style="flex:1; min-width:160px;" onclick="document.getElementById('inp_import_json').click()">
-                            <i class="fa-solid fa-file-import" style="color:var(--warning);"></i> Importar JSON
-                        </button>
-                        <input type="file" id="inp_import_json" accept="application/json,.json" style="display:none;" onchange="importarBackupJSON(event)">
-                    </div>
-                </div>
-            </section>
-
-        </main>
+        <nav class="bottom-nav">
+            <button class="tab-btn active" id="nav-horas" onclick="mudarSeparador('horas')"><i class="fa-solid fa-clock"></i><span>Registos</span></button>
+            <button class="tab-btn" id="nav-despesas" onclick="mudarSeparador('despesas')"><i class="fa-solid fa-receipt"></i><span>Despesas</span></button>
+            <button class="tab-btn" id="nav-agenda" onclick="mudarSeparador('agenda')"><i class="fa-regular fa-calendar-alt"></i><span>Agenda</span></button>
+            <button class="tab-btn" id="nav-estatisticas" onclick="mudarSeparador('estatisticas')"><i class="fa-solid fa-chart-pie"></i><span>Gráficos</span></button>
+            <button class="tab-btn" id="nav-exportacoes" onclick="mudarSeparador('exportacoes')"><i class="fa-solid fa-file-export"></i><span>Exportar</span></button>
+            <button class="tab-btn" id="nav-configuracoes" onclick="mudarSeparador('configuracoes')"><i class="fa-solid fa-sliders"></i><span>Tema</span></button>
+        </nav>
     </div>
 
     <!-- MODAL DE EDIÇÃO RÁPIDA DE TURNO -->
@@ -1324,9 +2164,52 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function normalizarNomeCliente(nome) {
+            return String(nome ?? '')
+                .replace(/\u00A0/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function chaveClienteUnica(nome) {
+            return normalizarNomeCliente(nome)
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase();
+        }
+
         function getScriptUrl() {
             const saved = localStorage.getItem('gestao_horas_script_url');
             return (saved && saved.trim()) ? saved.trim() : DEFAULT_GOOGLE_SCRIPT_URL;
+        }
+
+        function atualizarIndicadorUrlLogin() {
+            const url = getScriptUrl();
+            const lbl = document.getElementById('lbl-login-url-status');
+            const inp = document.getElementById('login_script_url');
+            if (inp) inp.value = url;
+            if (lbl) {
+                lbl.innerText = url ? "URL Apps Script configurado" : "Configurar URL Apps Script (em falta)";
+            }
+        }
+
+        function toggleCaixaUrlLogin() {
+            const box = document.getElementById('login-url-box');
+            if (box) box.classList.toggle('open');
+        }
+
+        function guardarUrlNoLogin() {
+            const val = (document.getElementById('login_script_url')?.value || '').trim();
+            if (!val || !val.startsWith('https://')) {
+                showToast("Insira um URL HTTPS válido terminado em /exec", "error");
+                return;
+            }
+            localStorage.setItem('gestao_horas_script_url', val);
+            const cfgInp = document.getElementById('cfg_script_url');
+            if (cfgInp) cfgInp.value = val;
+            atualizarIndicadorUrlLogin();
+            document.getElementById('login-url-box')?.classList.remove('open');
+            showToast("URL guardado! Introduza agora o PIN.");
         }
 
         function vibrarSubtil(ms = 12) {
@@ -1434,6 +2317,7 @@
                 return;
             }
             localStorage.setItem('gestao_horas_script_url', url);
+            atualizarIndicadorUrlLogin();
             await atualizarDados(true);
         }
 
@@ -1461,6 +2345,8 @@
         function aplicarConfigs(cfg) {
             document.getElementById('app-title').innerText = cfg.nomeApp;
             document.getElementById('main-title').innerText = cfg.nomeApp;
+            const topTitle = document.getElementById('topbar-title-label');
+            if (topTitle) topTitle.innerText = cfg.nomeApp;
             document.body.className = cfg.tema;
 
             const hex = cfg.cor || '#007AFF';
@@ -1579,6 +2465,10 @@
 
         window.onload = () => {
             carregarConfigs();
+            atualizarIndicadorUrlLogin();
+            if (!getScriptUrl()) {
+                document.getElementById('login-url-box')?.classList.add('open');
+            }
             const isDark = localStorage.getItem('tema_sistema') === 'dark';
             if(isDark) document.documentElement.setAttribute('data-theme', 'dark');
             atualizarMetaThemeColor();
@@ -1665,6 +2555,8 @@
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             const btnMenu = document.getElementById('menu-'+id);
             if(btnMenu) btnMenu.classList.add('active');
+            const btnNav = document.getElementById('nav-'+id);
+            if(btnNav) btnNav.classList.add('active');
 
             document.querySelectorAll('.section-container').forEach(sec => sec.classList.remove('active'));
             document.getElementById(id).classList.add('active');
@@ -1716,9 +2608,9 @@
         }, { passive: true });
 
         function sugerirTaxaPorCliente(nomeCliente) {
-            const limpo = String(nomeCliente || '').trim().toLowerCase();
-            if (!limpo) return;
-            const match = registos.find(r => String(r.cliente || '').trim().toLowerCase() === limpo);
+            const chaveAlvo = chaveClienteUnica(nomeCliente);
+            if (!chaveAlvo) return;
+            const match = registos.find(r => chaveClienteUnica(r.cliente) === chaveAlvo);
             if (match && match.taxaUsada !== undefined && !isNaN(parseFloat(match.taxaUsada))) {
                 const inpTaxa = document.getElementById('taxa_hora');
                 if (inpTaxa && parseFloat(inpTaxa.value) !== parseFloat(match.taxaUsada)) {
@@ -1741,14 +2633,14 @@
                 showToast("Ainda não existem registos anteriores.", "info");
                 return;
             }
-            const ordenados = [...registos].sort((a, b) => new Date(b.data) - new Date(a.data));
+            const ordenados = [...registos].sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
             const ult = ordenados[0];
             document.getElementById('hora_inicio').value = formatHora(ult.inicio);
             document.getElementById('hora_fim').value = formatHora(ult.fim);
             document.getElementById('taxa_hora').value = ult.taxaUsada;
-            document.getElementById('cliente').value = ult.cliente || '';
+            document.getElementById('cliente').value = normalizarNomeCliente(ult.cliente);
             atualizarPreviewNovoTurno();
-            showToast(`Copiado turno de ${ult.cliente || 'último registo'}`, "info");
+            showToast(`Copiado turno de ${normalizarNomeCliente(ult.cliente) || 'último registo'}`, "info");
         }
 
         function atualizarPreviewNovoTurno() {
@@ -1940,7 +2832,17 @@
         function apagarUltimoPIN() { vibrarSubtil(12); pinTemp=pinTemp.slice(0,-1); atualizarBolinhas(); document.getElementById('btn-login').disabled=true; }
         function atualizarBolinhas(erro=false) { document.querySelectorAll('.pin-dot').forEach((d,i)=>{ d.className='pin-dot'; if(erro)d.style.borderColor='var(--danger)'; else if(i<pinTemp.length)d.classList.add('filled'); }); }
 
-        async function verificarPinLogin() { pinApp = pinTemp; localStorage.setItem('app_pin', pinApp); await iniciarAppApósLogin(); }
+        async function verificarPinLogin() {
+            if (!getScriptUrl()) {
+                document.getElementById('login-url-box')?.classList.add('open');
+                showToast("Configure primeiro o URL do Google Apps Script.", "warning");
+                return;
+            }
+            pinApp = pinTemp;
+            localStorage.setItem('app_pin', pinApp);
+            await iniciarAppApósLogin();
+        }
+
         async function iniciarAppApósLogin() {
             setCarregando(true);
             const suc = await carregarDadosDoGoogle();
@@ -1951,7 +2853,9 @@
             } else {
                 vibrarSubtil(40);
                 atualizarBolinhas(true); setTimeout(()=>limparPIN(), 600);
-                pinApp = ''; localStorage.removeItem('app_pin'); showToast("PIN Incorreto ou URL em falta", "error");
+                pinApp = ''; localStorage.removeItem('app_pin');
+                if (!getScriptUrl()) document.getElementById('login-url-box')?.classList.add('open');
+                showToast("PIN Incorreto ou URL inválido", "error");
             }
         }
         function sairApp() { pinApp = ''; localStorage.removeItem('app_pin'); location.reload(); }
@@ -2122,18 +3026,34 @@
         function calcDiferenca(i, f) { const [hI,mI]=i.split(':').map(Number), [hF,mF]=f.split(':').map(Number); let tot=(hF*60+mF)-(hI*60+mI); if(tot<0)tot+=24*60; const h=Math.floor(tot/60); return { texto:`${h}h ${(tot%60).toString().padStart(2,'0')}m`, mins:tot, dec:h+((tot%60)/60) }; }
 
         function atualizarFiltros() {
-            const cls = [...new Set(registos.map(r=>r.cliente).filter(c=>c))].sort();
+            const mapaClientes = new Map();
+            registos.forEach(r => {
+                const limpo = normalizarNomeCliente(r.cliente);
+                if (!limpo) return;
+                const chave = chaveClienteUnica(limpo);
+                if (!mapaClientes.has(chave)) {
+                    mapaClientes.set(chave, limpo);
+                }
+            });
+            const cls = [...mapaClientes.values()].sort((a, b) => a.localeCompare(b, 'pt'));
             document.getElementById('lista_clientes').innerHTML = cls.map(c=>`<option value="${escapeHTML(c)}">`).join('');
 
-            const sC = document.getElementById('filtro_cliente'); const valC = sC.value;
+            const sC = document.getElementById('filtro_cliente');
+            const valC = sC.value;
+            const chaveValC = valC && valC !== 'todos' ? chaveClienteUnica(valC) : 'todos';
             sC.innerHTML = '<option value="todos">Hospital: Todos</option>' + cls.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-            if(cls.includes(valC)) sC.value = valC;
+            if (chaveValC !== 'todos' && mapaClientes.has(chaveValC)) {
+                sC.value = mapaClientes.get(chaveValC);
+            }
 
             const pdfC = document.getElementById('pdf_cliente');
             if (pdfC) {
                 const valPdfC = pdfC.value;
+                const chaveValPdfC = valPdfC && valPdfC !== 'todos' ? chaveClienteUnica(valPdfC) : 'todos';
                 pdfC.innerHTML = '<option value="todos">Todos os Hospitais / Clientes</option>' + cls.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-                if (cls.includes(valPdfC)) pdfC.value = valPdfC;
+                if (chaveValPdfC !== 'todos' && mapaClientes.has(chaveValPdfC)) {
+                    pdfC.value = mapaClientes.get(chaveValPdfC);
+                }
             }
 
             const mss = [...new Set(registos.map(r=>r.data?String(r.data).substring(0,7):''))].filter(m=>m).sort().reverse();
@@ -2161,20 +3081,21 @@
         function getRegistosFiltrados() {
             const fM = document.getElementById('filtro_mes').value;
             const fC = document.getElementById('filtro_cliente').value;
+            const chaveFC = fC !== 'todos' ? chaveClienteUnica(fC) : 'todos';
             const fP = document.getElementById('filtro_pagamento').value;
-            const q = (document.getElementById('filtro_pesquisa').value || '').trim().toLowerCase();
+            const q = chaveClienteUnica(document.getElementById('filtro_pesquisa').value || '');
 
             return [...registos]
-                .sort((a,b)=>new Date(b.data)-new Date(a.data))
+                .sort((a,b)=>String(b.data || '').localeCompare(String(a.data || '')))
                 .filter(r => {
                     if (fM !== 'todos' && (!r.data || String(r.data).substring(0,7) !== fM)) return false;
-                    if (fC !== 'todos' && r.cliente !== fC) return false;
+                    if (chaveFC !== 'todos' && chaveClienteUnica(r.cliente) !== chaveFC) return false;
                     const pago = isRegistoPago(r);
                     if (fP === 'pago' && !pago) return false;
                     if (fP === 'pendente' && pago) return false;
                     if (q) {
                         const dBr = r.data ? String(r.data).split('-').reverse().join('/') : '';
-                        const hay = `${r.cliente || ''} ${dBr} ${formatHora(r.inicio)} ${formatHora(r.fim)}`.toLowerCase();
+                        const hay = chaveClienteUnica(`${normalizarNomeCliente(r.cliente)} ${dBr} ${formatHora(r.inicio)} ${formatHora(r.fim)}`);
                         if (!hay.includes(q)) return false;
                     }
                     return true;
@@ -2230,6 +3151,7 @@
             if(slice.length===0) tb.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 24px; color:var(--text-muted); width:100%;">Sem registos encontrados.</td></tr>';
             slice.forEach(r => {
                 const dBr = r.data ? String(r.data).split('-').reverse().join('/') : '--';
+                const clienteLimpo = normalizarNomeCliente(r.cliente) || 'Sem Cliente';
                 const pago = isRegistoPago(r);
                 const idStr = String(r.id);
                 const idEscapado = idStr.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -2241,7 +3163,7 @@
                 tr.className = 'registo-row';
                 tr.innerHTML = `
                     <td class="col-date">${escapeHTML(dBr)}</td>
-                    <td class="col-title"><strong>${escapeHTML(r.cliente||'Sem Cliente')}</strong></td>
+                    <td class="col-title"><strong>${escapeHTML(clienteLimpo)}</strong></td>
                     <td class="col-time-in">${escapeHTML(formatHora(r.inicio))}</td>
                     <td class="col-time-out">${escapeHTML(formatHora(r.fim))}</td>
                     <td class="col-dur"><span style="background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:10px; font-weight: 600; font-size:0.78rem;">${escapeHTML(r.duracaoTexto)}</span></td>
@@ -2285,10 +3207,11 @@
             const orig = registos.find(x => String(x.id) === String(id));
             if (!orig) return;
             const hojeStr = formatLocalYYYYMMDD(new Date());
+            const clienteLimpo = normalizarNomeCliente(orig.cliente);
             const copia = {
                 id: 'R_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
                 data: hojeStr,
-                cliente: orig.cliente || '',
+                cliente: clienteLimpo,
                 inicio: formatHora(orig.inicio),
                 fim: formatHora(orig.fim),
                 duracaoTexto: orig.duracaoTexto,
@@ -2309,7 +3232,7 @@
             if (!r) return;
             document.getElementById('edit_id').value = r.id;
             document.getElementById('edit_data').value = r.data;
-            document.getElementById('edit_cliente').value = r.cliente || '';
+            document.getElementById('edit_cliente').value = normalizarNomeCliente(r.cliente);
             document.getElementById('edit_inicio').value = formatHora(r.inicio);
             document.getElementById('edit_fim').value = formatHora(r.fim);
             document.getElementById('edit_taxa').value = r.taxaUsada;
@@ -2321,7 +3244,7 @@
         async function guardarEdicaoModal() {
             const id = document.getElementById('edit_id').value;
             const d = document.getElementById('edit_data').value;
-            const cli = document.getElementById('edit_cliente').value.trim();
+            const cli = normalizarNomeCliente(document.getElementById('edit_cliente').value);
             const i = document.getElementById('edit_inicio').value;
             const f = document.getElementById('edit_fim').value;
             const t = parseFloat(document.getElementById('edit_taxa').value);
@@ -2358,7 +3281,7 @@
 
             const itensHtml = pendentes.slice(0, 8).map(r => {
                 const dataFmt = r.data ? String(r.data).split('-').reverse().join('/') : '--';
-                const clienteFmt = escapeHTML(r.cliente || 'Sem Cliente');
+                const clienteFmt = escapeHTML(normalizarNomeCliente(r.cliente) || 'Sem Cliente');
                 const valorFmt = parseFloat(r.valorGasto || 0).toFixed(2);
                 return `<li style="display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--border-light); font-size:0.82rem;">
                     <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong>${escapeHTML(dataFmt)}</strong> · ${clienteFmt}</span>
@@ -2430,7 +3353,7 @@
         async function adicionarRegisto() {
             bloquearDuploToque('btn-guardar-registo', 450);
             vibrarSubtil(15);
-            const d=document.getElementById('data').value, cli=document.getElementById('cliente').value.trim(), i=document.getElementById('hora_inicio').value, f=document.getElementById('hora_fim').value, t=parseFloat(document.getElementById('taxa_hora').value);
+            const d=document.getElementById('data').value, cli=normalizarNomeCliente(document.getElementById('cliente').value), i=document.getElementById('hora_inicio').value, f=document.getElementById('hora_fim').value, t=parseFloat(document.getElementById('taxa_hora').value);
             const pago = document.getElementById('registo_pago').checked;
             if(!d||!i||!f||isNaN(t)){showToast("Preencha data, horas e preço/hora", "error");return;}
 
@@ -2470,7 +3393,7 @@
 
         function renderizarDespesas() {
             const tb = document.getElementById('tabela_despesas'); tb.innerHTML='';
-            let ods = [...despesasRegistadas].sort((a,b)=>new Date(b.data)-new Date(a.data));
+            let ods = [...despesasRegistadas].sort((a,b)=>String(b.data || '').localeCompare(String(a.data || '')));
             if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 24px; color:var(--text-muted); width:100%;">Sem despesas.</td></tr>';
             ods.forEach(d => {
                 const dBr = d.data?String(d.data).split('-').reverse().join('/'):'--';
@@ -2540,7 +3463,7 @@
 
         function renderizarAgenda() {
             const tb = document.getElementById('tabela_agenda'); tb.innerHTML='';
-            let ods = [...agendaRegistada].sort((a,b)=>new Date(a.data)-new Date(b.data));
+            let ods = [...agendaRegistada].sort((a,b)=>String(a.data || '').localeCompare(String(b.data || '')));
             if(ods.length===0) tb.innerHTML='<tr><td colspan="5" style="text-align:center; padding: 24px; color:var(--text-muted); width:100%;">Agenda vazia.</td></tr>';
             ods.forEach(a => {
                 const dBr = a.data?String(a.data).split('-').reverse().join('/'):'--';
@@ -2572,7 +3495,10 @@
             sincronizarAPI({ pin: pinApp, tipo: 'agenda', ...novo }, "Agendado!");
 
             if(rec!=='nenhuma') {
-                const b = new Date(d); const isS = rec==='semanal'; const l = isS ? 9 : 11;
+                const [y, m, day] = d.split('-').map(Number);
+                const b = new Date(y, m - 1, day);
+                const isS = rec==='semanal';
+                const l = isS ? 9 : 11;
                 for (let j=1; j<=l; j++) {
                     let nD = new Date(b); if(isS) nD.setDate(nD.getDate()+(j*7)); else nD.setMonth(nD.getMonth()+j);
                     const nEv = { id: 'A_'+Date.now()+j+'_'+Math.random().toString(36).substring(2,5), data: formatLocalYYYYMMDD(nD), horaInicio: hi, horaFim: hf, titulo: t };
@@ -2753,7 +3679,7 @@
 
             const porCliente = {};
             dadosFiltrados.forEach(r => {
-                const c = r.cliente || 'S/ Nome';
+                const c = normalizarNomeCliente(r.cliente) || 'S/ Nome';
                 if (!porCliente[c]) porCliente[c] = { total: 0, mins: 0 };
                 porCliente[c].total += parseFloat(r.valorGasto || 0);
                 porCliente[c].mins += parseInt(r.minutosTotais || 0);
@@ -2843,6 +3769,7 @@
 
         function getRegistosParaPDF() {
             const fCliente = document.getElementById('pdf_cliente').value;
+            const chaveCliente = fCliente !== 'todos' ? chaveClienteUnica(fCliente) : 'todos';
             const fMes = document.getElementById('pdf_mes').value;
             const fPag = document.getElementById('pdf_pagamento').value;
             const dIni = document.getElementById('pdf_data_inicio').value;
@@ -2851,7 +3778,7 @@
 
             return registos
                 .filter(r => {
-                    if (fCliente !== 'todos' && (r.cliente || '') !== fCliente) return false;
+                    if (chaveCliente !== 'todos' && chaveClienteUnica(r.cliente) !== chaveCliente) return false;
                     if (fMes !== 'todos' && (!r.data || String(r.data).substring(0, 7) !== fMes)) return false;
                     if (dIni && r.data && r.data < dIni) return false;
                     if (dFim && r.data && r.data > dFim) return false;
@@ -2894,7 +3821,7 @@
             let c = "\uFEFFData;Hospital/Cliente;Entrada;Saida;Duracao;Valor Hora;Valor Total;Estado\n";
             f.forEach(r => {
                 const estado = isRegistoPago(r) ? 'Pago' : 'Por Pagar';
-                c += `${(r.data||'')};${r.cliente||''};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)};${estado}\n`;
+                c += `${(r.data||'')};${normalizarNomeCliente(r.cliente)};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)};${estado}\n`;
             });
             const a = document.createElement("a"); a.href=URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download="Registos_Turnos.csv"; a.click(); showToast("CSV Transferido");
         }
@@ -2929,7 +3856,7 @@
             const bodyRows = d.map(r => {
                 const row = [];
                 if (incData) row.push(r.data ? String(r.data).split('-').reverse().join('/') : '-');
-                if (incCliente) row.push(r.cliente || '-');
+                if (incCliente) row.push(normalizarNomeCliente(r.cliente) || '-');
                 if (incHorasIO) { row.push(formatHora(r.inicio)); row.push(formatHora(r.fim)); }
                 if (incDuracao) row.push(r.duracaoTexto);
                 if (incValores) { row.push(parseFloat(r.taxaUsada).toFixed(2) + ' €'); row.push(parseFloat(r.valorGasto).toFixed(2) + ' €'); }
