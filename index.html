@@ -614,6 +614,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .summary-bar {
@@ -761,6 +762,7 @@
             position: relative;
         }
         .date-item.is-today { border-color: rgba(0, 122, 255, 0.35); }
+        .date-item.is-holiday .day-number { color: var(--danger); }
         .date-item .day-name { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
         .date-item .day-number { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
         .date-item.active {
@@ -872,6 +874,46 @@
             border-radius: 999px;
             white-space: nowrap;
         }
+
+        .surcharge-preview-box {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 13px;
+            margin-bottom: 12px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-light);
+            background: var(--bg-color);
+            font-size: 0.82rem;
+        }
+        .surcharge-preview-box.visible { display: flex; }
+        .surcharge-preview-box.has-bonus {
+            background: rgba(255, 149, 0, 0.1);
+            border-color: rgba(255, 149, 0, 0.35);
+        }
+        .surcharge-tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(255, 149, 0, 0.18);
+            color: #B25000;
+        }
+        [data-theme="dark"] .surcharge-tag-pill {
+            background: rgba(255, 159, 10, 0.22);
+            color: #FF9F0A;
+        }
+        .surcharge-extra-val {
+            font-weight: 700;
+            color: #16803C;
+            font-size: 0.82rem;
+        }
+        [data-theme="dark"] .surcharge-extra-val { color: #30D158; }
 
         .form-footer-row {
             display: flex;
@@ -1532,7 +1574,7 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label>Data</label>
-                                <input type="date" id="data" onchange="renderizarCarrosselMes('container-data-horas', 'data', null, true)">
+                                <input type="date" id="data" onchange="renderizarCarrosselMes('container-data-horas', 'data', null, true); atualizarPreviewNovoTurno()">
                             </div>
                             <div class="form-group">
                                 <label>Cliente / Hospital</label>
@@ -1541,16 +1583,22 @@
                             </div>
                             <div class="form-group">
                                 <label>Hora Início</label>
-                                <input type="time" id="hora_inicio" onchange="atualizarPreviewNovoTurno()">
+                                <input type="time" id="hora_inicio" oninput="atualizarPreviewNovoTurno()" onchange="atualizarPreviewNovoTurno()">
                             </div>
                             <div class="form-group">
                                 <label>Hora Fim</label>
-                                <input type="time" id="hora_fim" onchange="atualizarPreviewNovoTurno()">
+                                <input type="time" id="hora_fim" oninput="atualizarPreviewNovoTurno()" onchange="atualizarPreviewNovoTurno()">
                             </div>
                             <div class="form-group">
-                                <label>Preço / Hora (€)</label>
+                                <label>Preço / Hora Base (€)</label>
                                 <input type="number" id="taxa_hora" step="0.5" placeholder="20.00" inputmode="decimal" oninput="atualizarPreviewNovoTurno()">
                             </div>
+                        </div>
+
+                        <!-- PRÉ-VISUALIZAÇÃO EM TEMPO REAL DE ACRÉSCIMOS -->
+                        <div class="surcharge-preview-box" id="preview_acrescimo_novo">
+                            <div id="preview_acrescimo_tags" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"></div>
+                            <div id="preview_acrescimo_extra"></div>
                         </div>
 
                         <div class="form-footer-row">
@@ -1825,6 +1873,38 @@
                     </div>
 
                     <div class="card">
+                        <h3><i class="fa-solid fa-percent" style="color: var(--warning); margin-right: 6px;"></i>Acréscimos Automáticos (Noturno, Fim de Semana e Feriados)</h3>
+                        <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+                            Aplica automaticamente a percentagem extra sobre o valor/hora base consoante o horário e os feriados nacionais de Portugal.
+                        </p>
+                        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Noturno (%)</label>
+                                <input type="number" id="cfg_pct_night" step="1" min="0" value="25" inputmode="decimal">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Fim de Semana (%)</label>
+                                <input type="number" id="cfg_pct_weekend" step="1" min="0" value="50" inputmode="decimal">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Feriado Nacional (%)</label>
+                                <input type="number" id="cfg_pct_holiday" step="1" min="0" value="100" inputmode="decimal">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Início Noturno</label>
+                                <input type="time" id="cfg_night_start" value="22:00">
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label>Fim Noturno</label>
+                                <input type="time" id="cfg_night_end" value="07:00">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" style="margin-top: 12px;" onclick="guardarConfigAcrescimos()">
+                            <i class="fa-solid fa-check"></i> Guardar Acréscimos
+                        </button>
+                    </div>
+
+                    <div class="card">
                         <h3><i class="fa-solid fa-palette" style="color: var(--primary); margin-right: 6px;"></i>Preferências Visuais</h3>
 
                         <div class="form-group">
@@ -2007,20 +2087,24 @@
                 <h2><i class="fa-solid fa-pen-to-square" style="color:var(--primary); margin-right:6px;"></i>Editar Turno</h2>
                 <button type="button" style="background:none; border:none; font-size:1.2rem; min-width:38px; min-height:38px; cursor:pointer; color:var(--text-muted);" onclick="fecharModal('modal-editar-registo')"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="modal-body" style="padding-top:14px; color:var(--text-main);">
+            <div class="modal-body" style="padding-top:14px; color:var(--text-main); text-align:left;">
                 <input type="hidden" id="edit_id">
                 <div class="form-group">
                     <label>Data do Turno</label>
-                    <input type="date" id="edit_data">
+                    <input type="date" id="edit_data" onchange="atualizarPreviewEdicaoTurno()">
                 </div>
                 <div class="form-group">
                     <label>Cliente / Hospital</label>
                     <input type="text" id="edit_cliente" list="lista_clientes">
                 </div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px;">
-                    <div class="form-group"><label>Início</label><input type="time" id="edit_inicio"></div>
-                    <div class="form-group"><label>Fim</label><input type="time" id="edit_fim"></div>
-                    <div class="form-group"><label>Preço/h (€)</label><input type="number" id="edit_taxa" step="0.5" inputmode="decimal"></div>
+                    <div class="form-group"><label>Início</label><input type="time" id="edit_inicio" oninput="atualizarPreviewEdicaoTurno()" onchange="atualizarPreviewEdicaoTurno()"></div>
+                    <div class="form-group"><label>Fim</label><input type="time" id="edit_fim" oninput="atualizarPreviewEdicaoTurno()" onchange="atualizarPreviewEdicaoTurno()"></div>
+                    <div class="form-group"><label>Base/h (€)</label><input type="number" id="edit_taxa" step="0.5" inputmode="decimal" oninput="atualizarPreviewEdicaoTurno()"></div>
+                </div>
+                <div class="surcharge-preview-box" id="preview_acrescimo_edit" style="margin-bottom:10px;">
+                    <div id="preview_acrescimo_edit_tags" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"></div>
+                    <div id="preview_acrescimo_edit_total" style="font-weight:700;"></div>
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                     <label>Estado do Pagamento</label>
@@ -2153,7 +2237,167 @@
     </div>
 
     <script>
-        const DEFAULT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7HhfiRil5RCMShkohRDFdiRU_uGrCHRoy7WwgOTloDBsTblNnu8gHhn7BzV9AwCLB9g/exec";
+        const DEFAULT_GOOGLE_SCRIPT_URL = "";
+
+        // === MOTOR DE ACRÉSCIMOS (NOTURNO, FIM DE SEMANA E FERIADOS NACIONAIS PT) ===
+        const SURCHARGE_STORAGE_KEY = 'gestao_horas_acrescimos_v1';
+
+        function getConfigAcrescimos() {
+            const padrao = {
+                pctNight: 25,
+                pctWeekend: 50,
+                pctHoliday: 100,
+                nightStart: '22:00',
+                nightEnd: '07:00'
+            };
+            try {
+                const salvo = JSON.parse(localStorage.getItem(SURCHARGE_STORAGE_KEY) || '{}');
+                return { ...padrao, ...salvo };
+            } catch (_) {
+                return padrao;
+            }
+        }
+
+        function carregarConfigAcrescimosUI() {
+            const cfg = getConfigAcrescimos();
+            if (document.getElementById('cfg_pct_night')) {
+                document.getElementById('cfg_pct_night').value = cfg.pctNight;
+                document.getElementById('cfg_pct_weekend').value = cfg.pctWeekend;
+                document.getElementById('cfg_pct_holiday').value = cfg.pctHoliday;
+                document.getElementById('cfg_night_start').value = cfg.nightStart;
+                document.getElementById('cfg_night_end').value = cfg.nightEnd;
+            }
+        }
+
+        function guardarConfigAcrescimos() {
+            vibrarSubtil(12);
+            const cfg = {
+                pctNight: Math.max(0, parseFloat(document.getElementById('cfg_pct_night').value) || 0),
+                pctWeekend: Math.max(0, parseFloat(document.getElementById('cfg_pct_weekend').value) || 0),
+                pctHoliday: Math.max(0, parseFloat(document.getElementById('cfg_pct_holiday').value) || 0),
+                nightStart: document.getElementById('cfg_night_start').value || '22:00',
+                nightEnd: document.getElementById('cfg_night_end').value || '07:00'
+            };
+            localStorage.setItem(SURCHARGE_STORAGE_KEY, JSON.stringify(cfg));
+            atualizarPreviewNovoTurno();
+            showToast("Percentagens de acréscimo guardadas!");
+        }
+
+        function getPascoaPT(ano) {
+            const a = ano % 19;
+            const b = Math.floor(ano / 100);
+            const c = ano % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const mes = Math.floor((h + l - 7 * m + 114) / 31);
+            const dia = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(ano, mes - 1, dia, 12, 0, 0);
+        }
+
+        function isFeriadoNacionalPT(dateObj) {
+            const y = dateObj.getFullYear();
+            const mmdd = `${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+            const fixos = ['01-01', '04-25', '05-01', '06-10', '08-15', '10-05', '11-01', '12-01', '12-08', '12-25'];
+            if (fixos.includes(mmdd)) return true;
+
+            const pascoa = getPascoaPT(y);
+            const deslocamentosMoveis = [-2, 0, 60]; // Sexta-Feira Santa, Páscoa, Corpo de Deus
+            return deslocamentosMoveis.some(offset => {
+                const d = new Date(pascoa);
+                d.setDate(d.getDate() + offset);
+                return d.getMonth() === dateObj.getMonth() && d.getDate() === dateObj.getDate();
+            });
+        }
+
+        function isMinutoNoturno(minutoDoDia, inicioNoturnoMin, fimNoturnoMin) {
+            if (inicioNoturnoMin > fimNoturnoMin) {
+                return minutoDoDia >= inicioNoturnoMin || minutoDoDia < fimNoturnoMin;
+            }
+            return minutoDoDia >= inicioNoturnoMin && minutoDoDia < fimNoturnoMin;
+        }
+
+        function calcularAcrescimosTurno(dataISO, inicioStr, fimStr, taxaBase) {
+            const cfg = getConfigAcrescimos();
+            const [sh, sm] = inicioStr.split(':').map(Number);
+            const [eh, em] = fimStr.split(':').map(Number);
+            const [nsh, nsm] = (cfg.nightStart || '22:00').split(':').map(Number);
+            const [neh, nem] = (cfg.nightEnd || '07:00').split(':').map(Number);
+
+            const nightStartMin = nsh * 60 + nsm;
+            const nightEndMin = neh * 60 + nem;
+
+            let totalMins = (eh * 60 + em) - (sh * 60 + sm);
+            if (totalMins < 0) totalMins += 24 * 60;
+
+            const horasDec = totalMins / 60;
+            const baseVal = horasDec * Number(taxaBase || 0);
+
+            if (!dataISO || totalMins === 0) {
+                return {
+                    mins: totalMins,
+                    dec: horasDec,
+                    baseVal,
+                    bonusVal: 0,
+                    totalVal: baseVal,
+                    surchargeLabel: ''
+                };
+            }
+
+            const [yy, mm, dd] = dataISO.split('-').map(Number);
+            const baseDate = new Date(yy, mm - 1, dd, 0, 0, 0);
+
+            let weightedMultiplierSum = 0;
+            let nightMins = 0;
+            let weekendMins = 0;
+            let holidayMins = 0;
+
+            for (let m = 0; m < totalMins; m++) {
+                const cur = new Date(baseDate.getTime() + (sh * 60 + sm + m) * 60000);
+                const minOfDay = cur.getHours() * 60 + cur.getMinutes();
+                const dow = cur.getDay();
+
+                const feriado = isFeriadoNacionalPT(cur);
+                const fds = !feriado && (dow === 0 || dow === 6);
+                const noturno = isMinutoNoturno(minOfDay, nightStartMin, nightEndMin);
+
+                if (feriado) holidayMins++;
+                if (fds) weekendMins++;
+                if (noturno) nightMins++;
+
+                const dayPct = feriado ? cfg.pctHoliday : (fds ? cfg.pctWeekend : 0);
+                const nightPct = noturno ? cfg.pctNight : 0;
+                weightedMultiplierSum += 1 + (dayPct + nightPct) / 100;
+            }
+
+            const totalVal = (weightedMultiplierSum / 60) * Number(taxaBase || 0);
+            const bonusVal = Math.max(0, totalVal - baseVal);
+
+            const tags = [];
+            if (holidayMins > 0 && cfg.pctHoliday > 0) tags.push(`Feriado +${cfg.pctHoliday}%`);
+            else if (weekendMins > 0 && cfg.pctWeekend > 0) tags.push(`FDS +${cfg.pctWeekend}%`);
+            if (nightMins > 0 && cfg.pctNight > 0) {
+                const hNot = Math.floor(nightMins / 60);
+                const mNot = nightMins % 60;
+                const durNot = mNot > 0 ? `${hNot}h${String(mNot).padStart(2, '0')}` : `${hNot}h`;
+                tags.push(`Noturno (${durNot}) +${cfg.pctNight}%`);
+            }
+
+            return {
+                mins: totalMins,
+                dec: horasDec,
+                baseVal: Number(baseVal.toFixed(2)),
+                bonusVal: Number(bonusVal.toFixed(2)),
+                totalVal: Number(totalVal.toFixed(2)),
+                surchargeLabel: tags.join(' · ')
+            };
+        }
 
         function escapeHTML(str) {
             return String(str ?? '')
@@ -2306,6 +2550,7 @@
             const urlInp = document.getElementById('cfg_script_url');
             if (urlInp) urlInp.value = getScriptUrl();
 
+            carregarConfigAcrescimosUI();
             aplicarConfigs(cfg);
             inicializarManifestPWA(cfg.nomeApp, cfg.cor);
         }
@@ -2644,17 +2889,63 @@
         }
 
         function atualizarPreviewNovoTurno() {
+            const d = document.getElementById('data').value;
             const i = document.getElementById('hora_inicio').value;
             const f = document.getElementById('hora_fim').value;
             const t = parseFloat(document.getElementById('taxa_hora').value) || 0;
             const badge = document.getElementById('preview_calculo_novo');
+            const box = document.getElementById('preview_acrescimo_novo');
+            const tagsEl = document.getElementById('preview_acrescimo_tags');
+            const extraEl = document.getElementById('preview_acrescimo_extra');
+
             if (!badge) return;
             if (!i || !f) {
                 badge.innerText = '--h --m · 0.00 €';
+                if (box) box.classList.remove('visible', 'has-bonus');
                 return;
             }
             const c = calcDiferenca(i, f);
-            badge.innerText = `${c.texto} · ${(c.dec * t).toFixed(2)} €`;
+            const acr = calcularAcrescimosTurno(d, i, f, t);
+            badge.innerText = `${c.texto} · ${acr.totalVal.toFixed(2)} €`;
+
+            if (box && tagsEl && extraEl) {
+                box.classList.add('visible');
+                if (acr.bonusVal > 0 && acr.surchargeLabel) {
+                    box.classList.add('has-bonus');
+                    tagsEl.innerHTML = `<span class="surcharge-tag-pill"><i class="fa-solid fa-bolt"></i> ${escapeHTML(acr.surchargeLabel)}</span>`;
+                    extraEl.innerHTML = `<span class="surcharge-extra-val">+${acr.bonusVal.toFixed(2)} € extra</span> <span style="color:var(--text-muted); font-size:0.76rem;">(Base: ${acr.baseVal.toFixed(2)} €)</span>`;
+                } else {
+                    box.classList.remove('has-bonus');
+                    tagsEl.innerHTML = `<span style="color:var(--text-muted); font-size:0.78rem;"><i class="fa-regular fa-clock" style="margin-right:4px;"></i>Turno normal (sem acréscimos)</span>`;
+                    extraEl.innerHTML = '';
+                }
+            }
+        }
+
+        function atualizarPreviewEdicaoTurno() {
+            const d = document.getElementById('edit_data')?.value;
+            const i = document.getElementById('edit_inicio')?.value;
+            const f = document.getElementById('edit_fim')?.value;
+            const t = parseFloat(document.getElementById('edit_taxa')?.value) || 0;
+            const box = document.getElementById('preview_acrescimo_edit');
+            const tagsEl = document.getElementById('preview_acrescimo_edit_tags');
+            const totEl = document.getElementById('preview_acrescimo_edit_total');
+            if (!box || !tagsEl || !totEl) return;
+            if (!i || !f) {
+                box.classList.remove('visible', 'has-bonus');
+                return;
+            }
+            const c = calcDiferenca(i, f);
+            const acr = calcularAcrescimosTurno(d, i, f, t);
+            box.classList.add('visible');
+            if (acr.bonusVal > 0 && acr.surchargeLabel) {
+                box.classList.add('has-bonus');
+                tagsEl.innerHTML = `<span class="surcharge-tag-pill"><i class="fa-solid fa-bolt"></i> ${escapeHTML(acr.surchargeLabel)}</span> <span class="surcharge-extra-val">+${acr.bonusVal.toFixed(2)} €</span>`;
+            } else {
+                box.classList.remove('has-bonus');
+                tagsEl.innerHTML = `<span style="color:var(--text-muted); font-size:0.78rem;">Turno normal (${c.texto})</span>`;
+            }
+            totEl.innerHTML = `<span style="color:var(--primary);">${acr.totalVal.toFixed(2)} €</span>`;
         }
 
         function atualizarResumoMesCorrente() {
@@ -2769,11 +3060,14 @@
             for (let i = 1; i <= daysInMonth; i++) {
                 const d = new Date(year, month, i);
                 const dateStr = formatLocalYYYYMMDD(d);
+                const isFeriado = isFeriadoNacionalPT(d);
                 const item = document.createElement('div');
                 item.dataset.date = dateStr;
+                if (isFeriado) item.title = 'Feriado Nacional';
                 item.className = 'date-item'
                     + (hiddenInput.value === dateStr ? ' active' : '')
-                    + (dateStr === hojeStr ? ' is-today' : '');
+                    + (dateStr === hojeStr ? ' is-today' : '')
+                    + (isFeriado ? ' is-holiday' : '');
 
                 let dotsHtml = '';
                 if (containerId === 'container-data-horas') {
@@ -2783,7 +3077,12 @@
                 }
 
                 item.innerHTML = `<span class="day-name">${NOME_DIAS[d.getDay()]}</span><span class="day-number">${d.getDate()}</span>${dotsHtml}`;
-                item.onclick = () => { vibrarSubtil(8); hiddenInput.value = dateStr; renderizarCarrosselMes(containerId, inputId, null, true); };
+                item.onclick = () => {
+                    vibrarSubtil(8);
+                    hiddenInput.value = dateStr;
+                    renderizarCarrosselMes(containerId, inputId, null, true);
+                    if (inputId === 'data') atualizarPreviewNovoTurno();
+                };
                 container.appendChild(item);
             }
             if (shouldCenter) centrarCalendario(containerId);
@@ -2797,6 +3096,7 @@
             date.setDate(date.getDate() + delta);
             hiddenInput.value = formatLocalYYYYMMDD(date);
             renderizarCarrosselMes(containerId, inputId, date, true);
+            if (inputId === 'data') atualizarPreviewNovoTurno();
         }
 
         function mudarMesCalendario(delta, containerId, inputId) {
@@ -2814,12 +3114,14 @@
                 document.getElementById(inputId).value = formatLocalYYYYMMDD(viewDate);
                 renderizarCarrosselMes(containerId, inputId, viewDate, true);
             }
+            if (inputId === 'data') atualizarPreviewNovoTurno();
         }
 
         function irParaHoje(containerId, inputId) {
             vibrarSubtil(10);
             const h = new Date(); document.getElementById(inputId).value = formatLocalYYYYMMDD(h);
             renderizarCarrosselMes(containerId, inputId, h, true);
+            if (inputId === 'data') atualizarPreviewNovoTurno();
         }
 
         let pinTemp = "";
@@ -3155,6 +3457,19 @@
                 const pago = isRegistoPago(r);
                 const idStr = String(r.id);
                 const idEscapado = idStr.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                const mins = parseInt(r.minutosTotais || 0);
+                const taxaBase = parseFloat(r.taxaUsada || 0);
+                const totalVal = parseFloat(r.valorGasto || 0);
+                const baseEsperado = (mins / 60) * taxaBase;
+                const extraVal = totalVal - baseEsperado;
+                let extraBadge = '';
+                if (extraVal > 0.05) {
+                    const infoAcr = calcularAcrescimosTurno(r.data, formatHora(r.inicio), formatHora(r.fim), taxaBase);
+                    const lblAcr = infoAcr.surchargeLabel ? ` (${infoAcr.surchargeLabel})` : '';
+                    extraBadge = `<span style="display:inline-flex; align-items:center; gap:3px; background:rgba(255,149,0,0.16); color:#B25000; padding:2px 7px; border-radius:999px; font-size:0.7rem; font-weight:700; margin-left:6px;" title="+${extraVal.toFixed(2)} € de acréscimo${escapeHTML(lblAcr)}">⚡ +${extraVal.toFixed(2)}€</span>`;
+                }
+
                 const badgeHtml = pago
                     ? `<button type="button" class="badge-pago pago" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Por Pagar"><i class="fa-solid fa-circle-check"></i> Pago</button>`
                     : `<button type="button" class="badge-pago pendente" onclick="alternarPagoRegisto('${idEscapado}')" title="Clique para marcar como Pago"><i class="fa-regular fa-clock"></i> Por Pagar</button>`;
@@ -3163,12 +3478,12 @@
                 tr.className = 'registo-row';
                 tr.innerHTML = `
                     <td class="col-date">${escapeHTML(dBr)}</td>
-                    <td class="col-title"><strong>${escapeHTML(clienteLimpo)}</strong></td>
+                    <td class="col-title"><strong>${escapeHTML(clienteLimpo)}</strong>${extraBadge}</td>
                     <td class="col-time-in">${escapeHTML(formatHora(r.inicio))}</td>
                     <td class="col-time-out">${escapeHTML(formatHora(r.fim))}</td>
                     <td class="col-dur"><span style="background:var(--primary-light); color:var(--primary); padding:3px 8px; border-radius:10px; font-weight: 600; font-size:0.78rem;">${escapeHTML(r.duracaoTexto)}</span></td>
-                    <td class="col-rate">${parseFloat(r.taxaUsada).toFixed(2)}€/h</td>
-                    <td class="col-total" style="font-weight:700;">${parseFloat(r.valorGasto).toFixed(2)}€</td>
+                    <td class="col-rate">${taxaBase.toFixed(2)}€/h</td>
+                    <td class="col-total" style="font-weight:700;">${totalVal.toFixed(2)}€</td>
                     <td class="col-status">${badgeHtml}</td>
                     <td class="col-actions action-btns">
                         <button class="icon-action-btn dup-btn" onclick="duplicarRegisto('${idEscapado}')" title="Duplicar turno para hoje"><i class="fa-regular fa-copy"></i></button>
@@ -3208,16 +3523,20 @@
             if (!orig) return;
             const hojeStr = formatLocalYYYYMMDD(new Date());
             const clienteLimpo = normalizarNomeCliente(orig.cliente);
+            const hIni = formatHora(orig.inicio);
+            const hFim = formatHora(orig.fim);
+            const taxaBase = parseFloat(orig.taxaUsada || 0);
+            const acr = calcularAcrescimosTurno(hojeStr, hIni, hFim, taxaBase);
             const copia = {
                 id: 'R_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
                 data: hojeStr,
                 cliente: clienteLimpo,
-                inicio: formatHora(orig.inicio),
-                fim: formatHora(orig.fim),
+                inicio: hIni,
+                fim: hFim,
                 duracaoTexto: orig.duracaoTexto,
                 minutosTotais: orig.minutosTotais,
-                taxaUsada: orig.taxaUsada,
-                valorGasto: orig.valorGasto,
+                taxaUsada: taxaBase,
+                valorGasto: acr.totalVal,
                 pago: false
             };
             registos.unshift(copia);
@@ -3238,6 +3557,7 @@
             document.getElementById('edit_taxa').value = r.taxaUsada;
             document.getElementById('edit_pago').checked = isRegistoPago(r);
             atualizarVisualCheckboxEdit();
+            atualizarPreviewEdicaoTurno();
             document.getElementById('modal-editar-registo').classList.add('show');
         }
 
@@ -3255,10 +3575,11 @@
                 return;
             }
             const c = calcDiferenca(i, f);
+            const acr = calcularAcrescimosTurno(d, i, f, t);
             const ix = registos.findIndex(x => String(x.id) === String(id));
             const atualizado = {
                 id: id, data: d, cliente: cli, inicio: i, fim: f,
-                duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec * t, pago: pago
+                duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: acr.totalVal, pago: pago
             };
             if (ix !== -1) {
                 registos[ix] = atualizado;
@@ -3361,8 +3682,13 @@
             for(let r of registos) if(r.data===d && i<formatHora(r.fim) && f>formatHora(r.inicio)) sobrep=true;
             if(sobrep) showToast("Aviso: Sobreposição de horas neste dia", "warning");
 
-            const c = calcDiferenca(i,f); const id = 'R_'+Date.now()+'_'+Math.random().toString(36).substring(2,6);
-            const novo = { id: id, data: d, cliente: cli, inicio: i, fim: f, duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: c.dec*t, pago: pago };
+            const c = calcDiferenca(i,f);
+            const acr = calcularAcrescimosTurno(d, i, f, t);
+            const id = 'R_'+Date.now()+'_'+Math.random().toString(36).substring(2,6);
+            const novo = {
+                id: id, data: d, cliente: cli, inicio: i, fim: f,
+                duracaoTexto: c.texto, minutosTotais: c.mins, taxaUsada: t, valorGasto: acr.totalVal, pago: pago
+            };
 
             registos.unshift(novo);
             document.getElementById('registo_pago').checked = false;
@@ -3370,7 +3696,7 @@
             atualizarFiltros();
             renderizarTabelaRegistos();
             localStorage.setItem('taxa_hora_guardada', t);
-            sincronizarAPI({ pin: pinApp, tipo: 'registo', ...novo }, "Guardado!");
+            sincronizarAPI({ pin: pinApp, tipo: 'registo', ...novo }, acr.bonusVal > 0 ? `Guardado (+${acr.bonusVal.toFixed(2)} € acréscimo)!` : "Guardado!");
         }
 
         function calcularFinancas() {
@@ -3567,8 +3893,9 @@
 
         function exportarBackupJSON() {
             const payload = {
-                versao: "1.3",
+                versao: "1.4",
                 exportadoEm: new Date().toISOString(),
+                acrescimos: getConfigAcrescimos(),
                 registos,
                 despesas: despesasRegistadas,
                 agenda: agendaRegistada
@@ -3598,6 +3925,10 @@
                         true,
                         "Restaurar",
                         () => {
+                            if (data.acrescimos && typeof data.acrescimos === 'object') {
+                                localStorage.setItem(SURCHARGE_STORAGE_KEY, JSON.stringify({ ...getConfigAcrescimos(), ...data.acrescimos }));
+                                carregarConfigAcrescimosUI();
+                            }
                             if (Array.isArray(data.registos)) {
                                 data.registos.forEach(r => { r.pago = isRegistoPago(r); });
                                 garantirIdsUnicos(data.registos);
@@ -3818,10 +4149,14 @@
 
         function iniciarBackupCSV() {
             const f = getRegistosParaPDF(); if(f.length===0){showToast("Sem registos para exportar", "error");return;}
-            let c = "\uFEFFData;Hospital/Cliente;Entrada;Saida;Duracao;Valor Hora;Valor Total;Estado\n";
+            let c = "\uFEFFData;Hospital/Cliente;Entrada;Saida;Duracao;Valor Hora Base;Acrescimo;Valor Total;Estado\n";
             f.forEach(r => {
                 const estado = isRegistoPago(r) ? 'Pago' : 'Por Pagar';
-                c += `${(r.data||'')};${normalizarNomeCliente(r.cliente)};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${parseFloat(r.taxaUsada).toFixed(2)};${parseFloat(r.valorGasto).toFixed(2)};${estado}\n`;
+                const mins = parseInt(r.minutosTotais || 0);
+                const taxaBase = parseFloat(r.taxaUsada || 0);
+                const totalVal = parseFloat(r.valorGasto || 0);
+                const extraVal = Math.max(0, totalVal - ((mins / 60) * taxaBase));
+                c += `${(r.data||'')};${normalizarNomeCliente(r.cliente)};${formatHora(r.inicio)};${formatHora(r.fim)};${r.duracaoTexto};${taxaBase.toFixed(2)};${extraVal.toFixed(2)};${totalVal.toFixed(2)};${estado}\n`;
             });
             const a = document.createElement("a"); a.href=URL.createObjectURL(new Blob([c], {type:'text/csv;charset=utf-8;'})); a.download="Registos_Turnos.csv"; a.click(); showToast("CSV Transferido");
         }
@@ -3845,7 +4180,7 @@
             if (incCliente) headRow.push('Hospital / Cliente');
             if (incHorasIO) { headRow.push('Entrada'); headRow.push('Saída'); }
             if (incDuracao) headRow.push('Duração');
-            if (incValores) { headRow.push('Valor/h'); headRow.push('Total'); }
+            if (incValores) { headRow.push('Base/h'); headRow.push('Total'); }
             if (incEstado) headRow.push('Estado');
 
             if (headRow.length === 0) {
@@ -3855,11 +4190,17 @@
 
             const bodyRows = d.map(r => {
                 const row = [];
+                const mins = parseInt(r.minutosTotais || 0);
+                const taxaBase = parseFloat(r.taxaUsada || 0);
+                const totalVal = parseFloat(r.valorGasto || 0);
+                const extraVal = totalVal - ((mins / 60) * taxaBase);
+                const totalStr = extraVal > 0.05 ? `${totalVal.toFixed(2)} € (+${extraVal.toFixed(2)}€)` : `${totalVal.toFixed(2)} €`;
+
                 if (incData) row.push(r.data ? String(r.data).split('-').reverse().join('/') : '-');
                 if (incCliente) row.push(normalizarNomeCliente(r.cliente) || '-');
                 if (incHorasIO) { row.push(formatHora(r.inicio)); row.push(formatHora(r.fim)); }
                 if (incDuracao) row.push(r.duracaoTexto);
-                if (incValores) { row.push(parseFloat(r.taxaUsada).toFixed(2) + ' €'); row.push(parseFloat(r.valorGasto).toFixed(2) + ' €'); }
+                if (incValores) { row.push(taxaBase.toFixed(2) + ' €'); row.push(totalStr); }
                 if (incEstado) row.push(isRegistoPago(r) ? 'Pago' : 'Por Pagar');
                 return row;
             });
