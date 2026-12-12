@@ -271,8 +271,8 @@
         }
         .sync-pill.synced {
             color: #248A3D;
-            border-color: rgba(52, 199, 89, 0.35);
-            background: rgba(52, 199, 89, 0.1);
+            border-color: rgba(52, 199, 89, 0.45);
+            background: rgba(52, 199, 89, 0.14);
         }
         .sync-pill.synced .dot { background: var(--secondary); }
         .sync-pill.syncing {
@@ -399,7 +399,7 @@
         .section-container.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
         .page-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.5px; }
         .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
@@ -426,6 +426,12 @@
             transition: all 0.2s ease; box-shadow: var(--shadow-sm); min-height: 36px;
         }
         .btn-icon:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary-light); }
+        .btn-icon.is-synced {
+            color: #248A3D;
+            background: rgba(52, 199, 89, 0.14);
+            border-color: rgba(52, 199, 89, 0.45);
+            font-weight: 600;
+        }
 
         /* === CARROSSEL DE DATAS === */
         .calendar-widget {
@@ -688,8 +694,8 @@
             margin-top: 8px;
         }
 
-        /* === ESTATÍSTICAS & BARRAS === */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        /* === ESTATÍSTICAS & BARRAS (TOPO ANTES DO CALENDÁRIO) === */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
         .stat-card {
             background: var(--surface); border: 1px solid var(--border-light);
             border-radius: var(--border-radius-md); padding: 14px 16px;
@@ -837,7 +843,6 @@
         #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9500; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: calc(100vw - 32px); }
         .toast { background: var(--surface-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--border-light); color: var(--text-main); padding: 11px 16px; border-radius: var(--border-radius-md); box-shadow: var(--shadow-lg); font-weight: 500; font-size: 0.86rem; display: flex; align-items: center; gap: 10px; animation: toastIn 0.25s ease; }
         @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
-        @keyframes centerFadeInOut { 0% { opacity: 0; transform: translate(-50%, -45%) scale(0.95); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -55%) scale(0.95); } }
 
         .desktop-only { display: table-cell; }
         .mobile-only { display: none; }
@@ -872,7 +877,7 @@
             label { font-size: 0.74rem; }
             input, select { padding: 9px 10px; font-size: 0.88rem; min-height: 40px; }
 
-            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
             .stat-card { padding: 10px 12px; border-radius: 14px; min-height: 68px; }
             .stat-title { font-size: 0.66rem; }
             .stat-value { font-size: 1.05rem; }
@@ -942,18 +947,24 @@
 </head>
 <body>
     <!-- Loader Global -->
-    <div id="global-loader"><div class="loader-spinner"></div></div>
-    <!-- Contentor de Notificações Toast -->
+    <div id="global-loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- Container de Toasts -->
     <div id="toast-container"></div>
 
-    <!-- ECRÃ DE LOGIN -->
+    <!-- ECRÃ DE LOGIN (PIN) -->
     <div id="login-screen">
         <div class="login-card">
-            <div class="login-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div class="login-icon"><i class="fa-solid fa-clock"></i></div>
             <div class="login-title" id="login-brand-title">Gestão de Horas</div>
-            <div class="login-subtitle">Introduza o seu PIN de acesso</div>
+            <div class="login-subtitle">Introduza o PIN de 4 dígitos para aceder</div>
             <div class="pin-dots" id="pin-dots">
-                <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
             </div>
             <div class="numpad">
                 <button type="button" class="numpad-btn" onclick="pressPin('1')">1</button>
@@ -969,12 +980,10 @@
                 <button type="button" class="numpad-btn" onclick="pressPin('0')">0</button>
                 <button type="button" class="numpad-btn action" onclick="backspacePin()"><i class="fa-solid fa-delete-left"></i></button>
             </div>
-            <button type="button" id="btn-login-submit" class="btn-login-submit" onclick="submitPin()" disabled>Desbloquear</button>
+            <button type="button" class="btn-login-submit" id="btn-login-submit" onclick="submitPin()" disabled>Desbloquear</button>
 
-            <div>
-                <button type="button" class="login-url-trigger" onclick="toggleLoginUrlBox()">
-                    <i class="fa-solid fa-link"></i> Configurar URL da Folha
-                </button>
+            <div class="login-url-trigger" onclick="toggleLoginUrlBox()">
+                <i class="fa-solid fa-link"></i> Configurar URL da Folha
             </div>
             <div class="login-url-box" id="login-url-box">
                 <label for="login-script-url">URL do Web App (Google Apps Script)</label>
@@ -992,20 +1001,34 @@
                 <div class="brand-icon"><i class="fa-solid fa-clock"></i></div>
                 <div class="brand-title" id="sidebar-brand-title">Gestão de Horas</div>
             </div>
-            <div class="nav-group">
-                <button type="button" class="tab-btn active" data-tab="tab-registos" onclick="switchTab('tab-registos')"><i class="fa-solid fa-calendar-day"></i><span>Registos</span></button>
-                <button type="button" class="tab-btn" data-tab="tab-financas" onclick="switchTab('tab-financas')"><i class="fa-solid fa-wallet"></i><span>Finanças</span></button>
-                <button type="button" class="tab-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda')"><i class="fa-solid fa-calendar-check"></i><span>Agenda</span></button>
-                <button type="button" class="tab-btn" data-tab="tab-estatisticas" onclick="switchTab('tab-estatisticas')"><i class="fa-solid fa-chart-pie"></i><span>Estatísticas</span></button>
-                <button type="button" class="tab-btn" data-tab="tab-exportar" onclick="switchTab('tab-exportar')"><i class="fa-solid fa-file-export"></i><span>Exportar</span></button>
-                <button type="button" class="tab-btn" data-tab="tab-config" onclick="switchTab('tab-config')"><i class="fa-solid fa-sliders"></i><span>Configurações</span></button>
-            </div>
+            <nav class="nav-group">
+                <button type="button" class="tab-btn active" data-tab="tab-registos" onclick="switchTab('tab-registos')">
+                    <i class="fa-solid fa-list-check"></i><span>Registos</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="tab-financas" onclick="switchTab('tab-financas')">
+                    <i class="fa-solid fa-wallet"></i><span>Finanças</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda')">
+                    <i class="fa-solid fa-calendar-days"></i><span>Agenda</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="tab-estatisticas" onclick="switchTab('tab-estatisticas')">
+                    <i class="fa-solid fa-chart-pie"></i><span>Estatísticas</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="tab-exportar" onclick="switchTab('tab-exportar')">
+                    <i class="fa-solid fa-file-export"></i><span>Exportar</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="tab-config" onclick="switchTab('tab-config')">
+                    <i class="fa-solid fa-sliders"></i><span>Configurações</span>
+                </button>
+            </nav>
             <div class="sidebar-footer">
-                <button type="button" class="btn-logout" onclick="logout()"><i class="fa-solid fa-lock"></i> Bloquear Sessão</button>
+                <button type="button" class="btn-logout" onclick="logout()">
+                    <i class="fa-solid fa-lock"></i><span>Bloquear</span>
+                </button>
             </div>
         </aside>
 
-        <!-- Wrapper Principal -->
+        <!-- Coluna Principal -->
         <div class="main-wrapper">
             <!-- Topbar Mobile -->
             <header class="mobile-topbar">
@@ -1018,39 +1041,102 @@
                         <span class="dot"></span>
                         <span id="mobile-sync-label">Sincronizar</span>
                     </button>
-                    <button type="button" class="topbar-icon-btn" onclick="toggleTheme()" title="Alternar Tema">
+                    <button type="button" class="topbar-icon-btn" onclick="toggleTheme()" title="Alternar tema claro/escuro">
                         <i class="fa-solid fa-circle-half-stroke"></i>
                     </button>
-                    <button type="button" class="topbar-icon-btn danger-soft" onclick="logout()" title="Bloquear">
+                    <button type="button" class="topbar-icon-btn danger-soft" onclick="logout()" title="Bloquear aplicação">
                         <i class="fa-solid fa-lock"></i>
                     </button>
                 </div>
             </header>
 
-            <div class="mobile-scroll-content">
-                <!-- ================= ABA 1: REGISTOS ================= -->
+            <!-- Conteúdo com Scroll -->
+            <main class="mobile-scroll-content">
+                <!-- TAB 1: REGISTOS -->
                 <section id="tab-registos" class="section-container active">
                     <div class="page-header">
-                        <h1 class="page-title">Registos Diários</h1>
+                        <h1 class="page-title">Registos de Horas</h1>
                         <div class="header-actions">
-                            <div class="mes-corrente-badge" id="desktop-mes-badge">
+                            <div class="mes-corrente-badge" id="mes-corrente-badge" title="Resumo do mês atual">
                                 <span class="mes-lbl" id="mes-corrente-label">Mês</span>
                                 <span class="mes-horas" id="mes-corrente-horas">0h</span>
                                 <span>·</span>
                                 <span class="mes-val" id="mes-corrente-valor">0,00 €</span>
                             </div>
-                            <button type="button" class="btn-icon" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
-                            <button type="button" class="btn-icon" id="btn-sync-desktop" onclick="syncData()"><i class="fa-solid fa-rotate"></i> Sincronizar</button>
+                            <button type="button" class="btn-icon is-synced" id="btn-sync-desktop" onclick="syncData()">
+                                <i class="fa-solid fa-rotate"></i> Sincronizar
+                            </button>
+                            <button type="button" class="btn-icon" onclick="toggleTheme()">
+                                <i class="fa-solid fa-circle-half-stroke"></i> Tema
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Carrossel de Datas com Pontos de Indicador -->
+                    <!-- 4 TOTAIS NO TOPO (ANTES DO CALENDÁRIO) -->
+                    <div class="stats-grid" id="top-totals-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Total Horas</span>
+                                <i class="fa-solid fa-clock stat-icon"></i>
+                            </div>
+                            <div class="stat-value" id="stat-total-hours">0h</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Valor Bruto</span>
+                                <i class="fa-solid fa-coins stat-icon"></i>
+                            </div>
+                            <div class="stat-value" id="stat-gross-value">0,00 €</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Por Receber</span>
+                                <i class="fa-solid fa-hourglass-half stat-icon" style="color:var(--warning)"></i>
+                            </div>
+                            <div class="stat-value warning" id="stat-pending-value">0,00 €</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Recebido</span>
+                                <i class="fa-solid fa-circle-check stat-icon" style="color:var(--secondary)"></i>
+                            </div>
+                            <div class="stat-value success" id="stat-paid-value">0,00 €</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-summary-bar" id="progress-summary-bar">
+                        <div>
+                            <div class="prog-block-header">
+                                <span>Estado de recebimento</span>
+                                <span id="prog-paid-pct">0% recebido</span>
+                            </div>
+                            <div class="prog-track">
+                                <div class="prog-fill-paid" id="prog-bar-paid" style="width:0%"></div>
+                                <div class="prog-fill-unpaid" id="prog-bar-unpaid" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="prog-block-header">
+                                <span>Meta mensal de horas</span>
+                                <span id="prog-meta-label">Sem meta definida</span>
+                            </div>
+                            <div class="prog-track">
+                                <div class="prog-fill-meta" id="prog-bar-meta" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carrossel de Datas (após os totais no topo) -->
                     <div class="calendar-widget">
                         <div class="calendar-header">
                             <div class="calendar-month-nav">
-                                <button type="button" class="month-nav-btn" onclick="changeCarouselMonth(-1)" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
-                                <div class="calendar-month-label" id="calendar-month-label">Mês</div>
-                                <button type="button" class="month-nav-btn" onclick="changeCarouselMonth(1)" title="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button>
+                                <button type="button" class="month-nav-btn" onclick="changeCarouselMonth(-1)" title="Mês anterior">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <div class="calendar-month-label" id="calendar-month-label">Dezembro 2026</div>
+                                <button type="button" class="month-nav-btn" onclick="changeCarouselMonth(1)" title="Mês seguinte">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
                             </div>
                             <button type="button" class="btn-today" onclick="jumpToToday()">Hoje</button>
                         </div>
@@ -1059,17 +1145,17 @@
                         </div>
                     </div>
 
-                    <!-- Formulário Novo Registo -->
-                    <div class="card" id="registo-form-card">
+                    <!-- Formulário de Novo Registo -->
+                    <div class="card">
                         <form id="registo-form" onsubmit="handleSaveRegisto(event)">
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label for="reg-date">Data</label>
                                     <input type="date" id="reg-date" required onchange="onRegDateChange()">
                                 </div>
-                                <div class="form-group">
-                                    <label for="reg-title">Título / Local / Serviço</label>
-                                    <input type="text" id="reg-title" list="title-suggestions" placeholder="Ex: Serviço Urgência, Consulta..." required>
+                                <div class="form-group span-2">
+                                    <label for="reg-title">Descrição / Serviço / Turno</label>
+                                    <input type="text" id="reg-title" list="title-suggestions" placeholder="Ex.: Turno manhã, Consulta, Projeto..." required oninput="updateLivePreview()">
                                     <datalist id="title-suggestions"></datalist>
                                 </div>
                                 <div class="form-group">
@@ -1081,107 +1167,67 @@
                                     <input type="time" id="reg-end" required onchange="updateLivePreview()">
                                 </div>
                                 <div class="form-group">
-                                    <label for="reg-rate">Valor/Hora (€)</label>
-                                    <input type="number" id="reg-rate" step="0.01" min="0" placeholder="Ex: 15.00" required oninput="updateLivePreview()">
+                                    <label for="reg-rate">Valor / Hora (€)</label>
+                                    <input type="number" id="reg-rate" step="0.01" min="0" placeholder="15.00" required oninput="updateLivePreview()">
                                 </div>
                                 <div class="form-group">
                                     <label>Estado</label>
-                                    <label class="btn-pago-checkbox-wrapper" id="reg-pago-wrapper" for="reg-pago">
-                                        <input type="checkbox" id="reg-pago" onchange="togglePagoCheckboxVisual()">
+                                    <label class="btn-pago-checkbox-wrapper" id="reg-pago-wrapper" onclick="togglePagoCheckboxVisual()">
+                                        <input type="checkbox" id="reg-pago">
                                         <span class="custom-checkbox-box"></span>
                                         <span id="reg-pago-text">Por receber</span>
                                     </label>
                                 </div>
                                 <div class="form-group">
                                     <label>Acréscimo Extra</label>
-                                    <label class="btn-pago-checkbox-wrapper" id="reg-bonus-wrapper" for="reg-bonus-manual" title="Ativar/desativar acréscimo extra manual neste registo">
+                                    <label class="btn-pago-checkbox-wrapper" id="reg-bonus-wrapper" onclick="updateLivePreview()">
                                         <input type="checkbox" id="reg-bonus-manual" onchange="updateLivePreview()">
                                         <span class="custom-checkbox-box"></span>
                                         <span id="reg-bonus-text">Acréscimo</span>
                                     </label>
                                 </div>
                                 <div class="form-group span-2">
-                                    <button type="submit" id="btn-save-registo" class="btn-save"><i class="fa-solid fa-plus"></i> Guardar Registo</button>
+                                    <button type="submit" class="btn-save" id="btn-save-registo">
+                                        <i class="fa-solid fa-plus"></i> Guardar Registo
+                                    </button>
                                 </div>
                             </div>
 
+                            <div class="preset-pills">
+                                <span style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">Atalhos:</span>
+                                <button type="button" class="preset-pill" onclick="applyShiftPreset('08:00', '16:00')">08:00–16:00 (8h)</button>
+                                <button type="button" class="preset-pill" onclick="applyShiftPreset('09:00', '17:00')">09:00–17:00 (8h)</button>
+                                <button type="button" class="preset-pill" onclick="applyShiftPreset('09:00', '18:00')">09:00–18:00 (9h)</button>
+                                <button type="button" class="preset-pill" onclick="applyShiftPreset('20:00', '08:00')">20:00–08:00 (12h)</button>
+                            </div>
+
                             <div class="form-live-preview">
-                                <span id="preview-duration-text" style="color:var(--text-muted)">Duração: —</span>
+                                <span id="preview-duration-text" style="color:var(--text-muted);font-weight:600;">Duração: —</span>
                                 <span class="preview-calc-badge" id="preview-total-text">Total: 0,00 €</span>
                             </div>
 
                             <div class="surcharge-preview-box" id="surcharge-preview-box">
-                                <div id="surcharge-tags-container" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
-                                <div id="surcharge-calc-summary" style="font-size:0.78rem;color:var(--text-muted);"></div>
-                            </div>
-
-                            <div class="preset-pills" id="shift-presets">
-                                <span style="font-size:0.72rem;color:var(--text-muted);font-weight:600;margin-right:2px;">Turnos rápidos:</span>
-                                <button type="button" class="preset-pill" onclick="applyShiftPreset('08:00','16:00')">08h–16h</button>
-                                <button type="button" class="preset-pill" onclick="applyShiftPreset('16:00','00:00')">16h–00h</button>
-                                <button type="button" class="preset-pill" onclick="applyShiftPreset('00:00','08:00')">00h–08h</button>
-                                <button type="button" class="preset-pill" onclick="applyShiftPreset('08:30','17:00')">08h30–17h</button>
-                                <button type="button" class="preset-pill" onclick="applyShiftPreset('09:00','18:00')">09h–18h</button>
+                                <div id="surcharge-tags-container" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+                                <div id="surcharge-calc-summary" style="font-size:0.78rem;font-weight:600;"></div>
                             </div>
                         </form>
                     </div>
 
-                    <!-- KPIs -->
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-header"><span class="stat-title">Total Horas</span><i class="fa-regular fa-clock stat-icon"></i></div>
-                            <div class="stat-value" id="stat-total-hours">0h</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-header"><span class="stat-title">Valor Bruto</span><i class="fa-solid fa-coins stat-icon"></i></div>
-                            <div class="stat-value" id="stat-gross-value">0,00 €</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-header"><span class="stat-title">A Receber</span><i class="fa-solid fa-hourglass-half stat-icon" style="color:var(--warning)"></i></div>
-                            <div class="stat-value warning" id="stat-pending-value">0,00 €</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-header"><span class="stat-title">Recebido</span><i class="fa-solid fa-circle-check stat-icon" style="color:var(--secondary)"></i></div>
-                            <div class="stat-value success" id="stat-paid-value">0,00 €</div>
-                        </div>
-                    </div>
-
-                    <!-- Barra de Progresso -->
-                    <div class="progress-summary-bar">
-                        <div>
-                            <div class="prog-block-header">
-                                <span>Recebido vs. Por Receber</span>
-                                <span id="prog-paid-pct">0% recebido</span>
-                            </div>
-                            <div class="prog-track">
-                                <div class="prog-fill-paid" id="prog-bar-paid" style="width:0%"></div>
-                                <div class="prog-fill-unpaid" id="prog-bar-unpaid" style="width:0%"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div class="prog-block-header">
-                                <span>Meta Mensal de Horas</span>
-                                <span id="prog-meta-label">Sem meta definida</span>
-                            </div>
-                            <div class="prog-track">
-                                <div class="prog-fill-meta" id="prog-bar-meta" style="width:0%"></div>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Filtros -->
                     <div class="filters-bar">
-                        <input type="search" id="filter-search" class="search-full" placeholder="Pesquisar por título..." oninput="resetPageAndRender()">
-                        <select id="filter-month" onchange="resetPageAndRender()"><option value="">Todos os meses</option></select>
+                        <input type="search" id="filter-search" class="search-full" placeholder="Pesquisar por descrição ou serviço..." oninput="resetPageAndRender()">
+                        <select id="filter-month" onchange="resetPageAndRender()">
+                            <option value="">Todos os meses</option>
+                        </select>
                         <select id="filter-status" onchange="resetPageAndRender()">
                             <option value="">Todos os estados</option>
                             <option value="pago">Recebido</option>
                             <option value="pendente">Por receber</option>
                         </select>
                         <select id="filter-sort" onchange="resetPageAndRender()">
-                            <option value="date-desc">Data (Mais recente)</option>
-                            <option value="date-asc">Data (Mais antiga)</option>
-                            <option value="value-desc">Valor (Maior)</option>
+                            <option value="date-desc">Data (mais recente)</option>
+                            <option value="date-asc">Data (mais antiga)</option>
+                            <option value="value-desc">Valor (maior)</option>
                         </select>
                     </div>
 
@@ -1191,7 +1237,7 @@
                             <thead>
                                 <tr>
                                     <th>Data</th>
-                                    <th>Título</th>
+                                    <th>Descrição</th>
                                     <th>Início</th>
                                     <th>Fim</th>
                                     <th>Duração</th>
@@ -1205,136 +1251,234 @@
                         </table>
                     </div>
 
+                    <!-- Paginação -->
                     <div class="pagination-bar">
-                        <button type="button" class="page-btn" id="btn-prev-page" onclick="changePage(-1)">Anterior</button>
+                        <button type="button" class="page-btn" id="btn-prev-page" onclick="changePage(-1)">
+                            <i class="fa-solid fa-chevron-left"></i> Anterior
+                        </button>
                         <span id="pagination-info">Página 1 de 1</span>
-                        <button type="button" class="page-btn" id="btn-next-page" onclick="changePage(1)">Seguinte</button>
+                        <button type="button" class="page-btn" id="btn-next-page" onclick="changePage(1)">
+                            Seguinte <i class="fa-solid fa-chevron-right"></i>
+                        </button>
                     </div>
                 </section>
 
-                <!-- ================= ABA 2: FINANÇAS ================= -->
+                <!-- TAB 2: FINANÇAS -->
                 <section id="tab-financas" class="section-container">
                     <div class="page-header">
-                        <h1 class="page-title">Finanças & Impostos</h1>
-                        <div class="header-actions">
-                            <button type="button" class="btn-icon" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
-                            <button type="button" class="btn-icon" onclick="syncData()"><i class="fa-solid fa-rotate"></i> Sincronizar</button>
-                        </div>
+                        <h1 class="page-title">Finanças & Despesas</h1>
                     </div>
 
-                    <div class="stats-grid">
-                        <div class="stat-card"><div class="stat-header"><span class="stat-title">Receita Bruta</span><i class="fa-solid fa-sack-dollar stat-icon"></i></div><div class="stat-value" id="fin-gross">0,00 €</div></div>
-                        <div class="stat-card"><div class="stat-header"><span class="stat-title">Seg. Social</span><i class="fa-solid fa-shield-halved stat-icon" style="color:var(--warning)"></i></div><div class="stat-value warning" id="fin-ss">0,00 €</div></div>
-                        <div class="stat-card"><div class="stat-header"><span class="stat-title">Retenção IRS</span><i class="fa-solid fa-landmark stat-icon" style="color:var(--warning)"></i></div><div class="stat-value warning" id="fin-irs">0,00 €</div></div>
-                        <div class="stat-card"><div class="stat-header"><span class="stat-title">Despesas</span><i class="fa-solid fa-receipt stat-icon" style="color:var(--danger)"></i></div><div class="stat-value danger" id="fin-expenses">0,00 €</div></div>
-                        <div class="stat-card"><div class="stat-header"><span class="stat-title">Líquido Final</span><i class="fa-solid fa-piggy-bank stat-icon" style="color:var(--secondary)"></i></div><div class="stat-value success" id="fin-net">0,00 €</div></div>
-                    </div>
-
-                    <div class="finances-accordion collapsed" id="tax-accordion">
-                        <div class="finances-accordion-header" onclick="toggleAccordion('tax-accordion')">
-                            <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:0.95rem;"><i class="fa-solid fa-percent" style="color:var(--primary)"></i><span>Configuração de Taxas e Impostos</span></div>
-                            <i class="fa-solid fa-chevron-down" id="tax-chevron"></i>
+                    <div class="finances-accordion collapsed" id="accordion-taxes">
+                        <div class="finances-accordion-header" onclick="toggleAccordion('accordion-taxes')">
+                            <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:0.95rem;">
+                                <i class="fa-solid fa-percent" style="color:var(--primary)"></i>
+                                <span>Impostos & Retenções (Segurança Social / IRS)</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-down" style="color:var(--text-muted)"></i>
                         </div>
                         <div class="finances-accordion-content">
-                            <div class="form-grid" style="margin-top:14px;">
-                                <div class="form-group"><label for="tax-ss-rate">Segurança Social (%)</label><input type="number" id="tax-ss-rate" step="0.1" min="0" max="100" value="21.4"></div>
-                                <div class="form-group"><label for="tax-irs-rate">Retenção IRS (%)</label><input type="number" id="tax-irs-rate" step="0.1" min="0" max="100" value="0"></div>
-                                <div class="form-group"><label for="tax-ss-scope">Incidência SS</label><select id="tax-ss-scope"><option value="all">Todos os registos</option><option value="paid">Apenas recebidos</option></select></div>
-                                <div class="form-group"><label for="tax-irs-scope">Incidência IRS</label><select id="tax-irs-scope"><option value="all">Todos os registos</option><option value="paid">Apenas recebidos</option></select></div>
-                                <div class="form-group span-2"><button type="button" class="btn-save" onclick="saveTaxSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Taxas</button></div>
+                            <div class="form-grid" style="margin-top:12px;">
+                                <div class="form-group">
+                                    <label for="tax-ss-rate">Segurança Social (%)</label>
+                                    <input type="number" id="tax-ss-rate" step="0.1" min="0" max="100" value="21.4">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tax-ss-scope">Base Segurança Social</label>
+                                    <select id="tax-ss-scope">
+                                        <option value="all">Sobre todo o bruto</option>
+                                        <option value="paid">Apenas sobre recebido</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tax-irs-rate">Retenção IRS (%)</label>
+                                    <input type="number" id="tax-irs-rate" step="0.1" min="0" max="100" value="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="tax-irs-scope">Base IRS</label>
+                                    <select id="tax-irs-scope">
+                                        <option value="all">Sobre todo o bruto</option>
+                                        <option value="paid">Apenas sobre recebido</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;max-width:240px;">
+                                <button type="button" class="btn-save" onclick="saveTaxSettings()">
+                                    <i class="fa-solid fa-check"></i> Guardar Taxas
+                                </button>
                             </div>
                         </div>
                     </div>
 
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header"><span class="stat-title">Bruto Total</span><i class="fa-solid fa-sack-dollar stat-icon"></i></div>
+                            <div class="stat-value" id="fin-gross">0,00 €</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header"><span class="stat-title">Seg. Social</span><i class="fa-solid fa-shield-halved stat-icon" style="color:var(--warning)"></i></div>
+                            <div class="stat-value warning" id="fin-ss">0,00 €</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header"><span class="stat-title">IRS</span><i class="fa-solid fa-landmark stat-icon" style="color:var(--warning)"></i></div>
+                            <div class="stat-value warning" id="fin-irs">0,00 €</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header"><span class="stat-title">Despesas</span><i class="fa-solid fa-receipt stat-icon" style="color:var(--danger)"></i></div>
+                            <div class="stat-value danger" id="fin-expenses">0,00 €</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header"><span class="stat-title">Líquido Estimado</span><i class="fa-solid fa-wallet stat-icon" style="color:var(--secondary)"></i></div>
+                            <div class="stat-value success" id="fin-net">0,00 €</div>
+                        </div>
+                    </div>
+
                     <div class="card">
-                        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Nova Despesa</h3>
                         <form id="despesa-form" onsubmit="handleSaveDespesa(event)">
                             <div class="form-grid">
-                                <div class="form-group"><label for="desp-date">Data</label><input type="date" id="desp-date" required></div>
-                                <div class="form-group"><label for="desp-title">Descrição</label><input type="text" id="desp-title" placeholder="Ex: Combustível, Material..." required></div>
-                                <div class="form-group"><label for="desp-category">Categoria</label><select id="desp-category"><option value="Transporte">Transporte</option><option value="Alimentação">Alimentação</option><option value="Equipamento">Equipamento</option><option value="Formação">Formação</option><option value="Outros">Outros</option></select></div>
-                                <div class="form-group"><label for="desp-amount">Valor (€)</label><input type="number" id="desp-amount" step="0.01" min="0.01" placeholder="0.00" required></div>
-                                <div class="form-group span-2"><button type="submit" id="btn-save-despesa" class="btn-save btn-danger-style"><i class="fa-solid fa-plus"></i> Registar Despesa</button></div>
+                                <div class="form-group">
+                                    <label for="desp-date">Data</label>
+                                    <input type="date" id="desp-date" required>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="desp-title">Descrição da Despesa</label>
+                                    <input type="text" id="desp-title" placeholder="Ex.: Portagens, Combustível, Material..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="desp-category">Categoria</label>
+                                    <select id="desp-category">
+                                        <option value="Transportes">Transportes</option>
+                                        <option value="Alimentação">Alimentação</option>
+                                        <option value="Material">Material</option>
+                                        <option value="Formação">Formação</option>
+                                        <option value="Outros">Outros</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="desp-amount">Valor (€)</label>
+                                    <input type="number" id="desp-amount" step="0.01" min="0" placeholder="0.00" required>
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn-save btn-danger-style">
+                                        <i class="fa-solid fa-minus"></i> Registar Despesa
+                                    </button>
+                                </div>
                             </div>
                         </form>
                     </div>
 
                     <div class="table-container">
                         <table>
-                            <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th style="text-align:right">Ações</th></tr></thead>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th>Categoria</th>
+                                    <th>Valor</th>
+                                    <th style="text-align:right">Ações</th>
+                                </tr>
+                            </thead>
                             <tbody id="despesas-tbody"></tbody>
                         </table>
                     </div>
                 </section>
 
-                <!-- ================= ABA 3: AGENDA ================= -->
+                <!-- TAB 3: AGENDA -->
                 <section id="tab-agenda" class="section-container">
                     <div class="page-header">
                         <h1 class="page-title">Agenda & Compromissos</h1>
-                        <div class="header-actions">
-                            <button type="button" class="btn-icon" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
-                            <button type="button" class="btn-icon" onclick="syncData()"><i class="fa-solid fa-rotate"></i> Sincronizar</button>
-                        </div>
                     </div>
 
                     <div class="card">
-                        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Novo Compromisso</h3>
                         <form id="agenda-form" onsubmit="handleSaveAgenda(event)">
                             <div class="form-grid">
-                                <div class="form-group"><label for="ag-date">Data</label><input type="date" id="ag-date" required></div>
-                                <div class="form-group"><label for="ag-title">Título / Evento</label><input type="text" id="ag-title" placeholder="Ex: Reunião, Escala..." required></div>
-                                <div class="form-group"><label for="ag-start">Hora Início</label><input type="time" id="ag-start" required></div>
-                                <div class="form-group"><label for="ag-end">Hora Fim</label><input type="time" id="ag-end" required></div>
-                                <div class="form-group span-2"><label for="ag-notes">Notas</label><input type="text" id="ag-notes" placeholder="Detalhes adicionais..."></div>
-                                <div class="form-group span-2"><button type="submit" id="btn-save-agenda" class="btn-save"><i class="fa-solid fa-calendar-plus"></i> Guardar Compromisso</button></div>
+                                <div class="form-group">
+                                    <label for="ag-date">Data</label>
+                                    <input type="date" id="ag-date" required>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="ag-title">Compromisso / Reunião / Escala</label>
+                                    <input type="text" id="ag-title" placeholder="Ex.: Reunião clínica, Escala hospitalar..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ag-start">Início</label>
+                                    <input type="time" id="ag-start" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ag-end">Fim</label>
+                                    <input type="time" id="ag-end" required>
+                                </div>
+                                <div class="form-group span-2">
+                                    <label for="ag-notes">Notas</label>
+                                    <input type="text" id="ag-notes" placeholder="Detalhes adicionais (opcional)">
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn-save btn-success-style">
+                                        <i class="fa-solid fa-calendar-plus"></i> Guardar na Agenda
+                                    </button>
+                                </div>
                             </div>
                         </form>
                     </div>
 
                     <div class="table-container">
                         <table>
-                            <thead><tr><th>Data</th><th>Evento</th><th>Horário</th><th>Notas</th><th style="text-align:right">Ações</th></tr></thead>
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Compromisso</th>
+                                    <th>Horário</th>
+                                    <th>Notas</th>
+                                    <th style="text-align:right">Ações</th>
+                                </tr>
+                            </thead>
                             <tbody id="agenda-tbody"></tbody>
                         </table>
                     </div>
                 </section>
 
-                <!-- ================= ABA 4: ESTATÍSTICAS ================= -->
+                <!-- TAB 4: ESTATÍSTICAS -->
                 <section id="tab-estatisticas" class="section-container">
                     <div class="page-header">
-                        <h1 class="page-title">Estatísticas & Análise</h1>
-                        <div class="header-actions">
-                            <button type="button" class="btn-icon" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
-                            <button type="button" class="btn-icon" onclick="syncData()"><i class="fa-solid fa-rotate"></i> Sincronizar</button>
-                        </div>
+                        <h1 class="page-title">Estatísticas</h1>
                     </div>
                     <div class="charts-grid">
-                        <div class="chart-card"><div class="chart-title">Horas por Mês</div><div class="chart-canvas-wrapper"><canvas id="chart-hours-month"></canvas></div></div>
-                        <div class="chart-card"><div class="chart-title">Faturação Mensal (€)</div><div class="chart-canvas-wrapper"><canvas id="chart-earnings-month"></canvas></div></div>
-                        <div class="chart-card"><div class="chart-title">Recebido vs. Por Receber</div><div class="chart-canvas-wrapper"><canvas id="chart-paid-status"></canvas></div></div>
-                        <div class="chart-card"><div class="chart-title">Top Títulos / Serviços (Horas)</div><div class="chart-canvas-wrapper"><canvas id="chart-top-titles"></canvas></div></div>
+                        <div class="chart-card">
+                            <div class="chart-title">Horas por Mês</div>
+                            <div class="chart-canvas-wrapper"><canvas id="chart-hours-month"></canvas></div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-title">Faturação por Mês (€)</div>
+                            <div class="chart-canvas-wrapper"><canvas id="chart-earnings-month"></canvas></div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-title">Recebido vs. Por Receber</div>
+                            <div class="chart-canvas-wrapper"><canvas id="chart-paid-status"></canvas></div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-title">Top Serviços / Turnos (Horas)</div>
+                            <div class="chart-canvas-wrapper"><canvas id="chart-top-titles"></canvas></div>
+                        </div>
                     </div>
                 </section>
 
-                <!-- ================= ABA 5: EXPORTAR ================= -->
+                <!-- TAB 5: EXPORTAR -->
                 <section id="tab-exportar" class="section-container">
                     <div class="page-header">
-                        <h1 class="page-title">Exportar Relatórios & Dados</h1>
-                        <div class="header-actions">
-                            <button type="button" class="btn-icon" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
-                            <button type="button" class="btn-icon" onclick="syncData()"><i class="fa-solid fa-rotate"></i> Sincronizar</button>
-                        </div>
+                        <h1 class="page-title">Exportar Dados</h1>
                     </div>
 
                     <div class="pdf-config-card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                            <div style="font-weight:700;font-size:0.98rem;"><i class="fa-solid fa-sliders" style="color:var(--primary);margin-right:6px;"></i>Opções do Relatório PDF</div>
-                            <span style="font-size:0.78rem;color:var(--text-muted);">Personalize o período, filtro e secções incluídas</span>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                            <div style="font-weight:700;font-size:0.95rem;">
+                                <i class="fa-solid fa-sliders" style="color:var(--primary)"></i> Opções do Relatório PDF
+                            </div>
+                            <span style="font-size:0.76rem;color:var(--text-muted);">Personalize período e secções incluídas</span>
                         </div>
 
                         <div class="pdf-config-grid">
                             <div class="form-group">
-                                <label for="pdf-period-mode">Período do Relatório</label>
+                                <label for="pdf-period-mode">Período</label>
                                 <select id="pdf-period-mode" onchange="updatePdfPreviewSummary()">
                                     <option value="all">Todos os registos</option>
                                     <option value="month">Mês específico</option>
@@ -1342,296 +1486,463 @@
                                 </select>
                             </div>
                             <div class="form-group" id="pdf-month-group" style="display:none;">
-                                <label for="pdf-month-select">Selecionar Mês</label>
+                                <label for="pdf-month-select">Mês</label>
                                 <select id="pdf-month-select" onchange="updatePdfPreviewSummary()"></select>
                             </div>
                             <div class="form-group" id="pdf-start-group" style="display:none;">
-                                <label for="pdf-start-date">Data Inicial</label>
+                                <label for="pdf-start-date">Data Início</label>
                                 <input type="date" id="pdf-start-date" onchange="updatePdfPreviewSummary()">
                             </div>
                             <div class="form-group" id="pdf-end-group" style="display:none;">
-                                <label for="pdf-end-date">Data Final</label>
+                                <label for="pdf-end-date">Data Fim</label>
                                 <input type="date" id="pdf-end-date" onchange="updatePdfPreviewSummary()">
                             </div>
                             <div class="form-group">
                                 <label for="pdf-status-filter">Estado de Pagamento</label>
                                 <select id="pdf-status-filter" onchange="updatePdfPreviewSummary()">
-                                    <option value="all">Todos (Recebidos + Por receber)</option>
-                                    <option value="paid">Apenas Recebidos</option>
-                                    <option value="pending">Apenas Por Receber</option>
+                                    <option value="all">Todos</option>
+                                    <option value="paid">Apenas Recebido</option>
+                                    <option value="pending">Apenas Por receber</option>
                                 </select>
                             </div>
                         </div>
 
-                        <div style="margin-top:12px;">
-                            <label>Secções a incluir no PDF</label>
-                            <div class="pdf-check-group">
-                                <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-kpis" checked onchange="updatePdfPreviewSummary()"> Resumo / KPIs</label>
-                                <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-registos" checked onchange="updatePdfPreviewSummary()"> Tabela de Registos</label>
-                                <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-financas" checked onchange="updatePdfPreviewSummary()"> Resumo Financeiro e Impostos</label>
-                                <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-despesas" checked onchange="updatePdfPreviewSummary()"> Tabela de Despesas</label>
-                                <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-agenda" onchange="updatePdfPreviewSummary()"> Compromissos da Agenda</label>
-                            </div>
+                        <div class="pdf-check-group">
+                            <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-kpis" checked> Resumo & KPIs</label>
+                            <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-registos" checked> Tabela de Registos</label>
+                            <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-financas" checked> Resumo Financeiro</label>
+                            <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-despesas"> Tabela de Despesas</label>
+                            <label class="pdf-check-pill"><input type="checkbox" id="pdf-inc-agenda"> Agenda</label>
                         </div>
 
-                        <div class="pdf-summary-strip" id="pdf-preview-summary">
-                            <span>A calcular resumo...</span>
-                        </div>
+                        <div class="pdf-summary-strip" id="pdf-preview-summary"></div>
                     </div>
 
                     <div class="export-grid">
                         <div class="export-card">
-                            <div><div class="export-icon" style="background:rgba(255,59,48,0.12);color:var(--danger)"><i class="fa-solid fa-file-pdf"></i></div><div class="export-title">Relatório PDF</div><div class="export-desc">Gera um documento PDF estruturado com os filtros e secções escolhidas acima.</div></div>
-                            <button type="button" class="btn-save btn-danger-style" onclick="exportPDF()"><i class="fa-solid fa-download"></i> Gerar PDF</button>
+                            <div>
+                                <div class="export-icon" style="background:rgba(255,59,48,0.12);color:var(--danger)"><i class="fa-solid fa-file-pdf"></i></div>
+                                <div class="export-title">Relatório PDF</div>
+                                <div class="export-desc">Documento formatado com totais, tabelas e impostos prontos a partilhar ou imprimir.</div>
+                            </div>
+                            <button type="button" class="btn-save btn-danger-style" onclick="exportPDF()">
+                                <i class="fa-solid fa-download"></i> Gerar PDF
+                            </button>
                         </div>
                         <div class="export-card">
-                            <div><div class="export-icon" style="background:rgba(52,199,89,0.12);color:var(--secondary)"><i class="fa-solid fa-file-csv"></i></div><div class="export-title">Exportar CSV</div><div class="export-desc">Descarrega os registos filtrados em formato CSV compatível com Excel e Google Sheets.</div></div>
-                            <button type="button" class="btn-save btn-success-style" onclick="exportCSV()"><i class="fa-solid fa-file-arrow-down"></i> Descarregar CSV</button>
+                            <div>
+                                <div class="export-icon" style="background:rgba(52,199,89,0.12);color:var(--secondary)"><i class="fa-solid fa-file-csv"></i></div>
+                                <div class="export-title">Folha CSV</div>
+                                <div class="export-desc">Exportação compatível com Excel e Google Sheets com separador ponto e vírgula.</div>
+                            </div>
+                            <button type="button" class="btn-save btn-success-style" onclick="exportCSV()">
+                                <i class="fa-solid fa-download"></i> Exportar CSV
+                            </button>
                         </div>
                         <div class="export-card">
-                            <div><div class="export-icon" style="background:var(--primary-light);color:var(--primary)"><i class="fa-solid fa-database"></i></div><div class="export-title">Backup JSON</div><div class="export-desc">Guarda uma cópia de segurança completa de todos os registos, despesas, agenda e definições.</div></div>
-                            <button type="button" class="btn-save" onclick="exportJSON()"><i class="fa-solid fa-cloud-arrow-down"></i> Guardar Backup</button>
+                            <div>
+                                <div class="export-icon" style="background:var(--primary-light);color:var(--primary)"><i class="fa-solid fa-code"></i></div>
+                                <div class="export-title">Backup JSON</div>
+                                <div class="export-desc">Cópia de segurança completa com registos, despesas, agenda e definições.</div>
+                            </div>
+                            <button type="button" class="btn-save" onclick="exportJSON()">
+                                <i class="fa-solid fa-download"></i> Guardar JSON
+                            </button>
                         </div>
                     </div>
                 </section>
 
-                <!-- ================= ABA 6: CONFIGURAÇÕES ================= -->
+                <!-- TAB 6: CONFIGURAÇÕES -->
                 <section id="tab-config" class="section-container">
                     <div class="page-header">
                         <h1 class="page-title">Configurações</h1>
-                        <div class="header-actions">
-                            <button type="button" class="btn-icon" onclick="toggleTheme()"><i class="fa-solid fa-circle-half-stroke"></i> Tema</button>
-                            <button type="button" class="btn-icon" onclick="syncData()"><i class="fa-solid fa-rotate"></i> Sincronizar</button>
-                        </div>
                     </div>
 
                     <div class="card">
-                        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Preferências & Integração</h3>
+                        <h3 style="font-size:1rem;margin-bottom:14px;">Preferências Gerais & Ligação</h3>
                         <div class="form-grid">
-                            <div class="form-group"><label for="cfg-app-name">Nome da Aplicação</label><input type="text" id="cfg-app-name" placeholder="Gestão de Horas"></div>
-                            <div class="form-group"><label for="cfg-default-rate">Valor/Hora Padrão (€)</label><input type="number" id="cfg-default-rate" step="0.01" min="0" placeholder="15.00"></div>
-                            <div class="form-group"><label for="cfg-meta-hours">Meta Mensal de Horas (opcional)</label><input type="number" id="cfg-meta-hours" step="1" min="0" placeholder="Ex: 160"></div>
-                            <div class="form-group"><label for="cfg-theme-style">Estilo Visual</label><select id="cfg-theme-style"><option value="tema-macos">macOS Clean</option><option value="tema-minimal">Minimalista</option><option value="tema-rustico">Rústico</option><option value="tema-vibrante">Vibrante</option></select></div>
-                            <div class="form-group"><label for="cfg-pin">PIN de Acesso (4 dígitos)</label><input type="password" id="cfg-pin" maxlength="4" pattern="\d{4}" placeholder="••••"></div>
-                            <div class="form-group span-2"><label for="cfg-script-url">URL do Web App (Google Apps Script)</label><input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+                            <div class="form-group">
+                                <label for="cfg-app-name">Nome da Aplicação</label>
+                                <input type="text" id="cfg-app-name" placeholder="Gestão de Horas">
+                            </div>
+                            <div class="form-group">
+                                <label for="cfg-default-rate">Valor / Hora Padrão (€)</label>
+                                <input type="number" id="cfg-default-rate" step="0.01" min="0" placeholder="15.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="cfg-meta-hours">Meta Mensal de Horas (opcional)</label>
+                                <input type="number" id="cfg-meta-hours" step="1" min="0" placeholder="Ex.: 160">
+                            </div>
+                            <div class="form-group">
+                                <label for="cfg-theme-style">Estilo Visual</label>
+                                <select id="cfg-theme-style">
+                                    <option value="tema-macos">macOS Clássico</option>
+                                    <option value="tema-minimal">Minimalista</option>
+                                    <option value="tema-rustico">Rústico</option>
+                                    <option value="tema-vibrante">Vibrante</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cfg-pin">Novo PIN (4 dígitos)</label>
+                                <input type="password" id="cfg-pin" maxlength="4" pattern="\d{4}" inputmode="numeric" placeholder="Manter atual">
+                            </div>
+                            <div class="form-group span-2">
+                                <label for="cfg-script-url">URL do Web App (Google Apps Script)</label>
+                                <input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec">
+                            </div>
                         </div>
                     </div>
 
                     <div class="card">
-                        <h3 style="font-size:1rem;font-weight:700;margin-bottom:6px;"><i class="fa-solid fa-bolt" style="color:var(--warning);margin-right:6px;"></i>Acréscimos / Majorações Automáticas</h3>
-                        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">Configure majorações percentuais (%) ou valor fixo por hora (€/h) para feriados, fins de semana, horário noturno ou acréscimo manual.</p>
-
-                        <div style="margin-bottom:14px;padding:12px;background:var(--bg-color);border:1px solid var(--border-light);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-                            <div>
-                                <div style="font-weight:700;font-size:0.86rem;">Modo de Cumulação quando várias regras se aplicam</div>
-                                <div style="font-size:0.75rem;color:var(--text-muted);">Ex.: feriado que também é domingo ou turno noturno.</div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                            <h3 style="font-size:1rem;margin:0;"><i class="fa-solid fa-bolt" style="color:var(--warning)"></i> Regras de Acréscimos / Majorações</h3>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <label for="bonus-stack-mode" style="margin:0;">Cumulação:</label>
+                                <select id="bonus-stack-mode" style="width:auto;min-height:36px;padding:6px 10px;font-size:0.82rem;">
+                                    <option value="sum">Somar acréscimos aplicáveis</option>
+                                    <option value="max">Aplicar apenas o maior acréscimo</option>
+                                </select>
                             </div>
-                            <select id="bonus-stack-mode" style="max-width:230px;">
-                                <option value="sum">Somar todos os acréscimos ativos</option>
-                                <option value="max">Aplicar apenas o maior acréscimo</option>
-                            </select>
                         </div>
 
-                        <!-- 1. Feriados -->
                         <div class="surcharge-rule-card">
                             <div class="surcharge-rule-header">
-                                <div class="surcharge-rule-title"><i class="fa-solid fa-calendar-star" style="color:var(--danger)"></i> Feriados Nacionais (Portugal)</div>
-                                <label class="surcharge-toggle-label"><input type="checkbox" id="bonus-holiday-enabled"> Ativo</label>
+                                <span class="surcharge-rule-title"><i class="fa-solid fa-calendar-star" style="color:var(--danger)"></i> Feriados (Portugal + Personalizados)</span>
+                                <label class="surcharge-toggle-label">
+                                    <input type="checkbox" id="bonus-holiday-enabled"> Ativo
+                                </label>
                             </div>
                             <div class="surcharge-fields-grid">
-                                <div class="form-group"><label for="bonus-holiday-type">Tipo</label><select id="bonus-holiday-type"><option value="percent">Percentagem (%)</option><option value="fixed">Valor fixo (€/h)</option></select></div>
-                                <div class="form-group"><label for="bonus-holiday-value">Valor</label><input type="number" id="bonus-holiday-value" step="0.5" min="0" placeholder="Ex: 50"></div>
-                                <div class="form-group"><label for="bonus-holiday-year">Ano dos Feriados</label><input type="number" id="bonus-holiday-year" step="1" min="2020" max="2099" placeholder="2026"></div>
+                                <div class="form-group">
+                                    <label for="bonus-holiday-type">Tipo</label>
+                                    <select id="bonus-holiday-type">
+                                        <option value="percent">Percentagem (%)</option>
+                                        <option value="fixed">Valor fixo / hora (€)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-holiday-value">Valor</label>
+                                    <input type="number" id="bonus-holiday-value" step="0.5" min="0" value="50">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-holiday-year">Ano de referência</label>
+                                    <input type="number" id="bonus-holiday-year" min="2020" max="2040" value="2026">
+                                </div>
                             </div>
-                            <div class="surcharge-note">Inclui feriados fixos e móveis de Portugal (Páscoa, Sexta-Feira Santa, Corpo de Deus) calculados automaticamente para o ano indicado.</div>
                         </div>
 
-                        <!-- 2. Fins de Semana -->
                         <div class="surcharge-rule-card">
                             <div class="surcharge-rule-header">
-                                <div class="surcharge-rule-title"><i class="fa-solid fa-umbrella-beach" style="color:var(--primary)"></i> Fins de Semana</div>
-                                <label class="surcharge-toggle-label"><input type="checkbox" id="bonus-weekend-enabled"> Ativo</label>
+                                <span class="surcharge-rule-title"><i class="fa-solid fa-sun" style="color:var(--warning)"></i> Fim de Semana</span>
+                                <label class="surcharge-toggle-label">
+                                    <input type="checkbox" id="bonus-weekend-enabled"> Ativo
+                                </label>
                             </div>
                             <div class="surcharge-fields-grid">
-                                <div class="form-group"><label for="bonus-weekend-days">Dias</label><select id="bonus-weekend-days"><option value="sun">Apenas Domingo</option><option value="sat_sun">Sábado e Domingo</option></select></div>
-                                <div class="form-group"><label for="bonus-weekend-type">Tipo</label><select id="bonus-weekend-type"><option value="percent">Percentagem (%)</option><option value="fixed">Valor fixo (€/h)</option></select></div>
-                                <div class="form-group"><label for="bonus-weekend-value">Valor</label><input type="number" id="bonus-weekend-value" step="0.5" min="0" placeholder="Ex: 25"></div>
+                                <div class="form-group">
+                                    <label for="bonus-weekend-days">Dias</label>
+                                    <select id="bonus-weekend-days">
+                                        <option value="sun">Apenas Domingo</option>
+                                        <option value="sat_sun">Sábado e Domingo</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-weekend-type">Tipo</label>
+                                    <select id="bonus-weekend-type">
+                                        <option value="percent">Percentagem (%)</option>
+                                        <option value="fixed">Valor fixo / hora (€)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-weekend-value">Valor</label>
+                                    <input type="number" id="bonus-weekend-value" step="0.5" min="0" value="25">
+                                </div>
                             </div>
                         </div>
 
-                        <!-- 3. Horário Noturno -->
                         <div class="surcharge-rule-card">
                             <div class="surcharge-rule-header">
-                                <div class="surcharge-rule-title"><i class="fa-solid fa-moon" style="color:#6366F1"></i> Horário Noturno</div>
-                                <label class="surcharge-toggle-label"><input type="checkbox" id="bonus-night-enabled"> Ativo</label>
+                                <span class="surcharge-rule-title"><i class="fa-solid fa-moon" style="color:var(--primary)"></i> Horário Noturno</span>
+                                <label class="surcharge-toggle-label">
+                                    <input type="checkbox" id="bonus-night-enabled"> Ativo
+                                </label>
                             </div>
                             <div class="surcharge-fields-grid">
-                                <div class="form-group"><label for="bonus-night-start">Início Noite</label><input type="time" id="bonus-night-start" value="20:00"></div>
-                                <div class="form-group"><label for="bonus-night-end">Fim Noite</label><input type="time" id="bonus-night-end" value="08:00"></div>
-                                <div class="form-group"><label for="bonus-night-type">Tipo</label><select id="bonus-night-type"><option value="percent">Percentagem (%)</option><option value="fixed">Valor fixo (€/h)</option></select></div>
-                                <div class="form-group"><label for="bonus-night-value">Valor</label><input type="number" id="bonus-night-value" step="0.5" min="0" placeholder="Ex: 25"></div>
+                                <div class="form-group">
+                                    <label for="bonus-night-start">Início noite</label>
+                                    <input type="time" id="bonus-night-start" value="20:00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-night-end">Fim noite</label>
+                                    <input type="time" id="bonus-night-end" value="08:00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-night-type">Tipo</label>
+                                    <select id="bonus-night-type">
+                                        <option value="percent">Percentagem (%)</option>
+                                        <option value="fixed">Valor fixo / hora (€)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-night-value">Valor</label>
+                                    <input type="number" id="bonus-night-value" step="0.5" min="0" value="25">
+                                </div>
                             </div>
-                            <div class="surcharge-note">Aplica-se às horas do turno que caem dentro da janela noturna (suporta passagem da meia-noite, ex.: 20:00 às 08:00).</div>
                         </div>
 
-                        <!-- 4. Acréscimo Extra Manual -->
-                        <div class="surcharge-rule-card" style="margin-bottom:0;">
+                        <div class="surcharge-rule-card">
                             <div class="surcharge-rule-header">
-                                <div class="surcharge-rule-title"><i class="fa-solid fa-star" style="color:var(--warning)"></i> Acréscimo Extra Manual</div>
-                                <label class="surcharge-toggle-label"><input type="checkbox" id="bonus-manual-enabled"> Ativo</label>
+                                <span class="surcharge-rule-title"><i class="fa-solid fa-tag" style="color:var(--secondary)"></i> Acréscimo Manual (por registo)</span>
+                                <label class="surcharge-toggle-label">
+                                    <input type="checkbox" id="bonus-manual-enabled"> Ativo
+                                </label>
                             </div>
                             <div class="surcharge-fields-grid">
-                                <div class="form-group"><label for="bonus-manual-type">Tipo</label><select id="bonus-manual-type"><option value="percent">Percentagem (%)</option><option value="fixed">Valor fixo (€/h)</option></select></div>
-                                <div class="form-group"><label for="bonus-manual-value">Valor</label><input type="number" id="bonus-manual-value" step="0.5" min="0" placeholder="Ex: 15"></div>
+                                <div class="form-group">
+                                    <label for="bonus-manual-type">Tipo</label>
+                                    <select id="bonus-manual-type">
+                                        <option value="percent">Percentagem (%)</option>
+                                        <option value="fixed">Valor fixo / hora (€)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bonus-manual-value">Valor</label>
+                                    <input type="number" id="bonus-manual-value" step="0.5" min="0" value="15">
+                                </div>
                             </div>
-                            <div class="surcharge-note">Pode ser ativado/desativado registo a registo diretamente na checkbox «Acréscimo» do formulário.</div>
+                            <div class="surcharge-note">Aplica-se quando o interruptor «Acréscimo» está marcado no registo.</div>
                         </div>
-                    </div>
-
-                    <div style="margin-bottom:16px;">
-                        <button type="button" class="btn-save" onclick="saveSettings()"><i class="fa-solid fa-check"></i> Guardar Todas as Configurações</button>
                     </div>
 
                     <div class="card">
-                        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;">Feriados Personalizados</h3>
+                        <h3 style="font-size:1rem;margin-bottom:12px;">Feriados Personalizados</h3>
                         <div class="form-grid" style="margin-bottom:14px;">
-                            <div class="form-group"><label for="holiday-date">Data</label><input type="date" id="holiday-date"></div>
-                            <div class="form-group"><label for="holiday-name">Nome do Feriado</label><input type="text" id="holiday-name" placeholder="Ex: Feriado Municipal"></div>
-                            <div class="form-group"><label for="holiday-color">Cor</label><input type="color" id="holiday-color" value="#FF3B30"></div>
-                            <div class="form-group"><button type="button" class="btn-save" onclick="addHoliday()"><i class="fa-solid fa-plus"></i> Adicionar</button></div>
+                            <div class="form-group">
+                                <label for="holiday-date">Data</label>
+                                <input type="date" id="holiday-date">
+                            </div>
+                            <div class="form-group span-2">
+                                <label for="holiday-name">Designação</label>
+                                <input type="text" id="holiday-name" placeholder="Ex.: Feriado Municipal">
+                            </div>
+                            <div class="form-group">
+                                <label for="holiday-color">Cor</label>
+                                <input type="color" id="holiday-color" value="#FF3B30">
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn-save" onclick="addHoliday()">
+                                    <i class="fa-solid fa-plus"></i> Adicionar Feriado
+                                </button>
+                            </div>
                         </div>
+
                         <div class="table-container">
                             <table>
-                                <thead><tr><th>Data</th><th>Nome</th><th>Cor</th><th style="text-align:right">Ações</th></tr></thead>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Designação</th>
+                                        <th>Cor</th>
+                                        <th style="text-align:right">Ação</th>
+                                    </tr>
+                                </thead>
                                 <tbody id="holidays-tbody"></tbody>
                             </table>
                         </div>
                     </div>
+
+                    <div style="max-width:280px;">
+                        <button type="button" class="btn-save btn-success-style" onclick="saveSettings()">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Todas as Configurações
+                        </button>
+                    </div>
                 </section>
-            </div>
+            </main>
         </div>
 
-        <!-- FAB Flutuante Mobile -->
-        <button type="button" class="mobile-fab" id="mobile-fab" onclick="focusQuickAdd()" title="Novo Registo">
+        <!-- FAB Mobile -->
+        <button type="button" class="mobile-fab" id="mobile-fab" onclick="focusQuickAdd()" title="Novo registo">
             <i class="fa-solid fa-plus"></i>
         </button>
 
         <!-- Bottom Navigation Mobile -->
-        <nav class="mobile-bottom-nav" aria-label="Navegação principal">
+        <nav class="mobile-bottom-nav">
             <div class="nav-items">
-                <button type="button" class="m-tab-btn active" data-tab="tab-registos" onclick="switchTab('tab-registos')"><i class="fa-solid fa-calendar-day"></i><span>Registos</span></button>
-                <button type="button" class="m-tab-btn" data-tab="tab-financas" onclick="switchTab('tab-financas')"><i class="fa-solid fa-wallet"></i><span>Finanças</span></button>
-                <button type="button" class="m-tab-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda')"><i class="fa-solid fa-calendar-check"></i><span>Agenda</span></button>
-                <button type="button" class="m-tab-btn" data-tab="tab-estatisticas" onclick="switchTab('tab-estatisticas')"><i class="fa-solid fa-chart-pie"></i><span>Stats</span></button>
-                <button type="button" class="m-tab-btn" data-tab="tab-exportar" onclick="switchTab('tab-exportar')"><i class="fa-solid fa-file-export"></i><span>Exportar</span></button>
-                <button type="button" class="m-tab-btn" data-tab="tab-config" onclick="switchTab('tab-config')"><i class="fa-solid fa-sliders"></i><span>Config</span></button>
+                <button type="button" class="m-tab-btn active" data-tab="tab-registos" onclick="switchTab('tab-registos')">
+                    <i class="fa-solid fa-list-check"></i><span>Registos</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-tab="tab-financas" onclick="switchTab('tab-financas')">
+                    <i class="fa-solid fa-wallet"></i><span>Finanças</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-tab="tab-agenda" onclick="switchTab('tab-agenda')">
+                    <i class="fa-solid fa-calendar-days"></i><span>Agenda</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-tab="tab-estatisticas" onclick="switchTab('tab-estatisticas')">
+                    <i class="fa-solid fa-chart-pie"></i><span>Stats</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-tab="tab-exportar" onclick="switchTab('tab-exportar')">
+                    <i class="fa-solid fa-file-export"></i><span>Exportar</span>
+                </button>
+                <button type="button" class="m-tab-btn" data-tab="tab-config" onclick="switchTab('tab-config')">
+                    <i class="fa-solid fa-sliders"></i><span>Config</span>
+                </button>
             </div>
         </nav>
     </div>
 
     <!-- MODAL EDITAR REGISTO -->
-    <div id="edit-registo-modal" class="modal-overlay">
+    <div class="modal-overlay" id="edit-registo-modal">
         <div class="modal-content">
             <div class="sheet-handle"></div>
             <div class="modal-header"><h2>Editar Registo</h2></div>
-            <div class="modal-body">
-                <form id="edit-registo-form" onsubmit="handleUpdateRegisto(event)">
+            <form id="edit-registo-form" onsubmit="handleUpdateRegisto(event)">
+                <div class="modal-body">
                     <input type="hidden" id="edit-reg-id">
                     <div class="form-grid">
-                        <div class="form-group"><label for="edit-reg-date">Data</label><input type="date" id="edit-reg-date" required></div>
-                        <div class="form-group"><label for="edit-reg-title">Título</label><input type="text" id="edit-reg-title" required></div>
-                        <div class="form-group"><label for="edit-reg-start">Hora Início</label><input type="time" id="edit-reg-start" required></div>
-                        <div class="form-group"><label for="edit-reg-end">Hora Fim</label><input type="time" id="edit-reg-end" required></div>
-                        <div class="form-group"><label for="edit-reg-rate">Valor/Hora (€)</label><input type="number" id="edit-reg-rate" step="0.01" min="0" required></div>
+                        <div class="form-group">
+                            <label for="edit-reg-date">Data</label>
+                            <input type="date" id="edit-reg-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-reg-rate">Valor / Hora (€)</label>
+                            <input type="number" id="edit-reg-rate" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="edit-reg-title">Descrição</label>
+                            <input type="text" id="edit-reg-title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-reg-start">Hora Início</label>
+                            <input type="time" id="edit-reg-start" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-reg-end">Hora Fim</label>
+                            <input type="time" id="edit-reg-end" required>
+                        </div>
                         <div class="form-group">
                             <label>Estado</label>
-                            <label class="btn-pago-checkbox-wrapper" id="edit-reg-pago-wrapper" for="edit-reg-pago">
-                                <input type="checkbox" id="edit-reg-pago" onchange="toggleEditPagoCheckboxVisual()">
+                            <label class="btn-pago-checkbox-wrapper" id="edit-reg-pago-wrapper" onclick="toggleEditPagoCheckboxVisual()">
+                                <input type="checkbox" id="edit-reg-pago">
                                 <span class="custom-checkbox-box"></span>
                                 <span id="edit-reg-pago-text">Por receber</span>
                             </label>
                         </div>
-                        <div class="form-group span-2">
+                        <div class="form-group">
                             <label>Acréscimo Extra</label>
-                            <label class="btn-pago-checkbox-wrapper" id="edit-reg-bonus-wrapper" for="edit-reg-bonus-manual">
+                            <label class="btn-pago-checkbox-wrapper" id="edit-reg-bonus-wrapper" onclick="toggleEditBonusCheckboxVisual()">
                                 <input type="checkbox" id="edit-reg-bonus-manual" onchange="toggleEditBonusCheckboxVisual()">
                                 <span class="custom-checkbox-box"></span>
                                 <span id="edit-reg-bonus-text">Acréscimo</span>
                             </label>
                         </div>
-                        <div class="form-group span-2" style="margin-top:8px;display:flex;gap:10px;">
-                            <button type="button" class="btn-icon" style="flex:1;justify-content:center;" onclick="closeModal('edit-registo-modal')">Cancelar</button>
-                            <button type="submit" class="btn-save" style="flex:2;">Guardar Alterações</button>
-                        </div>
                     </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-actions-mac">
+                    <button type="button" onclick="closeModal('edit-registo-modal')">Cancelar</button>
+                    <button type="submit">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <!-- MODAL EDITAR DESPESA -->
-    <div id="edit-despesa-modal" class="modal-overlay">
+    <div class="modal-overlay" id="edit-despesa-modal">
         <div class="modal-content">
             <div class="sheet-handle"></div>
             <div class="modal-header"><h2>Editar Despesa</h2></div>
-            <div class="modal-body">
-                <form id="edit-despesa-form" onsubmit="handleUpdateDespesa(event)">
+            <form id="edit-despesa-form" onsubmit="handleUpdateDespesa(event)">
+                <div class="modal-body">
                     <input type="hidden" id="edit-desp-id">
                     <div class="form-grid">
-                        <div class="form-group"><label for="edit-desp-date">Data</label><input type="date" id="edit-desp-date" required></div>
-                        <div class="form-group"><label for="edit-desp-title">Descrição</label><input type="text" id="edit-desp-title" required></div>
-                        <div class="form-group"><label for="edit-desp-category">Categoria</label><select id="edit-desp-category"><option value="Transporte">Transporte</option><option value="Alimentação">Alimentação</option><option value="Equipamento">Equipamento</option><option value="Formação">Formação</option><option value="Outros">Outros</option></select></div>
-                        <div class="form-group"><label for="edit-desp-amount">Valor (€)</label><input type="number" id="edit-desp-amount" step="0.01" min="0.01" required></div>
-                        <div class="form-group span-2" style="margin-top:8px;display:flex;gap:10px;">
-                            <button type="button" class="btn-icon" style="flex:1;justify-content:center;" onclick="closeModal('edit-despesa-modal')">Cancelar</button>
-                            <button type="submit" class="btn-save" style="flex:2;">Guardar Alterações</button>
+                        <div class="form-group">
+                            <label for="edit-desp-date">Data</label>
+                            <input type="date" id="edit-desp-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-desp-amount">Valor (€)</label>
+                            <input type="number" id="edit-desp-amount" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="edit-desp-title">Descrição</label>
+                            <input type="text" id="edit-desp-title" required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="edit-desp-category">Categoria</label>
+                            <select id="edit-desp-category">
+                                <option value="Transportes">Transportes</option>
+                                <option value="Alimentação">Alimentação</option>
+                                <option value="Material">Material</option>
+                                <option value="Formação">Formação</option>
+                                <option value="Outros">Outros</option>
+                            </select>
                         </div>
                     </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-actions-mac">
+                    <button type="button" onclick="closeModal('edit-despesa-modal')">Cancelar</button>
+                    <button type="submit">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- MODAL EDITAR COMPROMISSO -->
-    <div id="edit-agenda-modal" class="modal-overlay">
+    <!-- MODAL EDITAR AGENDA -->
+    <div class="modal-overlay" id="edit-agenda-modal">
         <div class="modal-content">
             <div class="sheet-handle"></div>
             <div class="modal-header"><h2>Editar Compromisso</h2></div>
-            <div class="modal-body">
-                <form id="edit-agenda-form" onsubmit="handleUpdateAgenda(event)">
+            <form id="edit-agenda-form" onsubmit="handleUpdateAgenda(event)">
+                <div class="modal-body">
                     <input type="hidden" id="edit-ag-id">
                     <div class="form-grid">
-                        <div class="form-group"><label for="edit-ag-date">Data</label><input type="date" id="edit-ag-date" required></div>
-                        <div class="form-group"><label for="edit-ag-title">Título</label><input type="text" id="edit-ag-title" required></div>
-                        <div class="form-group"><label for="edit-ag-start">Hora Início</label><input type="time" id="edit-ag-start" required></div>
-                        <div class="form-group"><label for="edit-ag-end">Hora Fim</label><input type="time" id="edit-ag-end" required></div>
-                        <div class="form-group span-2"><label for="edit-ag-notes">Notas</label><input type="text" id="edit-ag-notes"></div>
-                        <div class="form-group span-2" style="margin-top:8px;display:flex;gap:10px;">
-                            <button type="button" class="btn-icon" style="flex:1;justify-content:center;" onclick="closeModal('edit-agenda-modal')">Cancelar</button>
-                            <button type="submit" class="btn-save" style="flex:2;">Guardar Alterações</button>
+                        <div class="form-group">
+                            <label for="edit-ag-date">Data</label>
+                            <input type="date" id="edit-ag-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-ag-start">Início</label>
+                            <input type="time" id="edit-ag-start" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-ag-end">Fim</label>
+                            <input type="time" id="edit-ag-end" required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="edit-ag-title">Compromisso</label>
+                            <input type="text" id="edit-ag-title" required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label for="edit-ag-notes">Notas</label>
+                            <input type="text" id="edit-ag-notes">
                         </div>
                     </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-actions-mac">
+                    <button type="button" onclick="closeModal('edit-agenda-modal')">Cancelar</button>
+                    <button type="submit">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <!-- MODAL DETALHE DO DIA -->
-    <div id="day-detail-modal" class="modal-overlay">
+    <div class="modal-overlay" id="day-detail-modal">
         <div class="modal-content wide">
             <div class="sheet-handle"></div>
-            <div class="modal-header"><h2 id="day-detail-title">Detalhes do Dia</h2></div>
+            <div class="modal-header"><h2 id="day-detail-title">Resumo do Dia</h2></div>
             <div class="modal-body" id="day-detail-body"></div>
-            <div class="modal-actions-mac"><button type="button" onclick="closeModal('day-detail-modal')">Fechar</button></div>
+            <div class="modal-actions-mac">
+                <button type="button" onclick="closeModal('day-detail-modal')">Fechar</button>
+            </div>
         </div>
     </div>
 
-    <!-- MODAL CONFIRMAÇÃO -->
-    <div id="confirm-modal" class="modal-overlay">
-        <div class="modal-content">
+    <!-- MODAL DE CONFIRMAÇÃO -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-content" style="max-width:360px;">
             <div class="sheet-handle"></div>
             <div class="modal-header"><h2 id="confirm-modal-title">Confirmar</h2></div>
-            <div class="modal-body"><p id="confirm-modal-message" style="font-size:0.95rem;line-height:1.45;"></p></div>
+            <div class="modal-body"><p id="confirm-modal-message" style="font-size:0.92rem;line-height:1.45;"></p></div>
             <div class="modal-actions-mac" id="confirm-modal-actions"></div>
         </div>
     </div>
@@ -1689,10 +2000,41 @@
         let charts = {};
         let isSyncing = false;
         let isOnline = navigator.onLine;
+        let hasSyncedOnce = false;
 
         /* =========================================================
-           UTILITÁRIOS DE DATA, HORA E MOEDA
+           UTILITÁRIOS DE DATA, HORA, NÚMEROS E MOEDA
         ========================================================= */
+        function parseFlexibleNumber(val) {
+            if (typeof val === 'number') {
+                return Number.isFinite(val) ? val : 0;
+            }
+            if (val === null || val === undefined || val === '') return 0;
+            let s = String(val).trim()
+                .replace(/€/g, '')
+                .replace(/\s+/g, '');
+
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                    s = s.replace(/\./g, '').replace(',', '.');
+                } else {
+                    s = s.replace(/,/g, '');
+                }
+            } else if (s.includes(',')) {
+                s = s.replace(',', '.');
+            }
+
+            const n = Number(s);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function parseFlexibleBoolean(val) {
+            if (typeof val === 'boolean') return val;
+            if (typeof val === 'number') return val !== 0;
+            const s = String(val || '').trim().toLowerCase();
+            return s === 'true' || s === 'sim' || s === 'yes' || s === '1' || s === 'pago' || s === 'recebido';
+        }
+
         function toLocalDateStr(dateObj) {
             const y = dateObj.getFullYear();
             const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1713,12 +2055,12 @@
         }
 
         function formatCurrency(val) {
-            const num = Number(val) || 0;
+            const num = parseFlexibleNumber(val);
             return num.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
         }
 
         function formatHours(hoursFloat) {
-            const h = Number(hoursFloat) || 0;
+            const h = parseFlexibleNumber(hoursFloat);
             const totalMins = Math.round(h * 60);
             const hh = Math.floor(totalMins / 60);
             const mm = totalMins % 60;
@@ -1830,7 +2172,7 @@
 
         function calculateRegistoTotals(reg) {
             const hours = computeDurationHours(reg.start, reg.end);
-            const rate = Number(reg.rate) || 0;
+            const rate = parseFlexibleNumber(reg.rate);
             const baseTotal = hours * rate;
             const bonuses = settings.bonuses || DEFAULT_BONUSES;
             const candidates = [];
@@ -1838,7 +2180,7 @@
             if (bonuses.holiday && bonuses.holiday.enabled) {
                 const hol = isHolidayDate(reg.date);
                 if (hol) {
-                    const val = Number(bonuses.holiday.value) || 0;
+                    const val = parseFlexibleNumber(bonuses.holiday.value);
                     const extra = bonuses.holiday.type === 'fixed'
                         ? hours * val
                         : baseTotal * (val / 100);
@@ -1858,7 +2200,7 @@
                     ? (dow === 0 || dow === 6)
                     : (dow === 0);
                 if (isWeekend) {
-                    const val = Number(bonuses.weekend.value) || 0;
+                    const val = parseFlexibleNumber(bonuses.weekend.value);
                     const extra = bonuses.weekend.type === 'fixed'
                         ? hours * val
                         : baseTotal * (val / 100);
@@ -1875,7 +2217,7 @@
             if (bonuses.night && bonuses.night.enabled) {
                 const nightHours = computeNightOverlapHours(reg.start, reg.end, bonuses.night.start, bonuses.night.end);
                 if (nightHours > 0) {
-                    const val = Number(bonuses.night.value) || 0;
+                    const val = parseFlexibleNumber(bonuses.night.value);
                     const extra = bonuses.night.type === 'fixed'
                         ? nightHours * val
                         : (nightHours * rate) * (val / 100);
@@ -1890,7 +2232,7 @@
             }
 
             if (bonuses.manual && bonuses.manual.enabled && reg.bonusManual) {
-                const val = Number(bonuses.manual.value) || 0;
+                const val = parseFlexibleNumber(bonuses.manual.value);
                 const extra = bonuses.manual.type === 'fixed'
                     ? hours * val
                     : baseTotal * (val / 100);
@@ -1929,6 +2271,19 @@
         /* =========================================================
            PERSISTÊNCIA LOCAL & FILA DE SINCRONIZAÇÃO
         ========================================================= */
+        function normalizeLocalRegisto(r) {
+            return {
+                id: String(r.id || ''),
+                date: String(r.date || ''),
+                title: String(r.title || ''),
+                start: String(r.start || ''),
+                end: String(r.end || ''),
+                rate: parseFlexibleNumber(r.rate),
+                paid: parseFlexibleBoolean(r.paid),
+                bonusManual: parseFlexibleBoolean(r.bonusManual)
+            };
+        }
+
         function saveLocalCache() {
             try {
                 localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
@@ -1947,6 +2302,7 @@
                     settings = {
                         ...JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
                         ...parsed,
+                        defaultRate: parseFlexibleNumber(parsed.defaultRate ?? DEFAULT_SETTINGS.defaultRate),
                         bonuses: {
                             ...JSON.parse(JSON.stringify(DEFAULT_BONUSES)),
                             ...(parsed.bonuses || {}),
@@ -1959,7 +2315,14 @@
                 }
                 const rawState = localStorage.getItem(STORAGE_KEYS.STATE);
                 if (rawState) {
-                    appState = { ...appState, ...JSON.parse(rawState) };
+                    const parsedState = JSON.parse(rawState);
+                    appState = {
+                        ...appState,
+                        ...parsedState,
+                        registos: Array.isArray(parsedState.registos) ? parsedState.registos.map(normalizeLocalRegisto) : [],
+                        despesas: Array.isArray(parsedState.despesas) ? parsedState.despesas : [],
+                        agenda: Array.isArray(parsedState.agenda) ? parsedState.agenda : []
+                    };
                 }
                 const rawQueue = localStorage.getItem(STORAGE_KEYS.QUEUE);
                 if (rawQueue) {
@@ -1990,6 +2353,8 @@
             const desktopBtn = document.getElementById('btn-sync-desktop');
             const qLen = syncQueue.length;
 
+            const isConfirmedSynced = !isSyncing && statusOverride !== 'error' && statusOverride !== 'syncing' && qLen === 0 && (hasSyncedOnce || Boolean(appState.lastSync));
+
             if (pill) {
                 pill.setAttribute('data-queue', String(qLen));
                 pill.classList.remove('synced', 'syncing', 'error');
@@ -2002,18 +2367,19 @@
                 } else if (qLen > 0) {
                     pill.classList.add('syncing');
                     if (label) label.textContent = `Pendente (${qLen})`;
-                } else if (settings.scriptUrl) {
+                } else if (isConfirmedSynced) {
                     pill.classList.add('synced');
                     if (label) label.textContent = 'Sincronizado';
                 } else {
-                    if (label) label.textContent = 'Local';
+                    if (label) label.textContent = settings.scriptUrl ? 'Pronto' : 'Local';
                 }
             }
 
             if (desktopBtn) {
+                desktopBtn.classList.toggle('is-synced', Boolean(isConfirmedSynced));
                 desktopBtn.innerHTML = isSyncing
                     ? '<i class="fa-solid fa-rotate fa-spin"></i> A sincronizar...'
-                    : `<i class="fa-solid fa-rotate"></i> Sincronizar${qLen > 0 ? ` (${qLen})` : ''}`;
+                    : `<i class="fa-solid fa-rotate"></i> ${isConfirmedSynced ? 'Sincronizado' : 'Sincronizar'}${qLen > 0 ? ` (${qLen})` : ''}`;
             }
         }
 
@@ -2027,9 +2393,16 @@
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const text = await resp.text();
             try {
-                return JSON.parse(text);
-            } catch {
-                return { ok: true, raw: text };
+                const parsed = JSON.parse(text);
+                if (parsed && parsed.ok === false) {
+                    throw new Error(parsed.error || 'Erro no Apps Script');
+                }
+                return parsed;
+            } catch (err) {
+                if (err instanceof SyntaxError) {
+                    throw new Error('Resposta inválida do Web App');
+                }
+                throw err;
             }
         }
 
@@ -2048,6 +2421,10 @@
             }
             syncQueue = remaining;
             isSyncing = false;
+            if (remaining.length === 0) {
+                hasSyncedOnce = true;
+                appState.lastSync = new Date().toISOString();
+            }
             saveLocalCache();
             updateSyncIndicator(remaining.length > 0 ? 'error' : 'synced');
         }
@@ -2055,6 +2432,7 @@
         async function syncData() {
             if (!settings.scriptUrl) {
                 showToast('Configure primeiro o URL do Google Apps Script.', 'info');
+                updateSyncIndicator();
                 return;
             }
             if (!isOnline) {
@@ -2081,19 +2459,49 @@
                     syncQueue = remaining;
                 }
 
-                const resp = await fetch(`${settings.scriptUrl}?action=getAll&_t=${Date.now()}`);
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (data && (Array.isArray(data.registos) || Array.isArray(data.despesas) || Array.isArray(data.agenda))) {
-                        if (Array.isArray(data.registos)) appState.registos = data.registos;
-                        if (Array.isArray(data.despesas)) appState.despesas = data.despesas;
-                        if (Array.isArray(data.agenda)) appState.agenda = data.agenda;
-                        if (data.settings && typeof data.settings === 'object') {
-                            settings = { ...settings, ...data.settings };
-                        }
-                        appState.lastSync = new Date().toISOString();
-                    }
+                const sep = settings.scriptUrl.includes('?') ? '&' : '?';
+                const resp = await fetch(`${settings.scriptUrl}${sep}action=getAll&_t=${Date.now()}`);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+                if (!data || data.ok === false) {
+                    throw new Error((data && data.error) || 'Resposta inválida');
                 }
+
+                if (Array.isArray(data.registos)) {
+                    const localById = new Map(appState.registos.map(r => [String(r.id), r]));
+                    appState.registos = data.registos.map(raw => {
+                        const norm = normalizeLocalRegisto(raw);
+                        const prev = localById.get(norm.id);
+                        if (norm.rate === 0 && prev && parseFlexibleNumber(prev.rate) > 0) {
+                            norm.rate = parseFlexibleNumber(prev.rate);
+                        }
+                        return norm;
+                    });
+                }
+                if (Array.isArray(data.despesas)) {
+                    appState.despesas = data.despesas.map(d => ({
+                        ...d,
+                        amount: parseFlexibleNumber(d.amount)
+                    }));
+                }
+                if (Array.isArray(data.agenda)) {
+                    appState.agenda = data.agenda;
+                }
+                if (data.settings && typeof data.settings === 'object') {
+                    const mergedRate = data.settings.defaultRate !== undefined
+                        ? parseFlexibleNumber(data.settings.defaultRate)
+                        : settings.defaultRate;
+                    settings = {
+                        ...settings,
+                        ...data.settings,
+                        defaultRate: mergedRate > 0 ? mergedRate : (settings.defaultRate || 15),
+                        pin: settings.pin,
+                        scriptUrl: settings.scriptUrl
+                    };
+                }
+
+                hasSyncedOnce = true;
+                appState.lastSync = new Date().toISOString();
                 saveLocalCache();
                 renderAll();
                 showToast('Dados sincronizados com sucesso!', 'success');
@@ -2104,6 +2512,7 @@
                 updateSyncIndicator('error');
             } finally {
                 isSyncing = false;
+                updateSyncIndicator();
                 setLoading(false);
             }
         }
@@ -2491,7 +2900,7 @@
             const dateVal = document.getElementById('reg-date').value || selectedDateStr;
             const startVal = document.getElementById('reg-start').value;
             const endVal = document.getElementById('reg-end').value;
-            const rateVal = Number(document.getElementById('reg-rate').value) || 0;
+            const rateVal = parseFlexibleNumber(document.getElementById('reg-rate').value);
             const manualCb = document.getElementById('reg-bonus-manual');
             const manualWrapper = document.getElementById('reg-bonus-wrapper');
             const manualChecked = Boolean(manualCb && manualCb.checked);
@@ -2543,7 +2952,7 @@
             const title = document.getElementById('reg-title').value.trim();
             const start = document.getElementById('reg-start').value;
             const end = document.getElementById('reg-end').value;
-            const rate = parseFloat(document.getElementById('reg-rate').value) || 0;
+            const rate = parseFlexibleNumber(document.getElementById('reg-rate').value);
             const paid = document.getElementById('reg-pago').checked;
             const bonusManual = document.getElementById('reg-bonus-manual').checked;
 
@@ -2607,7 +3016,7 @@
             document.getElementById('edit-reg-title').value = reg.title;
             document.getElementById('edit-reg-start').value = reg.start;
             document.getElementById('edit-reg-end').value = reg.end;
-            document.getElementById('edit-reg-rate').value = reg.rate;
+            document.getElementById('edit-reg-rate').value = parseFlexibleNumber(reg.rate);
             document.getElementById('edit-reg-pago').checked = Boolean(reg.paid);
             document.getElementById('edit-reg-bonus-manual').checked = Boolean(reg.bonusManual);
             toggleEditPagoCheckboxVisual();
@@ -2627,7 +3036,7 @@
                 title: document.getElementById('edit-reg-title').value.trim(),
                 start: document.getElementById('edit-reg-start').value,
                 end: document.getElementById('edit-reg-end').value,
-                rate: parseFloat(document.getElementById('edit-reg-rate').value) || 0,
+                rate: parseFlexibleNumber(document.getElementById('edit-reg-rate').value),
                 paid: document.getElementById('edit-reg-pago').checked,
                 bonusManual: document.getElementById('edit-reg-bonus-manual').checked
             };
@@ -2735,6 +3144,7 @@
                 tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted)">Sem registos encontrados.</td></tr>`;
             } else {
                 tbody.innerHTML = slice.map(({ reg, calc }) => {
+                    const rateNum = parseFlexibleNumber(reg.rate);
                     const bonusBadge = calc.bonusTotal > 0
                         ? `<span title="${escapeHtml(calc.appliedBonuses.map(b => `${b.label}: +${formatCurrency(b.extra)}`).join(' | '))}" style="margin-left:6px;padding:1px 6px;border-radius:6px;background:rgba(255,149,0,0.16);color:#B25000;font-size:0.72rem;font-weight:700;">+${formatCurrency(calc.bonusTotal)}</span>`
                         : '';
@@ -2745,7 +3155,7 @@
                             <td class="col-time-in">${escapeHtml(reg.start)}</td>
                             <td class="col-time-out">${escapeHtml(reg.end)}</td>
                             <td class="col-dur"><span style="padding:2px 8px;border-radius:8px;background:var(--primary-light);color:var(--primary);font-weight:600;font-size:0.8rem;">${formatHours(calc.hours)}</span></td>
-                            <td class="col-rate">${formatCurrency(reg.rate)}</td>
+                            <td class="col-rate">${formatCurrency(rateNum)}</td>
                             <td class="col-total"><strong>${formatCurrency(calc.total)}</strong></td>
                             <td class="col-status">
                                 <button type="button" class="badge-pago ${reg.paid ? 'pago' : 'pendente'}" onclick="toggleRegistoPaid('${escapeHtml(reg.id)}')">
@@ -2839,7 +3249,7 @@
             document.getElementById('mes-corrente-horas').textContent = formatHours(monthHours);
             document.getElementById('mes-corrente-valor').textContent = formatCurrency(monthVal);
 
-            const metaH = Number(settings.metaHours) || 0;
+            const metaH = parseFlexibleNumber(settings.metaHours);
             if (metaH > 0) {
                 const metaPct = Math.min(100, Math.round((monthHours / metaH) * 100));
                 document.getElementById('prog-meta-label').textContent = `${formatHours(monthHours)} / ${metaH}h (${metaPct}%)`;
@@ -2859,8 +3269,8 @@
         }
 
         function saveTaxSettings() {
-            settings.ssRate = parseFloat(document.getElementById('tax-ss-rate').value) || 0;
-            settings.irsRate = parseFloat(document.getElementById('tax-irs-rate').value) || 0;
+            settings.ssRate = parseFlexibleNumber(document.getElementById('tax-ss-rate').value);
+            settings.irsRate = parseFlexibleNumber(document.getElementById('tax-irs-rate').value);
             settings.ssScope = document.getElementById('tax-ss-scope').value;
             settings.irsScope = document.getElementById('tax-irs-scope').value;
             saveLocalCache();
@@ -2875,7 +3285,7 @@
                 date: document.getElementById('desp-date').value,
                 title: document.getElementById('desp-title').value.trim(),
                 category: document.getElementById('desp-category').value,
-                amount: parseFloat(document.getElementById('desp-amount').value) || 0
+                amount: parseFlexibleNumber(document.getElementById('desp-amount').value)
             };
             appState.despesas.unshift(item);
             saveLocalCache();
@@ -2893,7 +3303,7 @@
             document.getElementById('edit-desp-date').value = d.date;
             document.getElementById('edit-desp-title').value = d.title;
             document.getElementById('edit-desp-category').value = d.category;
-            document.getElementById('edit-desp-amount').value = d.amount;
+            document.getElementById('edit-desp-amount').value = parseFlexibleNumber(d.amount);
             openModal('edit-despesa-modal');
         }
 
@@ -2907,7 +3317,7 @@
                 date: document.getElementById('edit-desp-date').value,
                 title: document.getElementById('edit-desp-title').value.trim(),
                 category: document.getElementById('edit-desp-category').value,
-                amount: parseFloat(document.getElementById('edit-desp-amount').value) || 0
+                amount: parseFlexibleNumber(document.getElementById('edit-desp-amount').value)
             };
             appState.despesas[idx] = updated;
             saveLocalCache();
@@ -2938,9 +3348,9 @@
 
             const ssBase = settings.ssScope === 'paid' ? grossPaid : grossAll;
             const irsBase = settings.irsScope === 'paid' ? grossPaid : grossAll;
-            const ssVal = ssBase * ((Number(settings.ssRate) || 0) / 100);
-            const irsVal = irsBase * ((Number(settings.irsRate) || 0) / 100);
-            const expensesVal = appState.despesas.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+            const ssVal = ssBase * (parseFlexibleNumber(settings.ssRate) / 100);
+            const irsVal = irsBase * (parseFlexibleNumber(settings.irsRate) / 100);
+            const expensesVal = appState.despesas.reduce((acc, d) => acc + parseFlexibleNumber(d.amount), 0);
             const netVal = grossAll - ssVal - irsVal - expensesVal;
 
             return { grossAll, grossPaid, ssVal, irsVal, expensesVal, netVal };
@@ -3226,7 +3636,6 @@
         }
 
         function updatePdfPreviewSummary() {
-            populatePdfMonthSelectAndSummary;
             const mode = document.getElementById('pdf-period-mode')?.value || 'all';
             document.getElementById('pdf-month-group').style.display = mode === 'month' ? 'flex' : 'none';
             document.getElementById('pdf-start-group').style.display = mode === 'range' ? 'flex' : 'none';
@@ -3341,7 +3750,7 @@
                     reg.start,
                     reg.end,
                     calc.hours.toFixed(2).replace('.', ','),
-                    Number(reg.rate || 0).toFixed(2).replace('.', ','),
+                    parseFlexibleNumber(reg.rate).toFixed(2).replace('.', ','),
                     calc.bonusTotal.toFixed(2).replace('.', ','),
                     calc.total.toFixed(2).replace('.', ','),
                     reg.paid ? 'Recebido' : 'Por receber'
@@ -3380,7 +3789,7 @@
         ========================================================= */
         function loadSettingsToForm() {
             document.getElementById('cfg-app-name').value = settings.appName || 'Gestão de Horas';
-            document.getElementById('cfg-default-rate').value = settings.defaultRate ?? 15;
+            document.getElementById('cfg-default-rate').value = parseFlexibleNumber(settings.defaultRate ?? 15);
             document.getElementById('cfg-meta-hours').value = settings.metaHours || '';
             document.getElementById('cfg-theme-style').value = settings.themeStyle || 'tema-macos';
             document.getElementById('cfg-pin').value = '';
@@ -3414,8 +3823,8 @@
 
         function saveSettings() {
             settings.appName = (document.getElementById('cfg-app-name').value || '').trim() || 'Gestão de Horas';
-            settings.defaultRate = parseFloat(document.getElementById('cfg-default-rate').value) || 0;
-            settings.metaHours = parseFloat(document.getElementById('cfg-meta-hours').value) || 0;
+            settings.defaultRate = parseFlexibleNumber(document.getElementById('cfg-default-rate').value);
+            settings.metaHours = parseFlexibleNumber(document.getElementById('cfg-meta-hours').value);
             settings.themeStyle = document.getElementById('cfg-theme-style').value || 'tema-macos';
             settings.scriptUrl = (document.getElementById('cfg-script-url').value || '').trim();
 
@@ -3433,26 +3842,26 @@
                 holiday: {
                     enabled: document.getElementById('bonus-holiday-enabled').checked,
                     type: document.getElementById('bonus-holiday-type').value,
-                    value: parseFloat(document.getElementById('bonus-holiday-value').value) || 0,
+                    value: parseFlexibleNumber(document.getElementById('bonus-holiday-value').value),
                     year: parseInt(document.getElementById('bonus-holiday-year').value, 10) || new Date().getFullYear()
                 },
                 weekend: {
                     enabled: document.getElementById('bonus-weekend-enabled').checked,
                     days: document.getElementById('bonus-weekend-days').value,
                     type: document.getElementById('bonus-weekend-type').value,
-                    value: parseFloat(document.getElementById('bonus-weekend-value').value) || 0
+                    value: parseFlexibleNumber(document.getElementById('bonus-weekend-value').value)
                 },
                 night: {
                     enabled: document.getElementById('bonus-night-enabled').checked,
                     start: document.getElementById('bonus-night-start').value || '20:00',
                     end: document.getElementById('bonus-night-end').value || '08:00',
                     type: document.getElementById('bonus-night-type').value,
-                    value: parseFloat(document.getElementById('bonus-night-value').value) || 0
+                    value: parseFlexibleNumber(document.getElementById('bonus-night-value').value)
                 },
                 manual: {
                     enabled: document.getElementById('bonus-manual-enabled').checked,
                     type: document.getElementById('bonus-manual-type').value,
-                    value: parseFloat(document.getElementById('bonus-manual-value').value) || 0
+                    value: parseFlexibleNumber(document.getElementById('bonus-manual-value').value)
                 }
             };
 
@@ -3542,6 +3951,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             loadLocalCache();
+            if (appState.lastSync) {
+                hasSyncedOnce = true;
+            }
             applyThemeAndBranding();
 
             const todayStr = toLocalDateStr(new Date());
@@ -3556,7 +3968,7 @@
             if (sessionStorage.getItem(STORAGE_KEYS.AUTH) === '1') {
                 showMainApp();
                 if (settings.scriptUrl && isOnline) {
-                    flushSyncQueue();
+                    syncData();
                 }
             } else {
                 updatePinUI();
