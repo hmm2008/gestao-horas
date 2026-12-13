@@ -3256,16 +3256,27 @@
         }
 
         /* === CLIENTES E AUTOPREENCHIMENTO === */
-        function getAllKnownClientes() {
-    const set = new Set();
+function getAllKnownClientes() {
+    const clientsWithFinancialData = new Set();
+    const hidden = new Set(
+        (appData.settings && Array.isArray(appData.settings.hiddenClientes) ? appData.settings.hiddenClientes : [])
+            .map((c) => String(c).trim().toLowerCase())
+    );
 
     (appData.registos || []).forEach((r) => {
-        if (r && r.cliente && String(r.cliente).trim()) {
-            set.add(String(r.cliente).trim());
+        if (!r || !r.cliente || !String(r.cliente).trim()) return;
+        const nome = String(r.cliente).trim();
+        const rate = Number(r.valorHora) || 0;
+        const total = typeof getRegistoTotal === 'function' ? (Number(getRegistoTotal(r)) || 0) : rate;
+
+        if (rate > 0 || total > 0) {
+            clientsWithFinancialData.add(nome);
         }
     });
 
-    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
+    return Array.from(clientsWithFinancialData)
+        .filter((c) => !hidden.has(c.toLowerCase()))
+        .sort((a, b) => a.localeCompare(b, 'pt'));
 }
 
         function refreshClientesUI() {
