@@ -4129,9 +4129,15 @@
                 enqueueSync('addRegisto', novo);
                 showToast('Registo guardado', 'success');
 
-                document.getElementById('reg-notas').value = '';
-                document.getElementById('reg-bonus-manual').checked = false;
-                document.getElementById('reg-bonus-manual-pct').value = '';
+        document.getElementById('reg-cliente').value = '';
+        document.getElementById('reg-inicio').value = '';
+        document.getElementById('reg-fim').value = '';
+        document.getElementById('reg-valor-hora').value = Number(appData.settings?.defaultRate) > 0 ? appData.settings.defaultRate : '';
+        document.getElementById('reg-pago').checked = false;
+        updatePagoCheckboxUI(false);
+        document.getElementById('reg-notas').value = '';
+        document.getElementById('reg-bonus-manual').checked = false;
+        document.getElementById('reg-bonus-manual-pct').value = '';
                 updateBonusManualUI(false);
             }
 
