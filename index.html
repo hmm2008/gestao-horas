@@ -4085,71 +4085,78 @@
 
         /* === CRUD REGISTOS === */
         function handleSaveRegisto(e) {
-            e.preventDefault();
-            const idEdit = document.getElementById('reg-id').value;
-            const data = document.getElementById('reg-data').value;
-            const cliente = document.getElementById('reg-cliente').value.trim();
-            const inicio = document.getElementById('reg-inicio').value;
-            const fim = document.getElementById('reg-fim').value;
-            const valorHora = Number(document.getElementById('reg-valor-hora').value) || 0;
-            const pago = document.getElementById('reg-pago').checked;
-            const bonusManualEnabled = document.getElementById('reg-bonus-manual').checked;
-            const bonusManualPct = Number(document.getElementById('reg-bonus-manual-pct').value) || 0;
-            const notas = document.getElementById('reg-notas').value.trim();
+    e.preventDefault();
+    const idEdit = document.getElementById('reg-id').value;
+    const data = document.getElementById('reg-data').value;
+    const cliente = document.getElementById('reg-cliente').value.trim();
+    const inicio = document.getElementById('reg-inicio').value;
+    const fim = document.getElementById('reg-fim').value;
+    const valorHora = Number(document.getElementById('reg-valor-hora').value) || 0;
+    const pago = document.getElementById('reg-pago').checked;
+    const bonusManualEnabled = document.getElementById('reg-bonus-manual').checked;
+    const bonusManualPct = Number(document.getElementById('reg-bonus-manual-pct').value) || 0;
+    const notas = document.getElementById('reg-notas').value.trim();
 
-            if (!data || !cliente || !inicio || !fim) {
-                showToast('Preencha todos os campos obrigatórios', 'warning');
-                return;
-            }
+    if (!data || !cliente || !inicio || !fim) {
+        showToast('Preencha todos os campos obrigatórios', 'warning');
+        return;
+    }
 
-            if (idEdit) {
-                const idx = appData.registos.findIndex((x) => x.id === idEdit);
-                if (idx !== -1) {
-                    const updated = {
-                        ...appData.registos[idx],
-                        data, cliente, inicio, fim, valorHora, pago,
-                        bonusManualEnabled, bonusManualPct, notas,
-                        updatedAt: new Date().toISOString()
-                    };
-                    appData.registos[idx] = updated;
-                    enqueueSync('updateRegisto', updated);
-                    showToast('Registo atualizado', 'success');
-                }
-                cancelEditRegisto();
-            } else {
-                const nowIso = new Date().toISOString();
-                const novo = {
-                    id: 'reg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                    data, cliente, inicio, fim, valorHora, pago,
-                    bonusManualEnabled, bonusManualPct, notas,
-                    createdAt: nowIso,
-                    updatedAt: nowIso
-                };
-                appData.registos.unshift(novo);
-                enqueueSync('addRegisto', novo);
-                showToast('Registo guardado', 'success');
-
-                document.getElementById('reg-notas').value = '';
-                document.getElementById('reg-bonus-manual').checked = false;
-                document.getElementById('reg-bonus-manual-pct').value = '';
-                updateBonusManualUI(false);
-            }
-
-            triggerHaptic(16);
-            isRegistoFormDirty = false;
-            toggleMobileRegistoForm(false);
-
-            if (valorHora > 0 && cliente && appData.settings.clienteRates[cliente] === undefined) {
-                appData.settings.clienteRates[cliente] = valorHora;
-            }
-
-            saveToLocalStorage();
-            refreshClientesUI();
-            renderMultiPeriodChips();
-            renderCalendar();
-            resetAndRenderRegistos();
-            updateStatsAndBadge();
+    if (idEdit) {
+        const idx = appData.registos.findIndex((x) => x.id === idEdit);
+        if (idx !== -1) {
+            const updated = {
+                ...appData.registos[idx],
+                data, cliente, inicio, fim, valorHora, pago,
+                bonusManualEnabled, bonusManualPct, notas,
+                updatedAt: new Date().toISOString()
+            };
+            appData.registos[idx] = updated;
+            enqueueSync('updateRegisto', updated);
+            showToast('Registo atualizado', 'success');
         }
+        cancelEditRegisto();
+    } else {
+        const nowIso = new Date().toISOString();
+        const novo = {
+            id: 'reg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            data, cliente, inicio, fim, valorHora, pago,
+            bonusManualEnabled, bonusManualPct, notas,
+            createdAt: nowIso,
+            updatedAt: nowIso
+        };
+        appData.registos.unshift(novo);
+        enqueueSync('addRegisto', novo);
+        showToast('Registo guardado', 'success');
+
+        document.getElementById('reg-cliente').value = '';
+        document.getElementById('reg-inicio').value = '';
+        document.getElementById('reg-fim').value = '';
+        document.getElementById('reg-valor-hora').value = Number(appData.settings?.defaultRate) > 0 ? appData.settings.defaultRate : '';
+        document.getElementById('reg-pago').checked = false;
+        updatePagoCheckboxUI(false);
+        document.getElementById('reg-notas').value = '';
+        document.getElementById('reg-bonus-manual').checked = false;
+        document.getElementById('reg-bonus-manual-pct').value = '';
+        updateBonusManualUI(false);
+    }
+
+    triggerHaptic(16);
+    isRegistoFormDirty = false;
+    toggleMobileRegistoForm(false);
+
+    if (valorHora > 0 && cliente && appData.settings.clienteRates[cliente] === undefined) {
+        appData.settings.clienteRates[cliente] = valorHora;
+    }
+
+    saveToLocalStorage();
+    refreshClientesUI();
+    renderMultiPeriodChips();
+    renderCalendar();
+    resetAndRenderRegistos();
+    updateStatsAndBadge();
+}
+
 
         function editRegistoInline(id) {
             const reg = (appData.registos || []).find((x) => x.id === id);
@@ -4903,6 +4910,7 @@
 
         /* === SINCRONIZAÇÃO COM GOOGLE APPS SCRIPT === */
        let immediateSyncTimer = null;
+
         function scheduleImmediateSync(delayMs = 1500) {
     if (immediateSyncTimer) clearTimeout(immediateSyncTimer);
     immediateSyncTimer = setTimeout(() => {
