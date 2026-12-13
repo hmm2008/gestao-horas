@@ -1055,26 +1055,7 @@
 
                 <!-- ==================== ABA 1: REGISTOS ==================== -->
                 <section id="sec-registos" class="section-container active">
-                    <!-- Carrossel de Calendário -->
-                    <div class="calendar-card">
-                        <div class="calendar-header-row">
-                            <div class="calendar-month-title" id="calendar-month-label">Mês Ano</div>
-                            <div class="calendar-nav-group">
-                                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(-1)" title="Mês anterior">
-                                    <i class="fa-solid fa-chevron-left"></i>
-                                </button>
-                                <button type="button" class="cal-nav-btn" onclick="goToTodayCalendar()">
-                                    Hoje
-                                </button>
-                                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(1)" title="Mês seguinte">
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="date-carousel" id="calendar-carousel"></div>
-                    </div>
-
-                    <!-- KPIs -->
+                    <!-- 1. TOTAIS NO TOPO (KPIs + Barras de Progresso) -->
                     <div class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-label">
@@ -1106,7 +1087,6 @@
                         </div>
                     </div>
 
-                    <!-- Barras de Progresso Mensal e Recebimento -->
                     <div class="progress-summary-card">
                         <div>
                             <div class="progress-row-top">
@@ -1133,7 +1113,26 @@
                         </div>
                     </div>
 
-                    <!-- Formulário de Novo / Editar Registo -->
+                    <!-- 2. CALENDÁRIO CARROSSEL ANTES DO NOVO REGISTO -->
+                    <div class="calendar-card">
+                        <div class="calendar-header-row">
+                            <div class="calendar-month-title" id="calendar-month-label">Mês Ano</div>
+                            <div class="calendar-nav-group">
+                                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(-1)" title="Mês anterior">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <button type="button" class="cal-nav-btn" onclick="goToTodayCalendar()">
+                                    Hoje
+                                </button>
+                                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(1)" title="Mês seguinte">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="date-carousel" id="calendar-carousel"></div>
+                    </div>
+
+                    <!-- 3. FORMULÁRIO DE NOVO / EDITAR REGISTO -->
                     <div class="card">
                         <form id="registo-form" onsubmit="handleSaveRegisto(event)">
                             <input type="hidden" id="reg-id">
