@@ -1932,7 +1932,7 @@
 
                                 <div class="col-span-2">
                                     <label class="field-label" for="reg-cliente">Cliente / Local</label>
-                                    <input type="text" id="reg-cliente" list="clientes-datalist" placeholder="Ex.: Hospital, Clínica..." required oninput="onClienteInputChange()" />
+                                    <input type="text" id="reg-cliente" name="cliente_no_autofill" list="clientes-datalist" autocomplete="off" autocapitalize="words" placeholder="Ex.: Hospital, Clínica..." required oninput="onClienteInputChange()" />
                                     <datalist id="clientes-datalist"></datalist>
                                 </div>
 
@@ -3256,63 +3256,70 @@
         }
 
         /* === CLIENTES E AUTOPREENCHIMENTO === */
-function getAllKnownClientes() {
-    const clientsWithFinancialData = new Set();
-    const hidden = new Set(
-        (appData.settings && Array.isArray(appData.settings.hiddenClientes) ? appData.settings.hiddenClientes : [])
-            .map((c) => String(c).trim().toLowerCase())
+     /* === CLIENTES E AUTOPREENCHIMENTO === */
+function pruneOrphanClienteRates() {
+    if (!appData.settings || !appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') return;
+    const activeClientes = new Set(
+        (appData.registos || [])
+            .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
+            .filter(Boolean)
     );
-
-    (appData.registos || []).forEach((r) => {
-        if (!r || !r.cliente || !String(r.cliente).trim()) return;
-        const nome = String(r.cliente).trim();
-        const rate = Number(r.valorHora) || 0;
-        const total = typeof getRegistoTotal === 'function' ? (Number(getRegistoTotal(r)) || 0) : rate;
-
-        if (rate > 0 || total > 0) {
-            clientsWithFinancialData.add(nome);
+    let changed = false;
+    Object.keys(appData.settings.clienteRates).forEach((key) => {
+        if (!activeClientes.has(String(key).trim().toLowerCase())) {
+            delete appData.settings.clienteRates[key];
+            changed = true;
         }
     });
-
-    return Array.from(clientsWithFinancialData)
-        .filter((c) => !hidden.has(c.toLowerCase()))
-        .sort((a, b) => a.localeCompare(b, 'pt'));
+    if (changed) saveToLocalStorage();
 }
 
-        function refreshClientesUI() {
-            const clientes = getAllKnownClientes();
-            const dl = document.getElementById('clientes-datalist');
-            if (dl) {
-                dl.innerHTML = clientes.map((c) => `<option value="${escapeHTML(c)}"></option>`).join('');
-            }
-            const selFilter = document.getElementById('filter-cliente');
-            if (selFilter) {
-                const currentVal = selFilter.value || 'todos';
-                selFilter.innerHTML = `<option value="todos">Todos os clientes</option>` +
-                    clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-                if (currentVal !== 'todos' && clientes.includes(currentVal)) {
-                    selFilter.value = currentVal;
-                } else {
-                    selFilter.value = 'todos';
-                }
-            }
-        }
+function getAllKnownClientes() {
+    const set = new Set();
+    (appData.registos || []).forEach((r) => {
+        if (!r || !r.cliente) return;
+        const nome = String(r.cliente).trim();
+        if (nome) set.add(nome);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
+}
 
-        function onClienteInputChange() {
-            isRegistoFormDirty = true;
-            const inpCliente = document.getElementById('reg-cliente');
-            const inpValor = document.getElementById('reg-valor-hora');
-            if (inpCliente && inpValor) {
-                const nome = inpCliente.value.trim();
-                const rates = (appData.settings && appData.settings.clienteRates) || {};
-                if (rates[nome] !== undefined && (!inpValor.value || Number(inpValor.value) === 0)) {
-                    inpValor.value = rates[nome];
-                } else if (!inpValor.value && Number(appData.settings.defaultRate) > 0) {
-                    inpValor.value = appData.settings.defaultRate;
-                }
-            }
-            onRegistoFormChange(false);
+function refreshClientesUI() {
+    pruneOrphanClienteRates();
+    const clientes = getAllKnownClientes();
+    const dl = document.getElementById('clientes-datalist');
+    if (dl) {
+        dl.innerHTML = '';
+        clientes.forEach((c) => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            dl.appendChild(opt);
+        });
+    }
+    const selFilter = document.getElementById('filter-cliente');
+    if (selFilter) {
+        const currentVal = selFilter.value || 'todos';
+        selFilter.innerHTML = `<option value="todos">Todos os clientes</option>` +
+            clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+        selFilter.value = (currentVal !== 'todos' && clientes.includes(currentVal)) ? currentVal : 'todos';
+    }
+}
+
+function onClienteInputChange() {
+    isRegistoFormDirty = true;
+    const inpCliente = document.getElementById('reg-cliente');
+    const inpValor = document.getElementById('reg-valor-hora');
+    if (inpCliente && inpValor) {
+        const nome = inpCliente.value.trim();
+        const rates = (appData.settings && appData.settings.clienteRates) || {};
+        if (rates[nome] !== undefined && (!inpValor.value || Number(inpValor.value) === 0)) {
+            inpValor.value = rates[nome];
+        } else if (!inpValor.value && Number(appData.settings.defaultRate) > 0) {
+            inpValor.value = appData.settings.defaultRate;
         }
+    }
+    onRegistoFormChange(false);
+}
 
         /* === FORMULÁRIO DE REGISTOS & ATALHOS INTELIGENTES === */
         function updatePagoCheckboxUI(userTriggered = false) {
