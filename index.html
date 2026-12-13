@@ -4902,6 +4902,15 @@
         }
 
         /* === SINCRONIZAÇÃO COM GOOGLE APPS SCRIPT === */
+       let immediateSyncTimer = null;
+        function scheduleImmediateSync(delayMs = 1500) {
+    if (immediateSyncTimer) clearTimeout(immediateSyncTimer);
+    immediateSyncTimer = setTimeout(() => {
+        if (!isSyncing && navigator.onLine !== false && (appData.syncQueue || []).length > 0 && (appData.settings?.scriptUrl || '').trim()) {
+            syncData(false);
+        }
+    }, delayMs);
+}
         function enqueueSync(action, payload) {
             if (!Array.isArray(appData.syncQueue)) appData.syncQueue = [];
             appData.syncQueue.push({
@@ -4911,6 +4920,7 @@
                 ts: new Date().toISOString()
             });
             updateSyncBadgeUI();
+            scheduleImmediateSync();
         }
 
         function updateSyncBadgeUI(stateOverride = null) {
