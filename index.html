@@ -3257,15 +3257,16 @@
 
         /* === CLIENTES E AUTOPREENCHIMENTO === */
         function getAllKnownClientes() {
-            const set = new Set();
-            (appData.registos || []).forEach((r) => {
-                if (r.cliente && String(r.cliente).trim()) set.add(String(r.cliente).trim());
-            });
-            Object.keys((appData.settings && appData.settings.clienteRates) || {}).forEach((c) => {
-                if (c && String(c).trim()) set.add(String(c).trim());
-            });
-            return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
+    const set = new Set();
+
+    (appData.registos || []).forEach((r) => {
+        if (r && r.cliente && String(r.cliente).trim()) {
+            set.add(String(r.cliente).trim());
         }
+    });
+
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
+}
 
         function refreshClientesUI() {
             const clientes = getAllKnownClientes();
