@@ -4974,118 +4974,156 @@ function onClienteInputChange() {
         }
 
         async function syncData(showFeedback = false) {
-            const url = (appData.settings && appData.settings.scriptUrl || '').trim();
-            if (!url) {
-                if (showFeedback) showToast('Configure primeiro o URL do Google Apps Script', 'warning');
-                updateSyncBadgeUI('error');
-                return;
-            }
-            if (navigator.onLine === false) {
-                if (showFeedback) showToast('Sem ligação à internet', 'warning');
-                updateSyncBadgeUI('error');
-                return;
-            }
-            if (isSyncing) return;
-            isSyncing = true;
-            updateSyncBadgeUI('syncing');
+    const url = (appData.settings && appData.settings.scriptUrl || '').trim();
+    if (!url) {
+        if (showFeedback) showToast('Configure primeiro o URL do Google Apps Script', 'warning');
+        updateSyncBadgeUI('error');
+        return;
+    }
+    if (navigator.onLine === false) {
+        if (showFeedback) showToast('Sem ligação à internet', 'warning');
+        updateSyncBadgeUI('error');
+        return;
+    }
+    if (isSyncing) return;
+    isSyncing = true;
+    updateSyncBadgeUI('syncing');
 
-            try {
-                if (Array.isArray(appData.syncQueue) && appData.syncQueue.length > 0) {
-                    const remaining = [];
-                    for (const item of appData.syncQueue) {
-                        try {
-                            await fetch(url, {
-                                method: 'POST',
-                                mode: 'no-cors',
-                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                body: JSON.stringify({ action: item.action, data: item.payload })
-                            });
-                        } catch (e) {
-                            remaining.push(item);
-                        }
-                    }
-                    appData.syncQueue = remaining;
-                }
-
-                const sep = url.includes('?') ? '&' : '?';
-                const res = await fetch(`${url}${sep}action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-                const json = await res.json();
-                if (!json || typeof json !== 'object' || json.ok === false) {
-                    throw new Error((json && json.error) || 'Resposta inválida do servidor');
-                }
-
-                if (Array.isArray(json.registos)) {
-                    const localById = new Map((appData.registos || []).map((r) => [r.id, r]));
-                    appData.registos = json.registos.map((srvReg) => {
-                        const loc = localById.get(srvReg.id);
-                        return {
-                            ...srvReg,
-                            notas: srvReg.notas || (loc && loc.notas) || '',
-                            createdAt: srvReg.createdAt || (loc && loc.createdAt) || ''
-                        };
+    try {
+        if (Array.isArray(appData.syncQueue) && appData.syncQueue.length > 0) {
+            const remaining = [];
+            for (const item of appData.syncQueue) {
+                try {
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: item.action, data: item.payload })
                     });
+                } catch (e) {
+                    remaining.push(item);
                 }
-
-                if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
-                if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
-
-                if (json.settings && typeof json.settings === 'object') {
-                    const localKeepUrl = appData.settings.scriptUrl || url;
-                    const localKeepPin = appData.settings.pin || DEFAULT_PIN;
-                    const mergedBonuses = normalizeBonuses({
-                        noturno: {
-                            ...appData.settings.bonuses.noturno,
-                            ...((json.settings.bonuses && (json.settings.bonuses.noturno || json.settings.night)) || {})
-                        },
-                        fds: {
-                            ...appData.settings.bonuses.fds,
-                            ...((json.settings.bonuses && (json.settings.bonuses.fds || json.settings.weekend)) || {})
-                        },
-                        feriado: {
-                            ...appData.settings.bonuses.feriado,
-                            ...((json.settings.bonuses && (json.settings.bonuses.feriado || json.settings.holiday)) || {})
-                        }
-                    });
-
-                    appData.settings = normalizeSettings({
-                        ...appData.settings,
-                        ...json.settings,
-                        scriptUrl: json.settings.scriptUrl || localKeepUrl,
-                        pin: /^\d{4}$/.test(String(json.settings.pin || '')) ? String(json.settings.pin) : localKeepPin,
-                        clienteRates: {
-                            ...(appData.settings.clienteRates || {}),
-                            ...((json.settings.clienteRates && typeof json.settings.clienteRates === 'object') ? json.settings.clienteRates : {})
-                        },
-                        bonuses: mergedBonuses
-                    });
-                }
-
-                appData.lastSync = new Date().toISOString();
-                saveToLocalStorage();
-                applyTheme();
-                populateSettingsForm();
-                refreshClientesUI();
-                renderMultiPeriodChips();
-                renderCalendar();
-                renderRegistos();
-                updateStatsAndBadge();
-                updateFinancas();
-                renderDespesas();
-                renderAgendaCalendar();
-                renderAgendaDayEvents();
-                updateSyncBadgeUI(appData.syncQueue.length > 0 ? 'error' : 'synced');
-                if (showFeedback) showToast('Sincronização concluída', 'success');
-            } catch (err) {
-                console.error('Erro na sincronização:', err);
-                updateSyncBadgeUI('error');
-                if (showFeedback) showToast('Falha na sincronização com Google Sheets', 'error');
-            } finally {
-                isSyncing = false;
-                updateSyncBadgeUI();
             }
+            appData.syncQueue = remaining;
         }
+
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        if (!json || typeof json !== 'object' || json.ok === false) {
+            throw new Error((json && json.error) || 'Resposta inválida do servidor');
+        }
+
+        if (Array.isArray(json.registos)) {
+            const serverIds = new Set(json.registos.map((r) => String(r.id)));
+            const serverClientes = new Set(
+                json.registos
+                    .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
+                    .filter(Boolean)
+            );
+
+            if (Array.isArray(appData.syncQueue) && appData.syncQueue.length > 0) {
+                appData.syncQueue = appData.syncQueue.filter((item) => {
+                    const cli = String(item && item.payload && item.payload.cliente ? item.payload.cliente : '').trim().toLowerCase();
+                    if (!cli) return true;
+                    return serverClientes.has(cli);
+                });
+            }
+
+            const localById = new Map((appData.registos || []).map((r) => [String(r.id), r]));
+            const graceCutoff = Date.now() - 120000;
+
+            const pendingRecentLocals = (appData.registos || []).filter((r) => {
+                if (serverIds.has(String(r.id))) return false;
+                const cli = String(r && r.cliente ? r.cliente : '').trim().toLowerCase();
+                if (cli && serverClientes.size > 0 && !serverClientes.has(cli)) return false;
+                const createdTs = Date.parse(r.updatedAt || r.createdAt || '');
+                return !Number.isNaN(createdTs) && createdTs > graceCutoff;
+            });
+
+            appData.registos = [
+                ...pendingRecentLocals,
+                ...json.registos.map((srvReg) => {
+                    const loc = localById.get(String(srvReg.id));
+                    return {
+                        ...srvReg,
+                        notas: srvReg.notas || (loc && loc.notas) || '',
+                        createdAt: srvReg.createdAt || (loc && loc.createdAt) || ''
+                    };
+                })
+            ];
+
+            if (appData.settings && appData.settings.clienteRates) {
+                Object.keys(appData.settings.clienteRates).forEach((cliKey) => {
+                    if (!serverClientes.has(cliKey.trim().toLowerCase())) {
+                        delete appData.settings.clienteRates[cliKey];
+                    }
+                });
+            }
+
+            selectedRegistoIds.clear();
+        }
+
+        if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
+        if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
+
+        if (json.settings && typeof json.settings === 'object') {
+            const localKeepUrl = appData.settings.scriptUrl || url;
+            const localKeepPin = appData.settings.pin || DEFAULT_PIN;
+            const mergedBonuses = normalizeBonuses({
+                noturno: {
+                    ...appData.settings.bonuses.noturno,
+                    ...((json.settings.bonuses && (json.settings.bonuses.noturno || json.settings.night)) || {})
+                },
+                fds: {
+                    ...appData.settings.bonuses.fds,
+                    ...((json.settings.bonuses && (json.settings.bonuses.fds || json.settings.weekend)) || {})
+                },
+                feriado: {
+                    ...appData.settings.bonuses.feriado,
+                    ...((json.settings.bonuses && (json.settings.bonuses.feriado || json.settings.holiday)) || {})
+                }
+            });
+
+            appData.settings = normalizeSettings({
+                ...appData.settings,
+                ...json.settings,
+                scriptUrl: json.settings.scriptUrl || localKeepUrl,
+                pin: /^\d{4}$/.test(String(json.settings.pin || '')) ? String(json.settings.pin) : localKeepPin,
+                clienteRates: {
+                    ...(appData.settings.clienteRates || {}),
+                    ...((json.settings.clienteRates && typeof json.settings.clienteRates === 'object') ? json.settings.clienteRates : {})
+                },
+                bonuses: mergedBonuses
+            });
+        }
+
+        appData.lastSync = new Date().toISOString();
+        saveToLocalStorage();
+        applyTheme();
+        populateSettingsForm();
+        refreshClientesUI();
+        renderMultiPeriodChips();
+        renderCalendar();
+        renderRegistos();
+        updateStatsAndBadge();
+        updateFinancas();
+        renderDespesas();
+        renderAgendaCalendar();
+        renderAgendaDayEvents();
+        updateSyncBadgeUI(appData.syncQueue.length > 0 ? 'error' : 'synced');
+        if (showFeedback) showToast('Sincronização concluída', 'success');
+    } catch (err) {
+        console.error('Erro na sincronização:', err);
+        updateSyncBadgeUI('error');
+        if (showFeedback) showToast('Falha na sincronização com Google Sheets', 'error');
+    } finally {
+        isSyncing = false;
+        updateSyncBadgeUI();
+    }
+}
 
         /* === INICIALIZAÇÃO === */
         function initAppAfterLogin() {
