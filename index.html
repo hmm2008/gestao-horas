@@ -855,7 +855,8 @@
         .date-item.active .day-dot { background: #fff; }
 
         /* === FORMULÁRIO DE REGISTO === */
-        .mobile-form-toggle-header {
+        .mobile-form-toggle-header,
+        .mobile-filters-toggle-header {
             display: none;
         }
 
@@ -1406,20 +1407,66 @@
                 grid-template-columns: 1fr;
             }
 
-            .mobile-form-toggle-header {
+            .calendar-header-bar {
+                gap: 6px;
+            }
+
+            .cal-nav-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .date-item {
+                flex: 0 0 50px;
+                padding: 6px 3px;
+            }
+
+            .carousel-arrow-btn {
+                width: 30px;
+                height: 56px;
+            }
+
+            .mobile-form-toggle-header,
+            .mobile-filters-toggle-header {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
                 cursor: pointer;
-                padding-bottom: 4px;
+                padding-bottom: 2px;
             }
 
             #registo-form-card .desktop-card-header {
                 display: none;
             }
 
-            #registo-form-card.mobile-collapsed .registo-form-body {
+            #registo-form-card.mobile-collapsed .registo-form-body,
+            #filters-card.mobile-collapsed .filters-body {
                 display: none;
+            }
+
+            .filter-active-badge {
+                display: inline-flex;
+                align-items: center;
+                padding: 2px 8px;
+                border-radius: 999px;
+                background: var(--primary-light);
+                color: var(--primary);
+                font-size: 0.72rem;
+                font-weight: 700;
+                margin-left: 6px;
+            }
+
+            .bulk-action-bar.visible {
+                position: fixed;
+                left: 12px;
+                right: 12px;
+                bottom: calc(64px + var(--safe-bottom));
+                z-index: 940;
+                margin-bottom: 0;
+                background: var(--glass-bg);
+                backdrop-filter: blur(20px) saturate(180%);
+                -webkit-backdrop-filter: blur(20px) saturate(180%);
+                box-shadow: var(--shadow-md);
             }
 
             .registo-form-grid {
@@ -2000,43 +2047,57 @@
                 </div>
 
                 <!-- FILTROS E LISTA DE REGISTOS -->
-                <div class="card">
-                    <div class="filters-bar">
-                        <input type="search" id="filter-search" placeholder="Pesquisar cliente ou nota..." oninput="resetAndRenderRegistos()" />
-                        <select id="filter-cliente" onchange="resetAndRenderRegistos()">
-                            <option value="todos">Todos os clientes</option>
-                        </select>
-                        <select id="filter-status" onchange="resetAndRenderRegistos()">
-                            <option value="todos">Todos os estados</option>
-                            <option value="pendente">Por receber</option>
-                            <option value="pago">Recebido</option>
-                        </select>
-                        <select id="filter-period" onchange="onPeriodFilterModeChange()">
-                            <option value="todos">Todo o histórico</option>
-                            <option value="anos_meses">Anos e meses (múltiplo)</option>
-                            <option value="mes_selecionado">Mês do calendário</option>
-                            <option value="hoje">Dia selecionado</option>
-                        </select>
-                        <select id="filter-sort" onchange="resetAndRenderRegistos()">
-                            <option value="data_desc">Data (recente)</option>
-                            <option value="data_asc">Data (antiga)</option>
-                            <option value="valor_desc">Valor (maior)</option>
-                            <option value="horas_desc">Horas (maior)</option>
-                        </select>
+                <div class="card mobile-collapsed" id="filters-card">
+                    <div class="mobile-filters-toggle-header" onclick="toggleMobileFilters()">
+                        <div>
+                            <div class="card-title">
+                                <i class="fa-solid fa-magnifying-glass" style="color:var(--primary);font-size:0.9rem;"></i>
+                                <span>Pesquisar e Filtrar</span>
+                                <span class="filter-active-badge" id="mobile-filters-badge" style="display:none;">0 ativos</span>
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-filters-sub">Toque para pesquisar por cliente, estado ou data</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down" id="mobile-filters-chevron"></i>
                     </div>
 
-                    <!-- PAINEL SELEÇÃO MÚLTIPLA DE ANOS E MESES JÁ REGISTADOS -->
-                    <div class="multi-period-panel" id="multi-period-panel">
-                        <div class="multi-period-row">
-                            <span class="multi-period-label">Anos:</span>
-                            <div id="multi-year-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+                    <div class="filters-body">
+                        <div class="filters-bar" style="margin-top:10px;">
+                            <input type="search" id="filter-search" placeholder="Pesquisar cliente ou nota..." oninput="resetAndRenderRegistos()" />
+                            <select id="filter-cliente" onchange="resetAndRenderRegistos()">
+                                <option value="todos">Todos os clientes</option>
+                            </select>
+                            <select id="filter-status" onchange="resetAndRenderRegistos()">
+                                <option value="todos">Todos os estados</option>
+                                <option value="pendente">Por receber</option>
+                                <option value="pago">Recebido</option>
+                            </select>
+                            <select id="filter-period" onchange="onPeriodFilterModeChange()">
+                                <option value="todos">Todo o histórico</option>
+                                <option value="anos_meses">Anos e meses (múltiplo)</option>
+                                <option value="mes_selecionado">Mês do calendário</option>
+                                <option value="hoje">Dia selecionado</option>
+                            </select>
+                            <select id="filter-sort" onchange="resetAndRenderRegistos()">
+                                <option value="data_desc">Data (recente)</option>
+                                <option value="data_asc">Data (antiga)</option>
+                                <option value="valor_desc">Valor (maior)</option>
+                                <option value="horas_desc">Horas (maior)</option>
+                            </select>
                         </div>
-                        <div class="multi-period-row">
-                            <span class="multi-period-label">Meses:</span>
-                            <div id="multi-month-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-                            <button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="clearMultiPeriodSelection()">
-                                Limpar anos/meses
-                            </button>
+
+                        <!-- PAINEL SELEÇÃO MÚLTIPLA DE ANOS E MESES JÁ REGISTADOS -->
+                        <div class="multi-period-panel" id="multi-period-panel">
+                            <div class="multi-period-row">
+                                <span class="multi-period-label">Anos:</span>
+                                <div id="multi-year-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+                            </div>
+                            <div class="multi-period-row">
+                                <span class="multi-period-label">Meses:</span>
+                                <div id="multi-month-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+                                <button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="clearMultiPeriodSelection()">
+                                    Limpar anos/meses
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -2967,9 +3028,9 @@
                 return dt.toISOString().slice(0, 10);
             };
             const movable = new Set([
-                addDays(easter, -2), // Sexta-feira Santa
-                addDays(easter, 0),  // Páscoa
-                addDays(easter, 60)  // Corpo de Deus
+                addDays(easter, -2),
+                addDays(easter, 0),
+                addDays(easter, 60)
             ]);
             return movable.has(dateISO);
         }
@@ -3000,7 +3061,7 @@
 
             if (reg.data && /^\d{4}-\d{2}-\d{2}$/.test(reg.data)) {
                 const dt = new Date(reg.data + 'T12:00:00');
-                const dow = dt.getDay(); // 0=Dom, 5=Sex, 6=Sab
+                const dow = dt.getDay();
 
                 if (bonuses.fds.enabled && (Number(bonuses.fds.pct) || 0) > 0) {
                     const mode = bonuses.fds.daysMode || 'sab_dom';
@@ -3188,7 +3249,7 @@
             metrics.textContent = `${dayRegs.length} ${dayRegs.length === 1 ? 'turno' : 'turnos'} · ${formatHoursLabel(hours)} · ${formatCurrency(total)}`;
         }
 
-        /* === FORMULÁRIO DE REGISTO === */
+        /* === FORMULÁRIO DE REGISTO & PESQUISA RECOLHÍVEL MOBILE === */
         function setMobileRegistoFormExpanded(expanded) {
             const card = document.getElementById('registo-form-card');
             const chevron = document.getElementById('mobile-form-chevron');
@@ -3202,6 +3263,46 @@
             if (!card) return;
             const willExpand = card.classList.contains('mobile-collapsed');
             setMobileRegistoFormExpanded(willExpand);
+        }
+
+        function toggleMobileFilters() {
+            const card = document.getElementById('filters-card');
+            const chevron = document.getElementById('mobile-filters-chevron');
+            if (!card) return;
+            const willExpand = card.classList.contains('mobile-collapsed');
+            card.classList.toggle('mobile-collapsed', !willExpand);
+            if (chevron) {
+                chevron.className = willExpand ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+            }
+            if (willExpand) {
+                setTimeout(() => {
+                    const searchInput = document.getElementById('filter-search');
+                    if (searchInput) searchInput.focus();
+                }, 150);
+            }
+        }
+
+        function updateMobileFiltersBadge() {
+            const badge = document.getElementById('mobile-filters-badge');
+            const sub = document.getElementById('mobile-filters-sub');
+            if (!badge || !sub) return;
+
+            let activeCount = 0;
+            const q = (document.getElementById('filter-search')?.value || '').trim();
+            const cli = document.getElementById('filter-cliente')?.value || 'todos';
+            const status = document.getElementById('filter-status')?.value || 'todos';
+            const period = document.getElementById('filter-period')?.value || 'todos';
+
+            if (q) activeCount++;
+            if (cli !== 'todos') activeCount++;
+            if (status !== 'todos') activeCount++;
+            if (period !== 'todos') activeCount++;
+
+            badge.style.display = activeCount > 0 ? 'inline-flex' : 'none';
+            badge.textContent = `${activeCount} ${activeCount === 1 ? 'ativo' : 'ativos'}`;
+            sub.textContent = activeCount > 0
+                ? 'Filtros aplicados — toque para ajustar'
+                : 'Toque para pesquisar por cliente, estado ou data';
         }
 
         function focusNewRegisto() {
@@ -3564,6 +3665,7 @@
             }
 
             renderMultiPeriodChips();
+            updateMobileFiltersBadge();
         }
 
         function onPeriodFilterModeChange() {
@@ -3666,6 +3768,7 @@
 
         function resetAndRenderRegistos() {
             currentPage = 1;
+            updateMobileFiltersBadge();
             renderRegistos();
         }
 
@@ -4731,4 +4834,3 @@
     </script>
 </body>
 </html>
-    
