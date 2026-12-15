@@ -1953,21 +1953,21 @@
 
                                 <div>
                                     <label class="field-label">Estado Pagamento</label>
-                                    <label class="toggle-pill-btn" id="reg-pago-wrapper" onclick="updatePagoCheckboxUI(true)">
-                                        <input type="checkbox" id="reg-pago" style="display:none;" />
-                                        <i class="fa-solid fa-circle-check"></i>
-                                        <span id="reg-pago-label">Por receber</span>
-                                    </label>
+                                    <input type="checkbox" id="reg-pago" style="display:none;" />
+                                     <button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()">
+                                     <i class="fa-solid fa-circle-check"></i>
+                                     <span id="reg-pago-label">Por receber</span>
+                                    </button>
                                 </div>
 
-                                <div>
-                                    <label class="field-label">Acréscimo Manual</label>
-                                    <label class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="updateBonusManualUI(true)">
-                                        <input type="checkbox" id="reg-bonus-manual" style="display:none;" />
-                                        <i class="fa-solid fa-percent"></i>
-                                        <span id="reg-bonus-manual-label">Ativar manual</span>
-                                    </label>
-                                </div>
+                            <div>
+    <label class="field-label">Acréscimo Manual</label>
+    <input type="checkbox" id="reg-bonus-manual" style="display:none;" />
+    <button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()">
+        <i class="fa-solid fa-percent"></i>
+        <span id="reg-bonus-manual-label">Ativar manual</span>
+    </button>
+</div>
 
                                 <div id="reg-bonus-pct-group" style="display:none;">
                                     <label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label>
@@ -3257,13 +3257,17 @@
 
         /* === CLIENTES E AUTOPREENCHIMENTO === */
      /* === CLIENTES E AUTOPREENCHIMENTO === */
-function pruneOrphanClienteRates() {
-    if (!appData.settings || !appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') return;
+function pruneOrphanClienteRates(persist = false) {
+    if (!appData.settings || !appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') {
+        return false;
+    }
+
     const activeClientes = new Set(
         (appData.registos || [])
             .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
             .filter(Boolean)
     );
+
     let changed = false;
     Object.keys(appData.settings.clienteRates).forEach((key) => {
         if (!activeClientes.has(String(key).trim().toLowerCase())) {
@@ -3271,22 +3275,18 @@ function pruneOrphanClienteRates() {
             changed = true;
         }
     });
-    if (changed) saveToLocalStorage();
+
+    if (changed && persist) {
+        saveToLocalStorage();
+    }
+
+    return changed;
 }
 
-function getAllKnownClientes() {
-    const set = new Set();
-    (appData.registos || []).forEach((r) => {
-        if (!r || !r.cliente) return;
-        const nome = String(r.cliente).trim();
-        if (nome) set.add(nome);
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
-}
-
-function refreshClientesUI() {
-    pruneOrphanClienteRates();
+function refreshClientesUI(persistPrune = false) {
+    pruneOrphanClienteRates(persistPrune);
     const clientes = getAllKnownClientes();
+
     const dl = document.getElementById('clientes-datalist');
     if (dl) {
         dl.innerHTML = '';
@@ -3296,15 +3296,16 @@ function refreshClientesUI() {
             dl.appendChild(opt);
         });
     }
+
     const selFilter = document.getElementById('filter-cliente');
     if (selFilter) {
         const currentVal = selFilter.value || 'todos';
-        selFilter.innerHTML = `<option value="todos">Todos os clientes</option>` +
+        selFilter.innerHTML =
+            `<option value="todos">Todos os clientes</option>` +
             clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-        selFilter.value = (currentVal !== 'todos' && clientes.includes(currentVal)) ? currentVal : 'todos';
+        selFilter.value = currentVal !== 'todos' && clientes.includes(currentVal) ? currentVal : 'todos';
     }
 }
-
 function onClienteInputChange() {
     isRegistoFormDirty = true;
     const inpCliente = document.getElementById('reg-cliente');
@@ -3322,30 +3323,46 @@ function onClienteInputChange() {
 }
 
         /* === FORMULÁRIO DE REGISTOS & ATALHOS INTELIGENTES === */
-        function updatePagoCheckboxUI(userTriggered = false) {
-            if (userTriggered) isRegistoFormDirty = true;
-            const cb = document.getElementById('reg-pago');
-            const wrap = document.getElementById('reg-pago-wrapper');
-            const lbl = document.getElementById('reg-pago-label');
-            if (!cb || !wrap || !lbl) return;
-            const paid = cb.checked;
-            wrap.classList.toggle('is-paid', paid);
-            lbl.textContent = paid ? 'Recebido' : 'Por receber';
-        }
+       function togglePagoPill() {
+    const cb = document.getElementById('reg-pago');
+    if (!cb) return;
+    triggerHaptic(8);
+    cb.checked = !cb.checked;
+    updatePagoCheckboxUI(true);
+}
 
-        function updateBonusManualUI(userTriggered = false) {
-            if (userTriggered) isRegistoFormDirty = true;
-            const cb = document.getElementById('reg-bonus-manual');
-            const wrap = document.getElementById('reg-bonus-manual-wrapper');
-            const lbl = document.getElementById('reg-bonus-manual-label');
-            const grp = document.getElementById('reg-bonus-pct-group');
-            if (!cb || !wrap || !lbl || !grp) return;
-            const active = cb.checked;
-            wrap.classList.toggle('is-active-bonus', active);
-            lbl.textContent = active ? 'Manual ativo' : 'Ativar manual';
-            grp.style.display = active ? 'flex' : 'none';
-            onRegistoFormChange(false);
-        }
+function updatePagoCheckboxUI(userTriggered = false) {
+    if (userTriggered) isRegistoFormDirty = true;
+    const cb = document.getElementById('reg-pago');
+    const wrap = document.getElementById('reg-pago-wrapper');
+    const lbl = document.getElementById('reg-pago-label');
+    if (!cb || !wrap || !lbl) return;
+    const paid = Boolean(cb.checked);
+    wrap.classList.toggle('is-paid', paid);
+    lbl.textContent = paid ? 'Recebido' : 'Por receber';
+}
+
+function toggleBonusManualPill() {
+    const cb = document.getElementById('reg-bonus-manual');
+    if (!cb) return;
+    triggerHaptic(8);
+    cb.checked = !cb.checked;
+    updateBonusManualUI(true);
+}
+
+function updateBonusManualUI(userTriggered = false) {
+    if (userTriggered) isRegistoFormDirty = true;
+    const cb = document.getElementById('reg-bonus-manual');
+    const wrap = document.getElementById('reg-bonus-manual-wrapper');
+    const lbl = document.getElementById('reg-bonus-manual-label');
+    const grp = document.getElementById('reg-bonus-pct-group');
+    if (!cb || !wrap || !lbl || !grp) return;
+    const active = Boolean(cb.checked);
+    wrap.classList.toggle('is-active-bonus', active);
+    lbl.textContent = active ? 'Manual ativo' : 'Ativar manual';
+    grp.style.display = active ? 'block' : 'none';
+    onRegistoFormChange(false);
+}
 
         function applyShiftPreset(inicio, fim) {
             triggerHaptic(8);
