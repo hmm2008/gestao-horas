@@ -1849,7 +1849,7 @@
                     </div>
                 </div>
 
-                <!-- CALENDÁRIO MENSAL + CARROSSEL DE DIAS COM SETAS DE MÊS E DIA -->
+                <!-- CALENDÁRIO MÊS + CARROSSEL DE DIAS COM SETAS DE MÊS E DIA -->
                 <div class="card">
                     <div class="calendar-header-bar">
                         <div class="cal-nav-group">
@@ -1922,12 +1922,12 @@
                             <button type="button" class="preset-chip" onclick="addMinutesToEnd(60)">+1h fim</button>
                         </div>
 
-                        <form id="registo-form" onsubmit="handleSaveRegisto(event)">
+                        <form id="registo-form" autocomplete="off" onsubmit="handleSaveRegisto(event)">
                             <input type="hidden" id="reg-id" value="" />
                             <div class="registo-form-grid">
                                 <div>
                                     <label class="field-label" for="reg-data">Data</label>
-                                    <input type="date" id="reg-data" required onchange="onRegistoFormChange(true)" />
+                                    <input type="date" id="reg-data" required onchange="onRegistoFormChange(false)" />
                                 </div>
 
                                 <div class="col-span-2">
@@ -1948,35 +1948,35 @@
 
                                 <div>
                                     <label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label>
-                                    <input type="number" id="reg-valor-hora" step="0.01" min="0" placeholder="0.00" oninput="onRegistoFormChange(true)" />
+                                    <input type="number" id="reg-valor-hora" step="0.01" min="0" placeholder="0.00" oninput="onRegistoFormChange(false)" />
                                 </div>
 
                                 <div>
                                     <label class="field-label">Estado Pagamento</label>
-                                    <label class="toggle-pill-btn" id="reg-pago-wrapper" onclick="updatePagoCheckboxUI(true)">
-                                        <input type="checkbox" id="reg-pago" style="display:none;" />
+                                    <input type="checkbox" id="reg-pago" style="display:none;" />
+                                    <button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()">
                                         <i class="fa-solid fa-circle-check"></i>
                                         <span id="reg-pago-label">Por receber</span>
-                                    </label>
+                                    </button>
                                 </div>
 
                                 <div>
                                     <label class="field-label">Acréscimo Manual</label>
-                                    <label class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="updateBonusManualUI(true)">
-                                        <input type="checkbox" id="reg-bonus-manual" style="display:none;" />
+                                    <input type="checkbox" id="reg-bonus-manual" style="display:none;" />
+                                    <button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()">
                                         <i class="fa-solid fa-percent"></i>
                                         <span id="reg-bonus-manual-label">Ativar manual</span>
-                                    </label>
+                                    </button>
                                 </div>
 
                                 <div id="reg-bonus-pct-group" style="display:none;">
                                     <label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label>
-                                    <input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange(true)" />
+                                    <input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange(false)" />
                                 </div>
 
                                 <div class="col-span-3">
                                     <label class="field-label" for="reg-notas">Notas</label>
-                                    <input type="text" id="reg-notas" placeholder="Observações, bloco, serviço..." oninput="isRegistoFormDirty = true" />
+                                    <input type="text" id="reg-notas" placeholder="Observações, bloco, serviço..." oninput="evaluateFormDirty()" />
                                 </div>
                             </div>
 
@@ -2659,6 +2659,7 @@
         let chartsInstances = {};
         let isSyncing = false;
         let autoSyncTimer = null;
+        let immediateSyncTimer = null;
 
         function triggerHaptic(ms = 12) {
             try {
@@ -3256,102 +3257,130 @@
         }
 
         /* === CLIENTES E AUTOPREENCHIMENTO === */
-     /* === CLIENTES E AUTOPREENCHIMENTO === */
-function pruneOrphanClienteRates() {
-    if (!appData.settings || !appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') return;
-    const activeClientes = new Set(
-        (appData.registos || [])
-            .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
-            .filter(Boolean)
-    );
-    let changed = false;
-    Object.keys(appData.settings.clienteRates).forEach((key) => {
-        if (!activeClientes.has(String(key).trim().toLowerCase())) {
-            delete appData.settings.clienteRates[key];
-            changed = true;
+        function pruneOrphanClienteRates(persist = false) {
+            if (!appData.settings || !appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') {
+                return false;
+            }
+            const activeClientes = new Set(
+                (appData.registos || [])
+                    .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
+                    .filter(Boolean)
+            );
+            let changed = false;
+            Object.keys(appData.settings.clienteRates).forEach((key) => {
+                if (!activeClientes.has(String(key).trim().toLowerCase())) {
+                    delete appData.settings.clienteRates[key];
+                    changed = true;
+                }
+            });
+            if (changed && persist) {
+                saveToLocalStorage();
+            }
+            return changed;
         }
-    });
-    if (changed) saveToLocalStorage();
-}
 
-function getAllKnownClientes() {
-    const set = new Set();
-    (appData.registos || []).forEach((r) => {
-        if (!r || !r.cliente) return;
-        const nome = String(r.cliente).trim();
-        if (nome) set.add(nome);
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
-}
-
-function refreshClientesUI() {
-    pruneOrphanClienteRates();
-    const clientes = getAllKnownClientes();
-    const dl = document.getElementById('clientes-datalist');
-    if (dl) {
-        dl.innerHTML = '';
-        clientes.forEach((c) => {
-            const opt = document.createElement('option');
-            opt.value = c;
-            dl.appendChild(opt);
-        });
-    }
-    const selFilter = document.getElementById('filter-cliente');
-    if (selFilter) {
-        const currentVal = selFilter.value || 'todos';
-        selFilter.innerHTML = `<option value="todos">Todos os clientes</option>` +
-            clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-        selFilter.value = (currentVal !== 'todos' && clientes.includes(currentVal)) ? currentVal : 'todos';
-    }
-}
-
-function onClienteInputChange() {
-    isRegistoFormDirty = true;
-    const inpCliente = document.getElementById('reg-cliente');
-    const inpValor = document.getElementById('reg-valor-hora');
-    if (inpCliente && inpValor) {
-        const nome = inpCliente.value.trim();
-        const rates = (appData.settings && appData.settings.clienteRates) || {};
-        if (rates[nome] !== undefined && (!inpValor.value || Number(inpValor.value) === 0)) {
-            inpValor.value = rates[nome];
-        } else if (!inpValor.value && Number(appData.settings.defaultRate) > 0) {
-            inpValor.value = appData.settings.defaultRate;
+        function getAllKnownClientes() {
+            const set = new Set();
+            (appData.registos || []).forEach((r) => {
+                if (!r || !r.cliente) return;
+                const nome = String(r.cliente).trim();
+                if (nome) set.add(nome);
+            });
+            return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
         }
-    }
-    onRegistoFormChange(false);
-}
+
+        function refreshClientesUI(persistPrune = false) {
+            pruneOrphanClienteRates(persistPrune);
+            const clientes = getAllKnownClientes();
+            const dl = document.getElementById('clientes-datalist');
+            if (dl) {
+                dl.innerHTML = '';
+                clientes.forEach((c) => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    dl.appendChild(opt);
+                });
+            }
+            const selFilter = document.getElementById('filter-cliente');
+            if (selFilter) {
+                const currentVal = selFilter.value || 'todos';
+                selFilter.innerHTML = `<option value="todos">Todos os clientes</option>` +
+                    clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+                selFilter.value = (currentVal !== 'todos' && clientes.includes(currentVal)) ? currentVal : 'todos';
+            }
+        }
+
+        function onClienteInputChange() {
+            evaluateFormDirty();
+            const inpCliente = document.getElementById('reg-cliente');
+            const inpValor = document.getElementById('reg-valor-hora');
+            if (inpCliente && inpValor) {
+                const nome = inpCliente.value.trim();
+                const rates = (appData.settings && appData.settings.clienteRates) || {};
+                if (rates[nome] !== undefined && (!inpValor.value || Number(inpValor.value) === 0)) {
+                    inpValor.value = rates[nome];
+                } else if (!inpValor.value && Number(appData.settings.defaultRate) > 0) {
+                    inpValor.value = appData.settings.defaultRate;
+                }
+            }
+            onRegistoFormChange(false);
+        }
 
         /* === FORMULÁRIO DE REGISTOS & ATALHOS INTELIGENTES === */
+        function evaluateFormDirty() {
+            const cli = (document.getElementById('reg-cliente')?.value || '').trim();
+            const ini = document.getElementById('reg-inicio')?.value || '';
+            const fim = document.getElementById('reg-fim')?.value || '';
+            const notas = (document.getElementById('reg-notas')?.value || '').trim();
+            isRegistoFormDirty = Boolean(cli || ini || fim || notas);
+        }
+
+        function togglePagoPill() {
+            const cb = document.getElementById('reg-pago');
+            if (!cb) return;
+            triggerHaptic(8);
+            cb.checked = !cb.checked;
+            updatePagoCheckboxUI(true);
+        }
+
         function updatePagoCheckboxUI(userTriggered = false) {
-            if (userTriggered) isRegistoFormDirty = true;
+            if (userTriggered) evaluateFormDirty();
             const cb = document.getElementById('reg-pago');
             const wrap = document.getElementById('reg-pago-wrapper');
             const lbl = document.getElementById('reg-pago-label');
             if (!cb || !wrap || !lbl) return;
-            const paid = cb.checked;
+            const paid = Boolean(cb.checked);
             wrap.classList.toggle('is-paid', paid);
             lbl.textContent = paid ? 'Recebido' : 'Por receber';
         }
 
+        function toggleBonusManualPill() {
+            const cb = document.getElementById('reg-bonus-manual');
+            if (!cb) return;
+            triggerHaptic(8);
+            cb.checked = !cb.checked;
+            updateBonusManualUI(true);
+        }
+
         function updateBonusManualUI(userTriggered = false) {
-            if (userTriggered) isRegistoFormDirty = true;
+            if (userTriggered) evaluateFormDirty();
             const cb = document.getElementById('reg-bonus-manual');
             const wrap = document.getElementById('reg-bonus-manual-wrapper');
             const lbl = document.getElementById('reg-bonus-manual-label');
             const grp = document.getElementById('reg-bonus-pct-group');
             if (!cb || !wrap || !lbl || !grp) return;
-            const active = cb.checked;
+            const active = Boolean(cb.checked);
             wrap.classList.toggle('is-active-bonus', active);
             lbl.textContent = active ? 'Manual ativo' : 'Ativar manual';
-            grp.style.display = active ? 'flex' : 'none';
+            grp.style.display = active ? 'block' : 'none';
             onRegistoFormChange(false);
         }
 
         function applyShiftPreset(inicio, fim) {
             triggerHaptic(8);
-            isRegistoFormDirty = true;
             document.getElementById('reg-inicio').value = inicio;
             document.getElementById('reg-fim').value = fim;
+            evaluateFormDirty();
             onRegistoFormChange(false);
         }
 
@@ -3364,12 +3393,12 @@ function onClienteInputChange() {
             const last = list[0];
             if (last.fim) {
                 triggerHaptic(10);
-                isRegistoFormDirty = true;
                 document.getElementById('reg-inicio').value = last.fim;
                 if (!document.getElementById('reg-cliente').value && last.cliente) {
                     document.getElementById('reg-cliente').value = last.cliente;
                     onClienteInputChange();
                 }
+                evaluateFormDirty();
                 onRegistoFormChange(false);
                 showToast(`Início definido para ${last.fim}`, 'success');
             }
@@ -3383,12 +3412,12 @@ function onClienteInputChange() {
             if (mins === null) mins = parseTimeToMinutes(inicioInp?.value) ?? 480;
             fimInp.value = minutesToTimeStr(mins + deltaMin);
             triggerHaptic(8);
-            isRegistoFormDirty = true;
+            evaluateFormDirty();
             onRegistoFormChange(false);
         }
 
         function onRegistoFormChange(userTriggered = false) {
-            if (userTriggered) isRegistoFormDirty = true;
+            if (userTriggered) evaluateFormDirty();
             updateMobileFormHeaderSummary();
 
             const reg = {
@@ -3515,13 +3544,12 @@ function onClienteInputChange() {
             const safeDay = String(Math.min(Number(currentDay), maxDay)).padStart(2, '0');
             selectedDateStr = `${y}-${m}-${safeDay}`;
 
-            const regDataInp = document.getElementById('reg-data');
-            if (regDataInp) regDataInp.value = selectedDateStr;
-
             renderCalendar();
-            resetAndRenderRegistos();
-            updateStatsAndBadge();
-            onRegistoFormChange(false);
+            const periodMode = document.getElementById('filter-period')?.value || 'todos';
+            if (periodMode === 'mes_selecionado' || periodMode === 'hoje') {
+                resetAndRenderRegistos();
+                updateStatsAndBadge();
+            }
         }
 
         function changeSelectedDay(delta) {
@@ -3947,6 +3975,11 @@ function onClienteInputChange() {
             const pagEl = document.getElementById('registos-pagination');
             if (!tbody) return;
 
+            const validIds = new Set((appData.registos || []).map((r) => String(r.id)));
+            Array.from(selectedRegistoIds).forEach((id) => {
+                if (!validIds.has(String(id))) selectedRegistoIds.delete(id);
+            });
+
             const activePageSize = getActivePageSize();
             const list = getFilteredRegistos();
             const totalPages = Math.max(1, Math.ceil(list.length / activePageSize));
@@ -4148,15 +4181,15 @@ function onClienteInputChange() {
                 enqueueSync('addRegisto', novo);
                 showToast('Registo guardado', 'success');
 
-        document.getElementById('reg-cliente').value = '';
-        document.getElementById('reg-inicio').value = '';
-        document.getElementById('reg-fim').value = '';
-        document.getElementById('reg-valor-hora').value = Number(appData.settings?.defaultRate) > 0 ? appData.settings.defaultRate : '';
-        document.getElementById('reg-pago').checked = false;
-        updatePagoCheckboxUI(false);
-        document.getElementById('reg-notas').value = '';
-        document.getElementById('reg-bonus-manual').checked = false;
-        document.getElementById('reg-bonus-manual-pct').value = '';
+                document.getElementById('reg-cliente').value = '';
+                document.getElementById('reg-inicio').value = '';
+                document.getElementById('reg-fim').value = '';
+                document.getElementById('reg-valor-hora').value = Number(appData.settings?.defaultRate) > 0 ? appData.settings.defaultRate : '';
+                document.getElementById('reg-pago').checked = false;
+                updatePagoCheckboxUI(false);
+                document.getElementById('reg-notas').value = '';
+                document.getElementById('reg-bonus-manual').checked = false;
+                document.getElementById('reg-bonus-manual-pct').value = '';
                 updateBonusManualUI(false);
             }
 
@@ -4169,7 +4202,7 @@ function onClienteInputChange() {
             }
 
             saveToLocalStorage();
-            refreshClientesUI();
+            refreshClientesUI(true);
             renderMultiPeriodChips();
             renderCalendar();
             resetAndRenderRegistos();
@@ -4209,6 +4242,12 @@ function onClienteInputChange() {
             document.getElementById('reg-id').value = '';
             document.getElementById('btn-save-registo-text').textContent = 'Guardar Registo';
             document.getElementById('btn-cancel-edit-reg').style.display = 'none';
+            document.getElementById('reg-cliente').value = '';
+            document.getElementById('reg-inicio').value = '';
+            document.getElementById('reg-fim').value = '';
+            document.getElementById('reg-valor-hora').value = Number(appData.settings?.defaultRate) > 0 ? appData.settings.defaultRate : '';
+            document.getElementById('reg-pago').checked = false;
+            updatePagoCheckboxUI(false);
             document.getElementById('reg-notas').value = '';
             document.getElementById('reg-bonus-manual').checked = false;
             document.getElementById('reg-bonus-manual-pct').value = '';
@@ -4260,6 +4299,7 @@ function onClienteInputChange() {
             appData.registos = (appData.registos || []).filter((x) => x.id !== id);
             enqueueSync('deleteRegisto', { id });
             saveToLocalStorage();
+            refreshClientesUI(true);
             renderMultiPeriodChips();
             renderCalendar();
             renderRegistos();
@@ -4927,6 +4967,15 @@ function onClienteInputChange() {
         }
 
         /* === SINCRONIZAÇÃO COM GOOGLE APPS SCRIPT === */
+        function scheduleImmediateSync(delayMs = 1500) {
+            if (immediateSyncTimer) clearTimeout(immediateSyncTimer);
+            immediateSyncTimer = setTimeout(() => {
+                if (!isSyncing && navigator.onLine !== false && (appData.syncQueue || []).length > 0 && (appData.settings?.scriptUrl || '').trim()) {
+                    syncData(false);
+                }
+            }, delayMs);
+        }
+
         function enqueueSync(action, payload) {
             if (!Array.isArray(appData.syncQueue)) appData.syncQueue = [];
             appData.syncQueue.push({
@@ -4936,6 +4985,7 @@ function onClienteInputChange() {
                 ts: new Date().toISOString()
             });
             updateSyncBadgeUI();
+            scheduleImmediateSync();
         }
 
         function updateSyncBadgeUI(stateOverride = null) {
@@ -5017,15 +5067,53 @@ function onClienteInputChange() {
                 }
 
                 if (Array.isArray(json.registos)) {
-                    const localById = new Map((appData.registos || []).map((r) => [r.id, r]));
-                    appData.registos = json.registos.map((srvReg) => {
-                        const loc = localById.get(srvReg.id);
-                        return {
-                            ...srvReg,
-                            notas: srvReg.notas || (loc && loc.notas) || '',
-                            createdAt: srvReg.createdAt || (loc && loc.createdAt) || ''
-                        };
+                    const serverIds = new Set(json.registos.map((r) => String(r.id)));
+                    const serverClientes = new Set(
+                        json.registos
+                            .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
+                            .filter(Boolean)
+                    );
+
+                    if (Array.isArray(appData.syncQueue) && appData.syncQueue.length > 0) {
+                        appData.syncQueue = appData.syncQueue.filter((item) => {
+                            const cli = String(item && item.payload && item.payload.cliente ? item.payload.cliente : '').trim().toLowerCase();
+                            if (!cli) return true;
+                            return serverClientes.has(cli);
+                        });
+                    }
+
+                    const localById = new Map((appData.registos || []).map((r) => [String(r.id), r]));
+                    const graceCutoff = Date.now() - 120000;
+
+                    const pendingRecentLocals = (appData.registos || []).filter((r) => {
+                        if (serverIds.has(String(r.id))) return false;
+                        const cli = String(r && r.cliente ? r.cliente : '').trim().toLowerCase();
+                        if (cli && serverClientes.size > 0 && !serverClientes.has(cli)) return false;
+                        const createdTs = Date.parse(r.updatedAt || r.createdAt || '');
+                        return !Number.isNaN(createdTs) && createdTs > graceCutoff;
                     });
+
+                    appData.registos = [
+                        ...pendingRecentLocals,
+                        ...json.registos.map((srvReg) => {
+                            const loc = localById.get(String(srvReg.id));
+                            return {
+                                ...srvReg,
+                                notas: srvReg.notas || (loc && loc.notas) || '',
+                                createdAt: srvReg.createdAt || (loc && loc.createdAt) || ''
+                            };
+                        })
+                    ];
+
+                    if (appData.settings && appData.settings.clienteRates) {
+                        Object.keys(appData.settings.clienteRates).forEach((cliKey) => {
+                            if (!serverClientes.has(cliKey.trim().toLowerCase())) {
+                                delete appData.settings.clienteRates[cliKey];
+                            }
+                        });
+                    }
+
+                    selectedRegistoIds.clear();
                 }
 
                 if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
@@ -5066,7 +5154,7 @@ function onClienteInputChange() {
                 saveToLocalStorage();
                 applyTheme();
                 populateSettingsForm();
-                refreshClientesUI();
+                refreshClientesUI(true);
                 renderMultiPeriodChips();
                 renderCalendar();
                 renderRegistos();
@@ -5090,7 +5178,7 @@ function onClienteInputChange() {
         /* === INICIALIZAÇÃO === */
         function initAppAfterLogin() {
             applyTheme();
-            refreshClientesUI();
+            refreshClientesUI(true);
 
             const today = getTodayISO();
             selectedDateStr = today;
@@ -5144,6 +5232,15 @@ function onClienteInputChange() {
             applyTheme();
             updateSyncBadgeUI();
             initMobileGesturesAndScroll();
+
+            const darkMediaQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+            if (darkMediaQuery && darkMediaQuery.addEventListener) {
+                darkMediaQuery.addEventListener('change', () => {
+                    if ((appData.settings?.themeMode || 'auto') === 'auto') {
+                        applyTheme();
+                    }
+                });
+            }
 
             window.addEventListener('online', updateOnlineStatusUI);
             window.addEventListener('offline', updateOnlineStatusUI);
