@@ -1953,21 +1953,21 @@
 
                                 <div>
                                     <label class="field-label">Estado Pagamento</label>
-                                    <input type="checkbox" id="reg-pago" style="display:none;" />
-                                     <button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()">
-                                     <i class="fa-solid fa-circle-check"></i>
-                                     <span id="reg-pago-label">Por receber</span>
-                                    </button>
+                                    <label class="toggle-pill-btn" id="reg-pago-wrapper" onclick="updatePagoCheckboxUI(true)">
+                                        <input type="checkbox" id="reg-pago" style="display:none;" />
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span id="reg-pago-label">Por receber</span>
+                                    </label>
                                 </div>
 
-                            <div>
-    <label class="field-label">Acréscimo Manual</label>
-    <input type="checkbox" id="reg-bonus-manual" style="display:none;" />
-    <button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()">
-        <i class="fa-solid fa-percent"></i>
-        <span id="reg-bonus-manual-label">Ativar manual</span>
-    </button>
-</div>
+                                <div>
+                                    <label class="field-label">Acréscimo Manual</label>
+                                    <label class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="updateBonusManualUI(true)">
+                                        <input type="checkbox" id="reg-bonus-manual" style="display:none;" />
+                                        <i class="fa-solid fa-percent"></i>
+                                        <span id="reg-bonus-manual-label">Ativar manual</span>
+                                    </label>
+                                </div>
 
                                 <div id="reg-bonus-pct-group" style="display:none;">
                                     <label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label>
@@ -3257,17 +3257,13 @@
 
         /* === CLIENTES E AUTOPREENCHIMENTO === */
      /* === CLIENTES E AUTOPREENCHIMENTO === */
-function pruneOrphanClienteRates(persist = false) {
-    if (!appData.settings || !appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') {
-        return false;
-    }
-
+function pruneOrphanClienteRates() {
+    if (!appData.settings || !appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') return;
     const activeClientes = new Set(
         (appData.registos || [])
             .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
             .filter(Boolean)
     );
-
     let changed = false;
     Object.keys(appData.settings.clienteRates).forEach((key) => {
         if (!activeClientes.has(String(key).trim().toLowerCase())) {
@@ -3275,18 +3271,22 @@ function pruneOrphanClienteRates(persist = false) {
             changed = true;
         }
     });
-
-    if (changed && persist) {
-        saveToLocalStorage();
-    }
-
-    return changed;
+    if (changed) saveToLocalStorage();
 }
 
-function refreshClientesUI(persistPrune = false) {
-    pruneOrphanClienteRates(persistPrune);
-    const clientes = getAllKnownClientes();
+function getAllKnownClientes() {
+    const set = new Set();
+    (appData.registos || []).forEach((r) => {
+        if (!r || !r.cliente) return;
+        const nome = String(r.cliente).trim();
+        if (nome) set.add(nome);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt'));
+}
 
+function refreshClientesUI() {
+    pruneOrphanClienteRates();
+    const clientes = getAllKnownClientes();
     const dl = document.getElementById('clientes-datalist');
     if (dl) {
         dl.innerHTML = '';
@@ -3296,16 +3296,15 @@ function refreshClientesUI(persistPrune = false) {
             dl.appendChild(opt);
         });
     }
-
     const selFilter = document.getElementById('filter-cliente');
     if (selFilter) {
         const currentVal = selFilter.value || 'todos';
-        selFilter.innerHTML =
-            `<option value="todos">Todos os clientes</option>` +
+        selFilter.innerHTML = `<option value="todos">Todos os clientes</option>` +
             clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-        selFilter.value = currentVal !== 'todos' && clientes.includes(currentVal) ? currentVal : 'todos';
+        selFilter.value = (currentVal !== 'todos' && clientes.includes(currentVal)) ? currentVal : 'todos';
     }
 }
+
 function onClienteInputChange() {
     isRegistoFormDirty = true;
     const inpCliente = document.getElementById('reg-cliente');
@@ -3323,46 +3322,30 @@ function onClienteInputChange() {
 }
 
         /* === FORMULÁRIO DE REGISTOS & ATALHOS INTELIGENTES === */
-       function togglePagoPill() {
-    const cb = document.getElementById('reg-pago');
-    if (!cb) return;
-    triggerHaptic(8);
-    cb.checked = !cb.checked;
-    updatePagoCheckboxUI(true);
-}
+        function updatePagoCheckboxUI(userTriggered = false) {
+            if (userTriggered) isRegistoFormDirty = true;
+            const cb = document.getElementById('reg-pago');
+            const wrap = document.getElementById('reg-pago-wrapper');
+            const lbl = document.getElementById('reg-pago-label');
+            if (!cb || !wrap || !lbl) return;
+            const paid = cb.checked;
+            wrap.classList.toggle('is-paid', paid);
+            lbl.textContent = paid ? 'Recebido' : 'Por receber';
+        }
 
-function updatePagoCheckboxUI(userTriggered = false) {
-    if (userTriggered) isRegistoFormDirty = true;
-    const cb = document.getElementById('reg-pago');
-    const wrap = document.getElementById('reg-pago-wrapper');
-    const lbl = document.getElementById('reg-pago-label');
-    if (!cb || !wrap || !lbl) return;
-    const paid = Boolean(cb.checked);
-    wrap.classList.toggle('is-paid', paid);
-    lbl.textContent = paid ? 'Recebido' : 'Por receber';
-}
-
-function toggleBonusManualPill() {
-    const cb = document.getElementById('reg-bonus-manual');
-    if (!cb) return;
-    triggerHaptic(8);
-    cb.checked = !cb.checked;
-    updateBonusManualUI(true);
-}
-
-function updateBonusManualUI(userTriggered = false) {
-    if (userTriggered) isRegistoFormDirty = true;
-    const cb = document.getElementById('reg-bonus-manual');
-    const wrap = document.getElementById('reg-bonus-manual-wrapper');
-    const lbl = document.getElementById('reg-bonus-manual-label');
-    const grp = document.getElementById('reg-bonus-pct-group');
-    if (!cb || !wrap || !lbl || !grp) return;
-    const active = Boolean(cb.checked);
-    wrap.classList.toggle('is-active-bonus', active);
-    lbl.textContent = active ? 'Manual ativo' : 'Ativar manual';
-    grp.style.display = active ? 'block' : 'none';
-    onRegistoFormChange(false);
-}
+        function updateBonusManualUI(userTriggered = false) {
+            if (userTriggered) isRegistoFormDirty = true;
+            const cb = document.getElementById('reg-bonus-manual');
+            const wrap = document.getElementById('reg-bonus-manual-wrapper');
+            const lbl = document.getElementById('reg-bonus-manual-label');
+            const grp = document.getElementById('reg-bonus-pct-group');
+            if (!cb || !wrap || !lbl || !grp) return;
+            const active = cb.checked;
+            wrap.classList.toggle('is-active-bonus', active);
+            lbl.textContent = active ? 'Manual ativo' : 'Ativar manual';
+            grp.style.display = active ? 'flex' : 'none';
+            onRegistoFormChange(false);
+        }
 
         function applyShiftPreset(inicio, fim) {
             triggerHaptic(8);
@@ -4991,156 +4974,118 @@ function updateBonusManualUI(userTriggered = false) {
         }
 
         async function syncData(showFeedback = false) {
-    const url = (appData.settings && appData.settings.scriptUrl || '').trim();
-    if (!url) {
-        if (showFeedback) showToast('Configure primeiro o URL do Google Apps Script', 'warning');
-        updateSyncBadgeUI('error');
-        return;
-    }
-    if (navigator.onLine === false) {
-        if (showFeedback) showToast('Sem ligação à internet', 'warning');
-        updateSyncBadgeUI('error');
-        return;
-    }
-    if (isSyncing) return;
-    isSyncing = true;
-    updateSyncBadgeUI('syncing');
-
-    try {
-        if (Array.isArray(appData.syncQueue) && appData.syncQueue.length > 0) {
-            const remaining = [];
-            for (const item of appData.syncQueue) {
-                try {
-                    await fetch(url, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: item.action, data: item.payload })
-                    });
-                } catch (e) {
-                    remaining.push(item);
-                }
+            const url = (appData.settings && appData.settings.scriptUrl || '').trim();
+            if (!url) {
+                if (showFeedback) showToast('Configure primeiro o URL do Google Apps Script', 'warning');
+                updateSyncBadgeUI('error');
+                return;
             }
-            appData.syncQueue = remaining;
-        }
-
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const json = await res.json();
-        if (!json || typeof json !== 'object' || json.ok === false) {
-            throw new Error((json && json.error) || 'Resposta inválida do servidor');
-        }
-
-        if (Array.isArray(json.registos)) {
-            const serverIds = new Set(json.registos.map((r) => String(r.id)));
-            const serverClientes = new Set(
-                json.registos
-                    .map((r) => String(r && r.cliente ? r.cliente : '').trim().toLowerCase())
-                    .filter(Boolean)
-            );
-
-            if (Array.isArray(appData.syncQueue) && appData.syncQueue.length > 0) {
-                appData.syncQueue = appData.syncQueue.filter((item) => {
-                    const cli = String(item && item.payload && item.payload.cliente ? item.payload.cliente : '').trim().toLowerCase();
-                    if (!cli) return true;
-                    return serverClientes.has(cli);
-                });
+            if (navigator.onLine === false) {
+                if (showFeedback) showToast('Sem ligação à internet', 'warning');
+                updateSyncBadgeUI('error');
+                return;
             }
+            if (isSyncing) return;
+            isSyncing = true;
+            updateSyncBadgeUI('syncing');
 
-            const localById = new Map((appData.registos || []).map((r) => [String(r.id), r]));
-            const graceCutoff = Date.now() - 120000;
-
-            const pendingRecentLocals = (appData.registos || []).filter((r) => {
-                if (serverIds.has(String(r.id))) return false;
-                const cli = String(r && r.cliente ? r.cliente : '').trim().toLowerCase();
-                if (cli && serverClientes.size > 0 && !serverClientes.has(cli)) return false;
-                const createdTs = Date.parse(r.updatedAt || r.createdAt || '');
-                return !Number.isNaN(createdTs) && createdTs > graceCutoff;
-            });
-
-            appData.registos = [
-                ...pendingRecentLocals,
-                ...json.registos.map((srvReg) => {
-                    const loc = localById.get(String(srvReg.id));
-                    return {
-                        ...srvReg,
-                        notas: srvReg.notas || (loc && loc.notas) || '',
-                        createdAt: srvReg.createdAt || (loc && loc.createdAt) || ''
-                    };
-                })
-            ];
-
-            if (appData.settings && appData.settings.clienteRates) {
-                Object.keys(appData.settings.clienteRates).forEach((cliKey) => {
-                    if (!serverClientes.has(cliKey.trim().toLowerCase())) {
-                        delete appData.settings.clienteRates[cliKey];
+            try {
+                if (Array.isArray(appData.syncQueue) && appData.syncQueue.length > 0) {
+                    const remaining = [];
+                    for (const item of appData.syncQueue) {
+                        try {
+                            await fetch(url, {
+                                method: 'POST',
+                                mode: 'no-cors',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({ action: item.action, data: item.payload })
+                            });
+                        } catch (e) {
+                            remaining.push(item);
+                        }
                     }
-                });
-            }
-
-            selectedRegistoIds.clear();
-        }
-
-        if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
-        if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
-
-        if (json.settings && typeof json.settings === 'object') {
-            const localKeepUrl = appData.settings.scriptUrl || url;
-            const localKeepPin = appData.settings.pin || DEFAULT_PIN;
-            const mergedBonuses = normalizeBonuses({
-                noturno: {
-                    ...appData.settings.bonuses.noturno,
-                    ...((json.settings.bonuses && (json.settings.bonuses.noturno || json.settings.night)) || {})
-                },
-                fds: {
-                    ...appData.settings.bonuses.fds,
-                    ...((json.settings.bonuses && (json.settings.bonuses.fds || json.settings.weekend)) || {})
-                },
-                feriado: {
-                    ...appData.settings.bonuses.feriado,
-                    ...((json.settings.bonuses && (json.settings.bonuses.feriado || json.settings.holiday)) || {})
+                    appData.syncQueue = remaining;
                 }
-            });
 
-            appData.settings = normalizeSettings({
-                ...appData.settings,
-                ...json.settings,
-                scriptUrl: json.settings.scriptUrl || localKeepUrl,
-                pin: /^\d{4}$/.test(String(json.settings.pin || '')) ? String(json.settings.pin) : localKeepPin,
-                clienteRates: {
-                    ...(appData.settings.clienteRates || {}),
-                    ...((json.settings.clienteRates && typeof json.settings.clienteRates === 'object') ? json.settings.clienteRates : {})
-                },
-                bonuses: mergedBonuses
-            });
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${sep}action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const json = await res.json();
+                if (!json || typeof json !== 'object' || json.ok === false) {
+                    throw new Error((json && json.error) || 'Resposta inválida do servidor');
+                }
+
+                if (Array.isArray(json.registos)) {
+                    const localById = new Map((appData.registos || []).map((r) => [r.id, r]));
+                    appData.registos = json.registos.map((srvReg) => {
+                        const loc = localById.get(srvReg.id);
+                        return {
+                            ...srvReg,
+                            notas: srvReg.notas || (loc && loc.notas) || '',
+                            createdAt: srvReg.createdAt || (loc && loc.createdAt) || ''
+                        };
+                    });
+                }
+
+                if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
+                if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
+
+                if (json.settings && typeof json.settings === 'object') {
+                    const localKeepUrl = appData.settings.scriptUrl || url;
+                    const localKeepPin = appData.settings.pin || DEFAULT_PIN;
+                    const mergedBonuses = normalizeBonuses({
+                        noturno: {
+                            ...appData.settings.bonuses.noturno,
+                            ...((json.settings.bonuses && (json.settings.bonuses.noturno || json.settings.night)) || {})
+                        },
+                        fds: {
+                            ...appData.settings.bonuses.fds,
+                            ...((json.settings.bonuses && (json.settings.bonuses.fds || json.settings.weekend)) || {})
+                        },
+                        feriado: {
+                            ...appData.settings.bonuses.feriado,
+                            ...((json.settings.bonuses && (json.settings.bonuses.feriado || json.settings.holiday)) || {})
+                        }
+                    });
+
+                    appData.settings = normalizeSettings({
+                        ...appData.settings,
+                        ...json.settings,
+                        scriptUrl: json.settings.scriptUrl || localKeepUrl,
+                        pin: /^\d{4}$/.test(String(json.settings.pin || '')) ? String(json.settings.pin) : localKeepPin,
+                        clienteRates: {
+                            ...(appData.settings.clienteRates || {}),
+                            ...((json.settings.clienteRates && typeof json.settings.clienteRates === 'object') ? json.settings.clienteRates : {})
+                        },
+                        bonuses: mergedBonuses
+                    });
+                }
+
+                appData.lastSync = new Date().toISOString();
+                saveToLocalStorage();
+                applyTheme();
+                populateSettingsForm();
+                refreshClientesUI();
+                renderMultiPeriodChips();
+                renderCalendar();
+                renderRegistos();
+                updateStatsAndBadge();
+                updateFinancas();
+                renderDespesas();
+                renderAgendaCalendar();
+                renderAgendaDayEvents();
+                updateSyncBadgeUI(appData.syncQueue.length > 0 ? 'error' : 'synced');
+                if (showFeedback) showToast('Sincronização concluída', 'success');
+            } catch (err) {
+                console.error('Erro na sincronização:', err);
+                updateSyncBadgeUI('error');
+                if (showFeedback) showToast('Falha na sincronização com Google Sheets', 'error');
+            } finally {
+                isSyncing = false;
+                updateSyncBadgeUI();
+            }
         }
-
-        appData.lastSync = new Date().toISOString();
-        saveToLocalStorage();
-        applyTheme();
-        populateSettingsForm();
-        refreshClientesUI();
-        renderMultiPeriodChips();
-        renderCalendar();
-        renderRegistos();
-        updateStatsAndBadge();
-        updateFinancas();
-        renderDespesas();
-        renderAgendaCalendar();
-        renderAgendaDayEvents();
-        updateSyncBadgeUI(appData.syncQueue.length > 0 ? 'error' : 'synced');
-        if (showFeedback) showToast('Sincronização concluída', 'success');
-    } catch (err) {
-        console.error('Erro na sincronização:', err);
-        updateSyncBadgeUI('error');
-        if (showFeedback) showToast('Falha na sincronização com Google Sheets', 'error');
-    } finally {
-        isSyncing = false;
-        updateSyncBadgeUI();
-    }
-}
 
         /* === INICIALIZAÇÃO === */
         function initAppAfterLogin() {
