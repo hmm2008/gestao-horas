@@ -798,19 +798,15 @@
     <!-- ECRÃ DE LOGIN PIN -->
     <div id="login-screen">
         <div class="login-card">
-            <div class="login-icon-badge">
-                <i class="fa-solid fa-clock"></i>
-            </div>
+            <div class="login-icon-badge"><i class="fa-solid fa-clock"></i></div>
             <h1 class="login-title" id="login-app-title">Gestão de Horas</h1>
             <p class="login-subtitle">Introduza o seu PIN de 4 dígitos</p>
-
             <div class="pin-dots">
                 <span class="pin-dot" id="dot-0"></span>
                 <span class="pin-dot" id="dot-1"></span>
                 <span class="pin-dot" id="dot-2"></span>
                 <span class="pin-dot" id="dot-3"></span>
             </div>
-
             <div class="pin-pad">
                 <button type="button" class="pin-key" onclick="pressPin('1')">1</button>
                 <button type="button" class="pin-key" onclick="pressPin('2')">2</button>
@@ -825,17 +821,14 @@
                 <button type="button" class="pin-key" onclick="pressPin('0')">0</button>
                 <button type="button" class="pin-key" onclick="backspacePin()" title="Apagar"><i class="fa-solid fa-delete-left"></i></button>
             </div>
-
             <button type="button" class="btn-login-submit" id="btn-login" disabled onclick="submitPin()">Entrar</button>
-
             <div class="login-footer-link" onclick="toggleLoginUrlBox()">
                 <i class="fa-solid fa-link"></i>
                 <span>Configurar URL do Google Apps Script</span>
             </div>
-
             <div class="login-url-box" id="login-url-box">
                 <label class="field-label" for="login-script-url">URL da Web App (Google Apps Script)</label>
-                <input type="url" id="login-script-url" placeholder="[https://script.google.com/macros/s/.../exec](https://script.google.com/macros/s/.../exec)" />
+                <input type="url" id="login-script-url" placeholder="https://script.google.com/macros/s/.../exec" />
                 <button type="button" class="btn btn-primary btn-sm" style="margin-top:8px;width:100%;" onclick="saveLoginScriptUrl()">Guardar URL</button>
             </div>
         </div>
@@ -843,7 +836,6 @@
 
     <!-- APLICAÇÃO PRINCIPAL -->
     <div id="app-content">
-        <!-- SIDEBAR DESKTOP -->
         <aside class="sidebar">
             <div>
                 <div class="sidebar-brand">
@@ -851,33 +843,14 @@
                     <span id="sidebar-app-title">Gestão de Horas</span>
                 </div>
                 <nav class="nav-list">
-                    <button type="button" class="tab-btn active" data-tab="registos" onclick="switchTab('registos')">
-                        <i class="fa-solid fa-calendar-check"></i>
-                        <span>Registos</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-tab="financas" onclick="switchTab('financas')">
-                        <i class="fa-solid fa-wallet"></i>
-                        <span>Finanças</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-tab="agenda" onclick="switchTab('agenda')">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        <span>Agenda</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-tab="estatisticas" onclick="switchTab('estatisticas')">
-                        <i class="fa-solid fa-chart-pie"></i>
-                        <span>Estatísticas</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-tab="exportar" onclick="switchTab('exportar')">
-                        <i class="fa-solid fa-file-export"></i>
-                        <span>Exportar</span>
-                    </button>
-                    <button type="button" class="tab-btn" data-tab="configuracoes" onclick="switchTab('configuracoes')">
-                        <i class="fa-solid fa-sliders"></i>
-                        <span>Configurações</span>
-                    </button>
+                    <button type="button" class="tab-btn active" data-tab="registos" onclick="switchTab('registos')"><i class="fa-solid fa-calendar-check"></i><span>Registos</span></button>
+                    <button type="button" class="tab-btn" data-tab="financas" onclick="switchTab('financas')"><i class="fa-solid fa-wallet"></i><span>Finanças</span></button>
+                    <button type="button" class="tab-btn" data-tab="agenda" onclick="switchTab('agenda')"><i class="fa-solid fa-calendar-days"></i><span>Agenda</span></button>
+                    <button type="button" class="tab-btn" data-tab="estatisticas" onclick="switchTab('estatisticas')"><i class="fa-solid fa-chart-pie"></i><span>Estatísticas</span></button>
+                    <button type="button" class="tab-btn" data-tab="exportar" onclick="switchTab('exportar')"><i class="fa-solid fa-file-export"></i><span>Exportar</span></button>
+                    <button type="button" class="tab-btn" data-tab="configuracoes" onclick="switchTab('configuracoes')"><i class="fa-solid fa-sliders"></i><span>Configurações</span></button>
                 </nav>
             </div>
-
             <div class="sidebar-footer">
                 <button type="button" class="btn-sync-desktop" id="btn-sync-desktop" onclick="syncData(true)">
                     <i class="fa-solid fa-rotate"></i>
@@ -890,13 +863,11 @@
             </div>
         </aside>
 
-        <!-- ÁREA PRINCIPAL -->
         <div class="main-workspace" id="main-workspace">
             <div class="offline-banner" id="offline-banner">
                 <i class="fa-solid fa-wifi"></i>
                 <span>Sem ligação à internet — alterações guardadas localmente e sincronizadas automaticamente.</span>
             </div>
-
             <header class="mobile-top-header" id="mobile-top-header">
                 <h1 class="mobile-header-title" id="mobile-header-title">Registos</h1>
                 <button type="button" class="mobile-sync-pill" id="mobile-sync-pill" data-queue="0" onclick="syncData(true)">
@@ -904,12 +875,10 @@
                     <span id="mobile-sync-label">Sincronizar</span>
                 </button>
             </header>
-
             <div class="ptr-indicator" id="ptr-indicator">
                 <i class="fa-solid fa-arrow-down" id="ptr-icon"></i>
                 <span id="ptr-text">Puxe para sincronizar</span>
             </div>
-
             <div class="desktop-topbar">
                 <h1 class="desktop-page-title" id="app-title">Gestão de Horas</h1>
                 <div style="display:flex;gap:8px;align-items:center;">
@@ -923,105 +892,30 @@
             <!-- SECÇÃO 1: REGISTOS -->
             <section id="sec-registos" class="section-container active">
                 <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:rgba(175,82,222,0.15);color:#AF52DE;">
-                            <i class="fa-solid fa-calendar-day"></i>
-                        </div>
-                        <div>
-                            <div class="stat-label">Total Dias</div>
-                            <div class="stat-value" id="stat-total-dias">0 dias</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:var(--primary-light);color:var(--primary);">
-                            <i class="fa-regular fa-clock"></i>
-                        </div>
-                        <div>
-                            <div class="stat-label">Total Horas</div>
-                            <div class="stat-value" id="stat-total-horas">0h</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:rgba(94,92,230,0.14);color:#5E5CE6;">
-                            <i class="fa-solid fa-euro-sign"></i>
-                        </div>
-                        <div>
-                            <div class="stat-label">Valor Bruto</div>
-                            <div class="stat-value" id="stat-valor-bruto">0,00 €</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:rgba(255,149,0,0.15);color:var(--warning);">
-                            <i class="fa-solid fa-hourglass-half"></i>
-                        </div>
-                        <div>
-                            <div class="stat-label">Por Receber</div>
-                            <div class="stat-value" id="stat-por-receber">0,00 €</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background:rgba(52,199,89,0.15);color:var(--secondary);">
-                            <i class="fa-solid fa-circle-check"></i>
-                        </div>
-                        <div>
-                            <div class="stat-label">Recebido</div>
-                            <div class="stat-value" id="stat-recebido">0,00 €</div>
-                        </div>
-                    </div>
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(175,82,222,0.15);color:#AF52DE;"><i class="fa-solid fa-calendar-day"></i></div><div><div class="stat-label">Total Dias</div><div class="stat-value" id="stat-total-dias">0 dias</div></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-regular fa-clock"></i></div><div><div class="stat-label">Total Horas</div><div class="stat-value" id="stat-total-horas">0h</div></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(94,92,230,0.14);color:#5E5CE6;"><i class="fa-solid fa-euro-sign"></i></div><div><div class="stat-label">Valor Bruto</div><div class="stat-value" id="stat-valor-bruto">0,00 €</div></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(255,149,0,0.15);color:var(--warning);"><i class="fa-solid fa-hourglass-half"></i></div><div><div class="stat-label">Por Receber</div><div class="stat-value" id="stat-por-receber">0,00 €</div></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:rgba(52,199,89,0.15);color:var(--secondary);"><i class="fa-solid fa-circle-check"></i></div><div><div class="stat-label">Recebido</div><div class="stat-value" id="stat-recebido">0,00 €</div></div></div>
                 </div>
 
                 <div class="progress-summary-card">
                     <div class="progress-top-row">
-                        <div>
-                            <strong id="mes-corrente-label">Mês:</strong>
-                            <span id="mes-corrente-horas">0h</span> ·
-                            <strong id="mes-corrente-valor">0,00 €</strong>
-                        </div>
-                        <div style="display:flex;gap:12px;font-size:0.78rem;color:var(--text-muted);">
-                            <span id="prog-recebido-pct">0% recebido</span>
-                            <span id="prog-meta-label">0h / 160h</span>
-                        </div>
+                        <div><strong id="mes-corrente-label">Mês:</strong> <span id="mes-corrente-horas">0h</span> · <strong id="mes-corrente-valor">0,00 €</strong></div>
+                        <div style="display:flex;gap:12px;font-size:0.78rem;color:var(--text-muted);"><span id="prog-recebido-pct">0% recebido</span><span id="prog-meta-label">0h / 160h</span></div>
                     </div>
                     <div class="progress-bars-grid">
-                        <div>
-                            <div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Liquidação (Recebido vs Por receber)</div>
-                            <div class="progress-track">
-                                <div class="progress-fill-paid" id="prog-bar-paid" style="width:0%;"></div>
-                                <div class="progress-fill-unpaid" id="prog-bar-unpaid" style="width:0%;"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Meta mensal de horas</div>
-                            <div class="progress-track">
-                                <div class="progress-fill-meta" id="prog-bar-meta" style="width:0%;"></div>
-                            </div>
-                        </div>
+                        <div><div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Liquidação (Recebido vs Por receber)</div><div class="progress-track"><div class="progress-fill-paid" id="prog-bar-paid" style="width:0%;"></div><div class="progress-fill-unpaid" id="prog-bar-unpaid" style="width:0%;"></div></div></div>
+                        <div><div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Meta mensal de horas</div><div class="progress-track"><div class="progress-fill-meta" id="prog-bar-meta" style="width:0%;"></div></div></div>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="calendar-header-bar">
-                        <div class="cal-nav-group">
-                            <span class="cal-nav-group-label">Mês</span>
-                            <button type="button" class="btn btn-sm" onclick="changeCalendarMonth(-1)" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
-                            <span class="calendar-month-title" id="calendar-month-label">Mês Ano</span>
-                            <button type="button" class="btn btn-sm" onclick="changeCalendarMonth(1)" title="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button>
-                        </div>
-                        <div class="cal-nav-group">
-                            <span class="cal-nav-group-label">Dia</span>
-                            <button type="button" class="btn btn-sm" onclick="changeSelectedDay(-1)" title="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
-                            <button type="button" class="btn btn-sm" onclick="goToTodayCalendar()" title="Ir para hoje"><i class="fa-solid fa-calendar-day"></i><span>Hoje</span></button>
-                            <button type="button" class="btn btn-sm" onclick="changeSelectedDay(1)" title="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button>
-                        </div>
+                        <div class="cal-nav-group"><span class="cal-nav-group-label">Mês</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(-1)" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><span class="calendar-month-title" id="calendar-month-label">Mês Ano</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(1)" title="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
+                        <div class="cal-nav-group"><span class="cal-nav-group-label">Dia</span><button type="button" class="btn btn-sm" onclick="changeSelectedDay(-1)" title="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="btn btn-sm" onclick="goToTodayCalendar()" title="Ir para hoje"><i class="fa-solid fa-calendar-day"></i><span>Hoje</span></button><button type="button" class="btn btn-sm" onclick="changeSelectedDay(1)" title="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
                     </div>
-                    <div class="selected-day-bar">
-                        <span class="selected-day-badge" id="selected-day-badge">Hoje</span>
-                        <span id="selected-day-metrics" style="color:var(--text-muted);">0 turnos · 0h · 0,00 €</span>
-                    </div>
+                    <div class="selected-day-bar"><span class="selected-day-badge" id="selected-day-badge">Hoje</span><span id="selected-day-metrics" style="color:var(--text-muted);">0 turnos · 0h · 0,00 €</span></div>
                     <div class="calendar-carousel-shell">
                         <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(-1)" title="Dia anterior" aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
                         <div class="calendar-carousel" id="calendar-carousel"></div>
@@ -1031,10 +925,7 @@
 
                 <div class="card mobile-collapsed" id="registo-form-card">
                     <div class="mobile-form-toggle-header" onclick="toggleMobileRegistoForm()">
-                        <div>
-                            <div class="card-title" id="mobile-form-header-title">Novo Registo</div>
-                            <div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-form-header-sub">Toque para expandir ou recolher</div>
-                        </div>
+                        <div><div class="card-title" id="mobile-form-header-title">Novo Registo</div><div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-form-header-sub">Toque para expandir ou recolher</div></div>
                         <i class="fa-solid fa-chevron-down" id="mobile-form-chevron"></i>
                     </div>
                     <div class="card-header desktop-card-header">
@@ -1054,49 +945,20 @@
                         <form id="registo-form" autocomplete="off" onsubmit="handleSaveRegisto(event)">
                             <input type="hidden" id="reg-id" value="" />
                             <div class="registo-form-grid">
-                                <div>
-                                    <label class="field-label" for="reg-data">Data</label>
-                                    <input type="date" id="reg-data" required onchange="onRegistoFormChange(false)" />
-                                </div>
-                                <div class="col-span-2">
-                                    <label class="field-label" for="reg-cliente">Cliente / Local</label>
-                                    <input type="text" id="reg-cliente" list="clientes-datalist" autocomplete="off" placeholder="Ex.: Hospital, Clínica..." required oninput="onClienteInputChange()" />
-                                    <datalist id="clientes-datalist"></datalist>
-                                </div>
+                                <div><label class="field-label" for="reg-data">Data</label><input type="date" id="reg-data" required onchange="onRegistoFormChange(false)" /></div>
+                                <div class="col-span-2"><label class="field-label" for="reg-cliente">Cliente / Local</label><input type="text" id="reg-cliente" list="clientes-datalist" autocomplete="off" placeholder="Ex.: Hospital, Clínica..." required oninput="onClienteInputChange()" /><datalist id="clientes-datalist"></datalist></div>
                                 <div><label class="field-label" for="reg-inicio">Início</label><input type="time" id="reg-inicio" required onchange="onRegistoFormChange(true)" /></div>
                                 <div><label class="field-label" for="reg-fim">Fim</label><input type="time" id="reg-fim" required onchange="onRegistoFormChange(true)" /></div>
                                 <div><label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label><input type="number" id="reg-valor-hora" step="0.01" min="0" placeholder="0.00" oninput="onRegistoFormChange(false)" /></div>
-                                <div>
-                                    <label class="field-label">Estado Pagamento</label>
-                                    <input type="checkbox" id="reg-pago" style="display:none;" />
-                                    <button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()"><i class="fa-solid fa-circle-check"></i><span id="reg-pago-label">Por receber</span></button>
-                                </div>
-                                <div>
-                                    <label class="field-label">Acréscimo Manual</label>
-                                    <input type="checkbox" id="reg-bonus-manual" style="display:none;" />
-                                    <button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()"><i class="fa-solid fa-percent"></i><span id="reg-bonus-manual-label">Ativar manual</span></button>
-                                </div>
-                                <div id="reg-bonus-pct-group" style="display:none;">
-                                    <label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label>
-                                    <input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange(false)" />
-                                </div>
-                                <div class="col-span-3">
-                                    <label class="field-label" for="reg-notas">Notas</label>
-                                    <input type="text" id="reg-notas" placeholder="Observações, bloco, serviço..." oninput="evaluateFormDirty()" />
-                                </div>
+                                <div><label class="field-label">Estado Pagamento</label><input type="checkbox" id="reg-pago" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()"><i class="fa-solid fa-circle-check"></i><span id="reg-pago-label">Por receber</span></button></div>
+                                <div><label class="field-label">Acréscimo Manual</label><input type="checkbox" id="reg-bonus-manual" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()"><i class="fa-solid fa-percent"></i><span id="reg-bonus-manual-label">Ativar manual</span></button></div>
+                                <div id="reg-bonus-pct-group" style="display:none;"><label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label><input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange(false)" /></div>
+                                <div class="col-span-3"><label class="field-label" for="reg-notas">Notas</label><input type="text" id="reg-notas" placeholder="Observações, bloco, serviço..." oninput="evaluateFormDirty()" /></div>
                             </div>
-                            <div class="surcharge-preview-box" id="surcharge-preview-box">
-                                <div id="surcharge-preview-tags"></div>
-                                <div id="surcharge-preview-total"></div>
-                            </div>
+                            <div class="surcharge-preview-box" id="surcharge-preview-box"><div id="surcharge-preview-tags"></div><div id="surcharge-preview-total"></div></div>
                             <div class="form-live-bar">
-                                <div style="font-size:0.84rem;color:var(--text-muted);">
-                                    <span id="form-live-summary">Duração: 0h · Valor base: 0,00 €</span> ·
-                                    <strong style="color:var(--text-main);" id="form-live-total">Total: 0,00 €</strong>
-                                </div>
-                                <button type="submit" class="btn btn-primary" id="btn-save-registo">
-                                    <i class="fa-solid fa-floppy-disk"></i><span id="btn-save-registo-text">Guardar Registo</span>
-                                </button>
+                                <div style="font-size:0.84rem;color:var(--text-muted);"><span id="form-live-summary">Duração: 0h · Valor base: 0,00 €</span> · <strong style="color:var(--text-main);" id="form-live-total">Total: 0,00 €</strong></div>
+                                <button type="submit" class="btn btn-primary" id="btn-save-registo"><i class="fa-solid fa-floppy-disk"></i><span id="btn-save-registo-text">Guardar Registo</span></button>
                             </div>
                         </form>
                     </div>
@@ -1104,65 +966,29 @@
 
                 <div class="card mobile-collapsed" id="filters-card">
                     <div class="mobile-filters-toggle-header" onclick="toggleMobileFilters()">
-                        <div>
-                            <div class="card-title">
-                                <i class="fa-solid fa-magnifying-glass" style="color:var(--primary);font-size:0.9rem;"></i>
-                                <span>Pesquisar e Filtrar</span>
-                                <span class="filter-active-badge" id="mobile-filters-badge" style="display:none;">0 ativos</span>
-                            </div>
-                            <div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-filters-sub">Toque para pesquisar por cliente, estado ou data</div>
-                        </div>
+                        <div><div class="card-title"><i class="fa-solid fa-magnifying-glass" style="color:var(--primary);font-size:0.9rem;"></i><span>Pesquisar e Filtrar</span><span class="filter-active-badge" id="mobile-filters-badge" style="display:none;">0 ativos</span></div><div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-filters-sub">Toque para pesquisar por cliente, estado ou data</div></div>
                         <i class="fa-solid fa-chevron-down" id="mobile-filters-chevron"></i>
                     </div>
                     <div class="filters-body">
                         <div class="filters-bar" style="margin-top:10px;">
                             <input type="search" id="filter-search" placeholder="Pesquisar cliente ou nota..." oninput="resetAndRenderRegistos()" />
                             <select id="filter-cliente" onchange="resetAndRenderRegistos()"><option value="todos">Todos os clientes</option></select>
-                            <select id="filter-status" onchange="resetAndRenderRegistos()">
-                                <option value="todos">Todos os estados</option>
-                                <option value="pendente">Por receber</option>
-                                <option value="pago">Recebido</option>
-                            </select>
-                            <select id="filter-period" onchange="onPeriodFilterModeChange()">
-                                <option value="todos">Todo o histórico</option>
-                                <option value="anos_meses">Anos e meses (múltiplo)</option>
-                                <option value="mes_selecionado">Mês do calendário</option>
-                                <option value="hoje">Dia selecionado</option>
-                            </select>
-                            <select id="filter-sort" onchange="resetAndRenderRegistos()">
-                                <option value="data_desc">Data (recente)</option>
-                                <option value="data_asc">Data (antiga)</option>
-                                <option value="valor_desc">Valor (maior)</option>
-                                <option value="horas_desc">Horas (maior)</option>
-                            </select>
+                            <select id="filter-status" onchange="resetAndRenderRegistos()"><option value="todos">Todos os estados</option><option value="pendente">Por receber</option><option value="pago">Recebido</option></select>
+                            <select id="filter-period" onchange="onPeriodFilterModeChange()"><option value="todos">Todo o histórico</option><option value="anos_meses">Anos e meses (múltiplo)</option><option value="mes_selecionado">Mês do calendário</option><option value="hoje">Dia selecionado</option></select>
+                            <select id="filter-sort" onchange="resetAndRenderRegistos()"><option value="data_desc">Data (recente)</option><option value="data_asc">Data (antiga)</option><option value="valor_desc">Valor (maior)</option><option value="horas_desc">Horas (maior)</option></select>
                         </div>
                         <div class="multi-period-panel" id="multi-period-panel">
                             <div class="multi-period-row"><span class="multi-period-label">Anos:</span><div id="multi-year-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
-                            <div class="multi-period-row">
-                                <span class="multi-period-label">Meses:</span>
-                                <div id="multi-month-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-                                <button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="clearMultiPeriodSelection()">Limpar anos/meses</button>
-                            </div>
+                            <div class="multi-period-row"><span class="multi-period-label">Meses:</span><div id="multi-month-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div><button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="clearMultiPeriodSelection()">Limpar anos/meses</button></div>
                         </div>
                     </div>
                     <div class="bulk-action-bar" id="bulk-action-bar">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-sm" onclick="toggleSelectAllFilteredRegistos()"><i class="fa-solid fa-check-double"></i><span id="bulk-select-all-label">Selecionar filtrados</span></button>
-                            <span id="bulk-selected-count">0 selecionados</span>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="bulkMarkSelectedAsReceived()"><i class="fa-solid fa-circle-check"></i><span>Marcar como Recebido</span></button>
-                            <button type="button" class="btn btn-sm" onclick="clearSelectedRegistos()">Limpar seleção</button>
-                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="toggleSelectAllFilteredRegistos()"><i class="fa-solid fa-check-double"></i><span id="bulk-select-all-label">Selecionar filtrados</span></button><span id="bulk-selected-count">0 selecionados</span></div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" onclick="bulkMarkSelectedAsReceived()"><i class="fa-solid fa-circle-check"></i><span>Marcar como Recebido</span></button><button type="button" class="btn btn-sm" onclick="clearSelectedRegistos()">Limpar seleção</button></div>
                     </div>
                     <div class="table-responsive">
                         <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th style="width:34px;"><input type="checkbox" id="select-all-page-cb" class="row-select-cb" onchange="toggleSelectCurrentPage(this.checked)" /></th>
-                                    <th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Horas</th><th>Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th style="width:34px;"><input type="checkbox" id="select-all-page-cb" class="row-select-cb" onchange="toggleSelectCurrentPage(this.checked)" /></th><th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Horas</th><th>Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th></tr></thead>
                             <tbody id="registos-tbody"></tbody>
                         </table>
                     </div>
@@ -1171,7 +997,7 @@
                 </div>
             </section>
 
-            <!-- SECÇÕES 2–6 (mantidas como no Bloco 2 anterior) -->
+            <!-- SECÇÃO 2: FINANÇAS -->
             <section id="sec-financas" class="section-container">
                 <div class="fin-grid">
                     <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="stat-label">Receita Bruta</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div></div>
@@ -1191,7 +1017,7 @@
                 </div>
                 <div class="card">
                     <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-plus" style="color:var(--danger);"></i> Nova Despesa</h2></div>
-                    <form onsubmit="handleSaveDespesa(event)">
+                    <form id="despesa-form" onsubmit="handleSaveDespesa(event)">
                         <div class="registo-form-grid">
                             <div><label class="field-label" for="desp-data">Data</label><input type="date" id="desp-data" required /></div>
                             <div><label class="field-label" for="desp-categoria">Categoria</label><select id="desp-categoria"><option value="Transportes">Transportes</option><option value="Alimentação">Alimentação</option><option value="Material / Farda">Material / Farda</option><option value="Formação">Formação</option><option value="Outros">Outros</option></select></div>
@@ -1206,6 +1032,7 @@
                 </div>
             </section>
 
+            <!-- SECÇÃO 3: AGENDA -->
             <section id="sec-agenda" class="section-container">
                 <div class="card">
                     <div class="calendar-header-bar">
@@ -1217,6 +1044,7 @@
                 <div class="card"><div class="card-header"><h2 class="card-title" id="agenda-selected-day-label">Eventos do Dia</h2></div><div id="agenda-day-events-list" style="display:flex;flex-direction:column;gap:8px;"></div></div>
             </section>
 
+            <!-- SECÇÃO 4: ESTATÍSTICAS -->
             <section id="sec-estatisticas" class="section-container">
                 <div class="charts-grid">
                     <div class="card"><div class="card-header"><h2 class="card-title">Horas por Mês</h2></div><div class="chart-box"><canvas id="chart-horas-mes"></canvas></div></div>
@@ -1226,6 +1054,7 @@
                 </div>
             </section>
 
+            <!-- SECÇÃO 5: EXPORTAR -->
             <section id="sec-exportar" class="section-container">
                 <div class="card">
                     <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF Personalizado</h2></div>
@@ -1250,6 +1079,7 @@
                 </div>
             </section>
 
+            <!-- SECÇÃO 6: CONFIGURAÇÕES -->
             <section id="sec-configuracoes" class="section-container">
                 <div class="card">
                     <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Preferências Gerais e Sincronização</h2></div>
@@ -1340,6 +1170,7 @@
 
     <div id="global-loader"><div class="spinner"></div></div>
     <div id="toast-container"></div>
+
     <script>
         const DEFAULT_PIN = '1234';
         const STORAGE_KEY = 'gestao_horas_app_v1';
@@ -1390,6 +1221,15 @@
         let syncTimer = null;
         let isSyncing = false;
 
+        function escapeHTML(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function getTodayISO() {
             const now = new Date();
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -1425,7 +1265,7 @@
                 warning: '<i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i>',
                 info: '<i class="fa-solid fa-circle-info" style="color:var(--primary);"></i>'
             };
-            toast.innerHTML = `${icons[type] || icons.info}<span>${msg}</span>`;
+            toast.innerHTML = `${icons[type] || icons.info}<span>${escapeHTML(msg)}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = '0';
@@ -1601,7 +1441,9 @@
                 const dow = new Date(reg.data + 'T12:00:00').getDay();
                 if (bonuses.fds.enabled && bonuses.fds.pct > 0) {
                     const m = bonuses.fds.daysMode;
-                    if ((m === 'sab_dom' && (dow === 0 || dow === 6)) || (m === 'dom_apenas' && dow === 0) || (m === 'sex_noite_dom' && (dow === 0 || dow === 6 || dow === 5))) {
+                    const [sh] = String(reg.inicio || '00:00').split(':').map(Number);
+                    const matchesSexNoite = dow === 5 && sh >= 20;
+                    if ((m === 'sab_dom' && (dow === 0 || dow === 6)) || (m === 'dom_apenas' && dow === 0) || (m === 'sex_noite_dom' && (dow === 0 || dow === 6 || matchesSexNoite))) {
                         pctSum += bonuses.fds.pct; tags.push(`FDS +${bonuses.fds.pct}%`);
                     }
                 }
@@ -1635,7 +1477,6 @@
             const y = calendarYearMonth.getFullYear(), m = calendarYearMonth.getMonth();
             labelEl.textContent = new Date(y, m, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
             const daysInMonth = new Date(y, m + 1, 0).getDate();
-            const todayISO = getTodayISO();
             const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
             const byDate = new Map();
             appData.registos.forEach((r) => { if (!r.data) return; if (!byDate.has(r.data)) byDate.set(r.data, []); byDate.get(r.data).push(r); });
@@ -1690,7 +1531,7 @@
             const [y, m, d] = selectedCalendarDate.split('-').map(Number);
             const hol = isPortugalHoliday(selectedCalendarDate);
             badge.classList.toggle('holiday', hol);
-            badge.innerHTML = `<i class="fa-regular fa-calendar"></i> ${new Date(y, m - 1, d).toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: 'short' })}${hol ? ' · Feriado' : ''}`;
+            badge.innerHTML = `<i class="fa-regular fa-calendar"></i> ${escapeHTML(new Date(y, m - 1, d).toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: 'short' }))}${hol ? ' · Feriado' : ''}`;
             const dayRegs = appData.registos.filter((r) => r.data === selectedCalendarDate);
             metrics.textContent = `${dayRegs.length} ${dayRegs.length === 1 ? 'turno' : 'turnos'} · ${formatHoursLabel(dayRegs.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0))} · ${formatCurrency(dayRegs.reduce((a, r) => a + getRegistoTotal(r), 0))}`;
         }
@@ -1764,7 +1605,7 @@
             const box = document.getElementById('surcharge-preview-box');
             if (bd.extraAmount > 0 || bd.tags.length > 0) {
                 box.classList.add('visible');
-                document.getElementById('surcharge-preview-tags').innerHTML = bd.tags.map((t) => `<span class="surcharge-tag-pill">${t}</span>`).join(' ');
+                document.getElementById('surcharge-preview-tags').innerHTML = bd.tags.map((t) => `<span class="surcharge-tag-pill">${escapeHTML(t)}</span>`).join(' ');
                 document.getElementById('surcharge-preview-total').innerHTML = `<span class="surcharge-extra-val">+${formatCurrency(bd.extraAmount)}</span>`;
             } else { box.classList.remove('visible'); }
             document.getElementById('form-live-summary').textContent = `Duração: ${formatHoursLabel(bd.hours)} · Valor base: ${formatCurrency(bd.baseAmount)}`;
@@ -1819,7 +1660,10 @@
             const nowISO = new Date().toISOString();
             const existing = isEdit ? appData.registos.find((r) => String(r.id) === idInput) : null;
             const regObj = { id: idInput || ('reg_' + Date.now()), data: dataVal, cliente: clienteVal, inicio: inicioVal, fim: fimVal, valorHora: valorHoraVal, pago: pagoVal, bonusManualEnabled: bonusManualEnabledVal, bonusManualPct: bonusManualPctVal, notas: notasVal, createdAt: (existing && existing.createdAt) || nowISO, updatedAt: nowISO };
-            if (valorHoraVal > 0) { appData.settings.clienteRates[clienteVal] = valorHoraVal; enqueueSync('saveSettings', appData.settings); }
+            if (valorHoraVal > 0 && appData.settings.clienteRates[clienteVal] !== valorHoraVal) {
+                appData.settings.clienteRates[clienteVal] = valorHoraVal;
+                enqueueSync('saveSettings', appData.settings);
+            }
             if (isEdit) { appData.registos = appData.registos.map((r) => (String(r.id) === idInput ? regObj : r)); enqueueSync('updateRegisto', regObj); showToast('Registo atualizado', 'success'); }
             else { appData.registos.unshift(regObj); enqueueSync('addRegisto', regObj); showToast('Registo guardado', 'success'); }
             selectedCalendarDate = dataVal;
@@ -1849,10 +1693,10 @@
             const map = new Map();
             appData.registos.forEach((r) => { const c = String(r.cliente || '').trim(); if (c && !map.has(c.toLowerCase())) map.set(c.toLowerCase(), c); });
             const clientes = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt'));
-            document.getElementById('clientes-datalist').innerHTML = clientes.map((c) => `<option value="${c.replace(/"/g, '&quot;')}"></option>`).join('');
+            document.getElementById('clientes-datalist').innerHTML = clientes.map((c) => `<option value="${escapeHTML(c)}"></option>`).join('');
             const sel = document.getElementById('filter-cliente');
             const prev = sel.value || 'todos';
-            sel.innerHTML = '<option value="todos">Todos os clientes</option>' + clientes.map((c) => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+            sel.innerHTML = '<option value="todos">Todos os clientes</option>' + clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
             sel.value = clientes.includes(prev) ? prev : 'todos';
             renderMultiPeriodChips(); updateMobileFiltersBadge();
         }
@@ -1861,8 +1705,8 @@
             const ys = new Set(), ms = new Set();
             appData.registos.forEach((r) => { if (r.data && /^\d{4}-\d{2}-\d{2}$/.test(r.data)) { const [y, m] = r.data.split('-'); ys.add(y); ms.add(m); } });
             const mNames = { '01':'Jan','02':'Fev','03':'Mar','04':'Abr','05':'Mai','06':'Jun','07':'Jul','08':'Ago','09':'Set','10':'Out','11':'Nov','12':'Dez' };
-            document.getElementById('multi-year-chips').innerHTML = Array.from(ys).sort().reverse().map((y) => `<button type="button" class="period-chip-btn ${selectedYears.has(y) ? 'selected' : ''}" onclick="toggleFilterYear('${y}')">${y}</button>`).join('') || '<span style="font-size:0.76rem;color:var(--text-muted);">Sem anos</span>';
-            document.getElementById('multi-month-chips').innerHTML = Array.from(ms).sort().map((m) => `<button type="button" class="period-chip-btn ${selectedMonths.has(m) ? 'selected' : ''}" onclick="toggleFilterMonth('${m}')">${mNames[m] || m}</button>`).join('') || '<span style="font-size:0.76rem;color:var(--text-muted);">Sem meses</span>';
+            document.getElementById('multi-year-chips').innerHTML = Array.from(ys).sort().reverse().map((y) => `<button type="button" class="period-chip-btn ${selectedYears.has(y) ? 'selected' : ''}" onclick="toggleFilterYear('${escapeHTML(y)}')">${escapeHTML(y)}</button>`).join('') || '<span style="font-size:0.76rem;color:var(--text-muted);">Sem anos</span>';
+            document.getElementById('multi-month-chips').innerHTML = Array.from(ms).sort().map((m) => `<button type="button" class="period-chip-btn ${selectedMonths.has(m) ? 'selected' : ''}" onclick="toggleFilterMonth('${escapeHTML(m)}')">${escapeHTML(mNames[m] || m)}</button>`).join('') || '<span style="font-size:0.76rem;color:var(--text-muted);">Sem meses</span>';
         }
         function toggleFilterYear(y) { selectedYears.has(y) ? selectedYears.delete(y) : selectedYears.add(y); renderMultiPeriodChips(); resetAndRenderRegistos(); }
         function toggleFilterMonth(m) { selectedMonths.has(m) ? selectedMonths.delete(m) : selectedMonths.add(m); renderMultiPeriodChips(); resetAndRenderRegistos(); }
@@ -1958,44 +1802,46 @@
 
             tbody.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r); const isPaid = parseBoolFlag(r.pago); const isChecked = selectedRegistoIds.has(String(r.id));
+                const safeId = escapeHTML(r.id);
                 return `<tr>
-                    <td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${r.id}', this.checked)" /></td>
-                    <td><strong>${r.data || '-'}</strong></td>
-                    <td>${r.cliente || '-'}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:4px;">${bd.tags.join(', ')}</span>` : ''}</td>
-                    <td>${r.inicio || '-'}</td><td>${r.fim || '-'}</td><td>${formatHoursLabel(bd.hours)}</td><td>${formatCurrency(bd.rate)}</td><td><strong>${formatCurrency(bd.totalAmount)}</strong></td>
-                    <td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${r.id}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td>
-                    <td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${r.id}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${r.id}')"><i class="fa-solid fa-trash"></i></button></div></td>
+                    <td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td>
+                    <td><strong>${escapeHTML(r.data || '-')}</strong></td>
+                    <td>${escapeHTML(r.cliente || '-')}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:4px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td>
+                    <td>${escapeHTML(r.inicio || '-')}</td><td>${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td>${formatCurrency(bd.rate)}</td><td><strong>${formatCurrency(bd.totalAmount)}</strong></td>
+                    <td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td>
+                    <td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td>
                 </tr>`;
             }).join('');
 
             mobileList.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r); const isPaid = parseBoolFlag(r.pago); const isChecked = selectedRegistoIds.has(String(r.id));
+                const safeId = escapeHTML(r.id);
                 return `
                     <div class="swipe-card-wrapper">
                         <div class="swipe-bg-left ${isPaid ? 'is-unpay' : ''}"><i class="fa-solid ${isPaid ? 'fa-clock' : 'fa-circle-check'}"></i><span>${isPaid ? 'Por receber' : 'Recebido'}</span></div>
                         <div class="swipe-bg-right">
-                            <button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${r.id}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button>
-                            <button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${r.id}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button>
+                            <button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button>
+                            <button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button>
                         </div>
-                        <div class="m-reg-card" data-reg-id="${r.id}">
+                        <div class="m-reg-card" data-reg-id="${safeId}">
                             <div class="m-reg-top">
                                 <div style="display:flex;align-items:flex-start;gap:8px;">
-                                    <input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${r.id}', this.checked)" />
-                                    <div><div class="m-reg-client">${r.cliente || 'Sem cliente'}</div><div class="m-reg-date">${r.data || '-'} · ${r.inicio || ''}–${r.fim || ''}</div></div>
+                                    <input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" />
+                                    <div><div class="m-reg-client">${escapeHTML(r.cliente || 'Sem cliente')}</div><div class="m-reg-date">${escapeHTML(r.data || '-')} · ${escapeHTML(r.inicio || '')}–${escapeHTML(r.fim || '')}</div></div>
                                 </div>
                                 <div class="m-reg-total">${formatCurrency(bd.totalAmount)}</div>
                             </div>
-                            ${r.notas ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:25px;">${r.notas}</div>` : ''}
+                            ${r.notas ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:25px;">${escapeHTML(r.notas)}</div>` : ''}
                             <div class="m-reg-sub">
                                 <div class="m-reg-chips">
                                     <span class="m-chip hours">${formatHoursLabel(bd.hours)}</span>
                                     <span class="m-chip">${formatCurrency(bd.rate)}/h</span>
-                                    ${bd.tags.map((t) => `<span class="m-chip bonus">${t}</span>`).join('')}
+                                    ${bd.tags.map((t) => `<span class="m-chip bonus">${escapeHTML(t)}</span>`).join('')}
                                 </div>
                                 <div class="m-reg-actions">
-                                    <button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${r.id}')">${isPaid ? 'Recebido' : 'Por receber'}</button>
-                                    <button type="button" class="m-action-btn" onclick="editRegistoInline('${r.id}')" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
-                                    <button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${r.id}')" title="Apagar" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button>
+                                    <button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')">${isPaid ? 'Recebido' : 'Por receber'}</button>
+                                    <button type="button" class="m-action-btn" onclick="editRegistoInline('${safeId}')" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
+                                    <button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${safeId}')" title="Apagar" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -2064,15 +1910,28 @@
 
         function toggleTaxAccordion() { document.getElementById('tax-accordion').classList.toggle('collapsed'); }
         function saveTaxSettings() { appData.settings.irsRate = Number(document.getElementById('tax-irs').value) || 0; appData.settings.ssRate = Number(document.getElementById('tax-ss').value) || 0; saveToLocalStorage(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); updateFinancas(); showToast('Taxas guardadas', 'success'); }
-        function handleSaveDespesa(e) { e.preventDefault(); const d = { id: 'desp_' + Date.now(), data: document.getElementById('desp-data').value, categoria: document.getElementById('desp-categoria').value, valor: Number(document.getElementById('desp-valor').value) || 0, descricao: document.getElementById('desp-descricao').value.trim() }; if (!d.data || d.valor <= 0) return; appData.despesas.unshift(d); saveToLocalStorage(); enqueueSync('addDespesa', d); scheduleImmediateSync(); updateFinancas(); showToast('Despesa adicionada', 'success'); }
-        function deleteDespesa(id) { appData.despesas = appData.despesas.filter((d) => String(d.id) !== String(id)); saveToLocalStorage(); enqueueSync('deleteDespesa', { id }); scheduleImmediateSync(); updateFinancas(); }
+        function handleSaveDespesa(e) {
+            e.preventDefault();
+            const d = { id: 'desp_' + Date.now(), data: document.getElementById('desp-data').value, categoria: document.getElementById('desp-categoria').value, valor: Number(document.getElementById('desp-valor').value) || 0, descricao: document.getElementById('desp-descricao').value.trim(), createdAt: new Date().toISOString() };
+            if (!d.data || d.valor <= 0) return;
+            appData.despesas.unshift(d);
+            document.getElementById('desp-valor').value = '';
+            document.getElementById('desp-descricao').value = '';
+            saveToLocalStorage(); enqueueSync('addDespesa', d); scheduleImmediateSync(); updateFinancas(); showToast('Despesa adicionada', 'success');
+        }
+        function deleteDespesa(id) {
+            showCustomConfirm('Eliminar despesa', 'Tem a certeza de que pretende eliminar esta despesa?', () => {
+                appData.despesas = appData.despesas.filter((d) => String(d.id) !== String(id));
+                saveToLocalStorage(); enqueueSync('deleteDespesa', { id }); scheduleImmediateSync(); updateFinancas(); showToast('Despesa eliminada', 'success');
+            }, 'Eliminar', true);
+        }
         function updateFinancas() {
             document.getElementById('tax-irs').value = appData.settings.irsRate || 0; document.getElementById('tax-ss').value = appData.settings.ssRate || 0;
             const bruto = appData.registos.reduce((a, r) => a + getRegistoTotal(r), 0);
             const desp = appData.despesas.reduce((a, d) => a + (Number(d.valor) || 0), 0);
             const imp = bruto * (((Number(document.getElementById('tax-irs').value) || 0) + (Number(document.getElementById('tax-ss').value) || 0)) / 100);
             document.getElementById('fin-receita-bruta').textContent = formatCurrency(bruto); document.getElementById('fin-total-despesas').textContent = formatCurrency(desp); document.getElementById('fin-impostos').textContent = formatCurrency(imp); document.getElementById('fin-liquido').textContent = formatCurrency(bruto - desp - imp);
-            document.getElementById('despesas-tbody').innerHTML = appData.despesas.length ? appData.despesas.map((d) => `<tr><td>${d.data}</td><td>${d.categoria}</td><td>${d.descricao || '-'}</td><td><strong>${formatCurrency(d.valor)}</strong></td><td style="text-align:right;"><button type="button" class="icon-action-btn delete-btn" onclick="deleteDespesa('${d.id}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">Sem despesas registadas.</td></tr>';
+            document.getElementById('despesas-tbody').innerHTML = appData.despesas.length ? appData.despesas.map((d) => `<tr><td>${escapeHTML(d.data)}</td><td>${escapeHTML(d.categoria)}</td><td>${escapeHTML(d.descricao || '-')}</td><td><strong>${formatCurrency(d.valor)}</strong></td><td style="text-align:right;"><button type="button" class="icon-action-btn delete-btn" onclick="deleteDespesa('${escapeHTML(d.id)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">Sem despesas registadas.</td></tr>';
         }
 
         function renderAgenda() {
@@ -2085,15 +1944,20 @@
             document.getElementById('agenda-calendar-grid').innerHTML = html;
             document.getElementById('agenda-selected-day-label').textContent = `Eventos em ${selectedAgendaDate}`;
             const evs = appData.agenda.filter((e) => e.data === selectedAgendaDate);
-            document.getElementById('agenda-day-events-list').innerHTML = evs.length ? evs.map((e) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--border-light);background:var(--bg-card-alt);"><div><strong>${e.titulo}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${e.inicio || ''}${e.fim ? '–' + e.fim : ''}</div></div><button type="button" class="icon-action-btn delete-btn" onclick="deleteAgendaEvent('${e.id}')"><i class="fa-solid fa-trash"></i></button></div>`).join('') : '<div style="color:var(--text-muted);font-size:0.86rem;">Sem eventos neste dia.</div>';
+            document.getElementById('agenda-day-events-list').innerHTML = evs.length ? evs.map((e) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--border-light);background:var(--bg-card-alt);"><div><strong>${escapeHTML(e.titulo)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${escapeHTML(e.inicio || '')}${e.fim ? '–' + escapeHTML(e.fim) : ''}</div></div><button type="button" class="icon-action-btn delete-btn" onclick="deleteAgendaEvent('${escapeHTML(e.id)}')"><i class="fa-solid fa-trash"></i></button></div>`).join('') : '<div style="color:var(--text-muted);font-size:0.86rem;">Sem eventos neste dia.</div>';
         }
         function selectAgendaDate(iso) { selectedAgendaDate = iso; renderAgenda(); }
         function changeAgendaMonth(d) { agendaYearMonth = new Date(agendaYearMonth.getFullYear(), agendaYearMonth.getMonth() + d, 1); renderAgenda(); }
         function goToTodayAgenda() { selectedAgendaDate = getTodayISO(); const [y, m] = selectedAgendaDate.split('-').map(Number); agendaYearMonth = new Date(y, m - 1, 1); renderAgenda(); }
         function openAgendaModal() { document.getElementById('agenda-ev-titulo').value = ''; document.getElementById('agenda-ev-data').value = selectedAgendaDate; document.getElementById('agenda-ev-inicio').value = ''; document.getElementById('agenda-ev-fim').value = ''; document.getElementById('agenda-ev-notas').value = ''; document.getElementById('agenda-modal').classList.add('show'); }
         function closeAgendaModal() { document.getElementById('agenda-modal').classList.remove('show'); }
-        function handleSaveAgendaEvent(e) { e.preventDefault(); const ev = { id: 'ag_' + Date.now(), titulo: document.getElementById('agenda-ev-titulo').value.trim(), data: document.getElementById('agenda-ev-data').value, categoria: document.getElementById('agenda-ev-categoria').value, inicio: document.getElementById('agenda-ev-inicio').value, fim: document.getElementById('agenda-ev-fim').value, notas: document.getElementById('agenda-ev-notas').value.trim() }; appData.agenda.push(ev); saveToLocalStorage(); enqueueSync('addAgenda', ev); scheduleImmediateSync(); closeAgendaModal(); selectedAgendaDate = ev.data; renderAgenda(); showToast('Evento guardado', 'success'); }
-        function deleteAgendaEvent(id) { appData.agenda = appData.agenda.filter((e) => String(e.id) !== String(id)); saveToLocalStorage(); enqueueSync('deleteAgenda', { id }); scheduleImmediateSync(); renderAgenda(); }
+        function handleSaveAgendaEvent(e) { e.preventDefault(); const ev = { id: 'ag_' + Date.now(), titulo: document.getElementById('agenda-ev-titulo').value.trim(), data: document.getElementById('agenda-ev-data').value, categoria: document.getElementById('agenda-ev-categoria').value, inicio: document.getElementById('agenda-ev-inicio').value, fim: document.getElementById('agenda-ev-fim').value, notas: document.getElementById('agenda-ev-notas').value.trim(), createdAt: new Date().toISOString() }; appData.agenda.push(ev); saveToLocalStorage(); enqueueSync('addAgenda', ev); scheduleImmediateSync(); closeAgendaModal(); selectedAgendaDate = ev.data; renderAgenda(); showToast('Evento guardado', 'success'); }
+        function deleteAgendaEvent(id) {
+            showCustomConfirm('Eliminar evento', 'Tem a certeza de que pretende eliminar este evento?', () => {
+                appData.agenda = appData.agenda.filter((e) => String(e.id) !== String(id));
+                saveToLocalStorage(); enqueueSync('deleteAgenda', { id }); scheduleImmediateSync(); renderAgenda(); showToast('Evento eliminado', 'success');
+            }, 'Eliminar', true);
+        }
 
         function renderCharts() {
             if (typeof Chart === 'undefined') return;
@@ -2110,8 +1974,8 @@
         function populateExportFilters() {
             const cli = Array.from(new Set(appData.registos.map((r) => r.cliente).filter(Boolean))).sort();
             const mes = Array.from(new Set(appData.registos.map((r) => (r.data || '').slice(0, 7)).filter((m) => m.length === 7))).sort().reverse();
-            document.getElementById('pdf-filter-cliente').innerHTML = '<option value="todos">Todos os clientes</option>' + cli.map((c) => `<option value="${c}">${c}</option>`).join('');
-            document.getElementById('pdf-filter-mes').innerHTML = '<option value="todos">Todos os meses</option>' + mes.map((m) => `<option value="${m}">${m}</option>`).join('');
+            document.getElementById('pdf-filter-cliente').innerHTML = '<option value="todos">Todos os clientes</option>' + cli.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+            document.getElementById('pdf-filter-mes').innerHTML = '<option value="todos">Todos os meses</option>' + mes.map((m) => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
             updatePdfFilterPreview();
         }
         function getPdfFilteredRegistos() {
@@ -2126,8 +1990,39 @@
             if (!window.jspdf?.jsPDF) return showToast('jsPDF indisponível', 'error');
             const doc = new window.jspdf.jsPDF({ orientation: document.getElementById('pdf-orientacao')?.value || 'portrait', unit: 'pt', format: 'a4' });
             const l = getPdfFilteredRegistos();
-            doc.setFontSize(15); doc.text(`${appData.settings.appName} — Relatório`, 40, 42);
-            doc.autoTable({ startY: 72, head: [['Data','Cliente','Horário','Horas','Total','Estado','Notas']], body: l.map((r) => { const bd = computeShiftBreakdown(r); return [r.data, r.cliente, `${r.inicio}–${r.fim}`, formatHoursLabel(bd.hours), formatCurrency(bd.totalAmount), parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber', r.notas || '']; }) });
+            const incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false;
+            const incHoras = document.getElementById('pdf-inc-horas')?.checked !== false;
+            const incValores = document.getElementById('pdf-inc-valores')?.checked !== false;
+            const incNotas = document.getElementById('pdf-inc-notas')?.checked !== false;
+
+            doc.setFontSize(15);
+            doc.text(`${appData.settings.appName} — Relatório`, 40, 42);
+            let startY = 66;
+            if (incKpis) {
+                const totalH = l.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0);
+                const totalV = l.reduce((a, r) => a + getRegistoTotal(r), 0);
+                doc.setFontSize(10);
+                doc.text(`Registos: ${l.length}   |   Horas: ${formatHoursLabel(totalH)}   |   Total: ${formatCurrency(totalV)}`, 40, 62);
+                startY = 78;
+            }
+
+            const head = ['Data', 'Cliente', 'Horário'];
+            if (incHoras) head.push('Horas');
+            if (incValores) head.push('Total');
+            head.push('Estado');
+            if (incNotas) head.push('Notas');
+
+            const body = l.map((r) => {
+                const bd = computeShiftBreakdown(r);
+                const row = [r.data, r.cliente, `${r.inicio}–${r.fim}`];
+                if (incHoras) row.push(formatHoursLabel(bd.hours));
+                if (incValores) row.push(formatCurrency(bd.totalAmount));
+                row.push(parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber');
+                if (incNotas) row.push(r.notas || '');
+                return row;
+            });
+
+            doc.autoTable({ startY, head: [head], body });
             doc.save(`relatorio-horas-${getTodayISO()}.pdf`);
         }
         function exportCSV() {
@@ -2155,38 +2050,102 @@
             saveToLocalStorage(); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); onRegistoFormChange(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Acréscimos guardados', 'success');
         }
 
-        function enqueueSync(action, payload) { appData.syncQueue.push({ id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), action, payload }); saveToLocalStorage(); }
+        function enqueueSync(action, payload) {
+            const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            if (action === 'saveSettings') {
+                appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings');
+            }
+            appData.syncQueue.push({ id, action, payload });
+            saveToLocalStorage();
+        }
+
         function scheduleImmediateSync() { if (!navigator.onLine) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncData(false), 350); }
         function updateSyncUI() {
             const p = appData.syncQueue.length;
             const dBtn = document.getElementById('btn-sync-desktop'), dTxt = document.getElementById('sync-status-text'), mPill = document.getElementById('mobile-sync-pill'), mLbl = document.getElementById('mobile-sync-label');
             if (isSyncing) { if (dTxt) dTxt.textContent = 'A sincronizar...'; if (mLbl) mLbl.textContent = 'A sincronizar'; return; }
-            if (p > 0) { if (dTxt) dTxt.textContent = `Pendentes (${p})`; if (mPill) mPill.className = 'mobile-sync-pill error'; if (mLbl) mLbl.textContent = `${p} pendente${p > 1 ? 's' : ''}`; }
+            if (p > 0) { if (dTxt) dTxt.textContent = `Pendentes (${p})`; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill error'; if (mLbl) mLbl.textContent = `${p} pendente${p > 1 ? 's' : ''}`; }
             else if (appData.lastSync) { if (dTxt) dTxt.textContent = 'Sincronizado'; dBtn?.classList.add('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill synced'; if (mLbl) mLbl.textContent = 'Sincronizado'; }
-            else { if (dTxt) dTxt.textContent = 'Sincronizar'; if (mPill) mPill.className = 'mobile-sync-pill'; if (mLbl) mLbl.textContent = 'Sincronizar'; }
+            else { if (dTxt) dTxt.textContent = 'Sincronizar'; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill'; if (mLbl) mLbl.textContent = 'Sincronizar'; }
         }
 
         async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
             isSyncing = true; updateSyncUI();
+            let postOk = true;
             try {
                 if (appData.syncQueue.length) {
                     const snap = [...appData.syncQueue];
-                    for (const item of snap) { await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: item.action, data: item.payload }) }); }
-                    appData.syncQueue = [];
+                    const payload = {
+                        action: 'batchSync',
+                        items: snap.map((item) => ({
+                            id: item.id,
+                            action: item.action,
+                            data: item.payload
+                        }))
+                    };
+                    const postRes = await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    let confirmedIds = null;
+                    if (postRes && postRes.type !== 'opaque' && postRes.ok) {
+                        const postJson = await postRes.json().catch(() => null);
+                        if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
+                            confirmedIds = new Set(postJson.syncedIds.map(String));
+                        } else {
+                            postOk = false;
+                        }
+                    }
+
+                    if (confirmedIds) {
+                        appData.syncQueue = appData.syncQueue.filter((item) => !confirmedIds.has(String(item.id)));
+                    } else if (postOk) {
+                        // Em no-cors a resposta é opaca: removemos apenas após confirmar leitura no GET
+                        const sentIds = new Set(snap.map((item) => String(item.id)));
+                        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
+                        const json = await res.json();
+                        if (json && json.ok) {
+                            applyRemoteSnapshot(json, url);
+                            appData.syncQueue = appData.syncQueue.filter((item) => !sentIds.has(String(item.id)));
+                        } else {
+                            postOk = false;
+                        }
+                    }
+                    saveToLocalStorage();
                 }
-                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
-                const json = await res.json();
-                if (Array.isArray(json.registos)) appData.registos = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
-                if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
-                if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
-                if (json.settings && typeof json.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...json.settings, scriptUrl: json.settings.scriptUrl || url });
-                appData.lastSync = new Date().toISOString();
-                saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
-                if (showFeedback) showToast('Sincronização concluída', 'success');
-            } catch (_) { if (showFeedback) showToast('Falha na sincronização', 'error'); }
-            finally { isSyncing = false; updateSyncUI(); }
+
+                if (postOk) {
+                    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
+                    const json = await res.json();
+                    if (json && json.ok) {
+                        applyRemoteSnapshot(json, url);
+                        appData.lastSync = new Date().toISOString();
+                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
+                        if (showFeedback) showToast('Sincronização concluída', 'success');
+                    } else if (showFeedback) {
+                        showToast('Falha na leitura após sincronizar', 'warning');
+                    }
+                } else if (showFeedback) {
+                    showToast('Algumas alterações ficaram pendentes', 'warning');
+                }
+            } catch (_) {
+                if (showFeedback) showToast('Falha na sincronização', 'error');
+            } finally {
+                isSyncing = false;
+                updateSyncUI();
+            }
+        }
+
+        function applyRemoteSnapshot(json, fallbackUrl) {
+            if (Array.isArray(json.registos)) appData.registos = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
+            if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
+            if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
+            if (json.settings && typeof json.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...json.settings, scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl });
         }
 
         function updateNetworkBanner() { document.getElementById('offline-banner')?.classList.toggle('show', !navigator.onLine); }
