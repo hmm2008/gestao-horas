@@ -1811,7 +1811,7 @@
             showCustomConfirm('Eliminar registo', 'Tem a certeza de que pretende eliminar este registo de horas?', () => {
                 appData.registos = appData.registos.filter((r) => String(r.id) !== String(id));
                 selectedRegistoIds.delete(String(id));
-                saveToLocalStorage(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
+                saveToLocalStorage(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
             }, 'Eliminar', true);
         }
 
@@ -1840,7 +1840,7 @@
                 true
             );
         }
-        function refreshClientesUI(prune = true) {
+        function refreshClientesUI(prune = false) {
             if (prune) pruneOrphanClienteRates();
             const map = new Map();
             appData.registos.forEach((r) => { const c = String(r.cliente || '').trim(); if (c && !map.has(c.toLowerCase())) map.set(c.toLowerCase(), c); });
@@ -2254,11 +2254,12 @@
                             }
                             saveToLocalStorage();
                             applyTheme();
-                            refreshClientesUI(true);
+                            refreshClientesUI(false);
                             updateStatsAndBadge();
                             renderCalendarCarousel();
                             renderRegistos();
                             populateExportFilters();
+                            if (currentTab === 'configuracoes') renderClienteRatesList();
                             showToast('Backup JSON restaurado', 'success');
                         },
                         'Restaurar',
@@ -2494,7 +2495,13 @@
                         if (!hadPartialFailure && appData.syncQueue.length === 0) {
                             appData.lastSync = new Date().toISOString();
                         }
-                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
+                        saveToLocalStorage();
+                        applyTheme();
+                        refreshClientesUI(false);
+                        updateStatsAndBadge();
+                        renderCalendarCarousel();
+                        renderRegistos();
+                        if (currentTab === 'configuracoes') renderClienteRatesList();
                         if (hadPartialFailure && showFeedback) showToast('Sincronização parcial — itens mantidos na fila', 'warning');
                         else if (!hadPartialFailure && showFeedback) showToast('Sincronização concluída', 'success');
                     } else {
@@ -2507,7 +2514,13 @@
                     if (json && json.ok) {
                         applyRemoteSnapshot(json, url);
                         appData.lastSync = new Date().toISOString();
-                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
+                        saveToLocalStorage();
+                        applyTheme();
+                        refreshClientesUI(false);
+                        updateStatsAndBadge();
+                        renderCalendarCarousel();
+                        renderRegistos();
+                        if (currentTab === 'configuracoes') renderClienteRatesList();
                         if (showFeedback) showToast('Sincronização concluída', 'success');
                     } else if (showFeedback) {
                         showToast('Falha na leitura após sincronizar', 'warning');
@@ -2553,7 +2566,7 @@
             window.addEventListener('touchend', async () => { if (!pulling) return; pulling = false; if (parseFloat(ptr.style.height || '0') >= 28) { ptr.style.height = '44px'; txt.textContent = 'A sincronizar...'; await syncData(true); } ptr.style.height = '0'; });
         }
 
-        function initAppAfterAuth() { applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
+        function initAppAfterAuth() { applyTheme(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
 
         window.addEventListener('scroll', () => document.getElementById('mobile-top-header')?.classList.toggle('is-scrolled', window.scrollY > 6), { passive: true });
         window.addEventListener('online', () => { updateNetworkBanner(); if (appData.settings.scriptUrl) syncData(false); });
