@@ -48,11 +48,26 @@
             --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
         }
 
-        body.tema-minimal { --primary: #3A3A3C; --primary-light: rgba(58, 58, 60, 0.12); }
-        body.tema-rustico { --primary: #9C5A2B; --primary-light: rgba(156, 90, 43, 0.14); --bg-app: #F5EFE6; }
-        body.tema-vibrante { --primary: #5856D6; --primary-light: rgba(88, 86, 214, 0.14); }
+        body.tema-minimal {
+            --primary: #3A3A3C;
+            --primary-light: rgba(58, 58, 60, 0.12);
+        }
 
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body.tema-rustico {
+            --primary: #9C5A2B;
+            --primary-light: rgba(156, 90, 43, 0.14);
+            --bg-app: #F5EFE6;
+        }
+
+        body.tema-vibrante {
+            --primary: #5856D6;
+            --primary-light: rgba(88, 86, 214, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         html, body {
             margin: 0;
@@ -169,7 +184,15 @@
             height: 100vh;
         }
 
-        .sidebar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; margin-bottom: 20px; }
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+        }
+
         .sidebar-brand-icon {
             width: 34px;
             height: 34px;
@@ -219,7 +242,13 @@
         .main-workspace { flex: 1; min-width: 0; padding: 20px 24px 48px; }
         .offline-banner, .mobile-top-header, .ptr-indicator, .mobile-fab, .mobile-bottom-nav { display: none; }
 
-        .desktop-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+        .desktop-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
         .desktop-page-title { margin: 0; font-size: 1.5rem; font-weight: 700; }
 
         .section-container { display: none; }
@@ -333,7 +362,11 @@
             cursor: pointer;
         }
 
-        .registo-form-grid, .settings-grid, .export-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .registo-form-grid, .settings-grid, .export-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
         .col-span-2 { grid-column: span 2; }
         .col-span-3 { grid-column: 1 / -1; }
 
@@ -945,14 +978,14 @@
                         <form id="registo-form" autocomplete="off" onsubmit="handleSaveRegisto(event)">
                             <input type="hidden" id="reg-id" value="" />
                             <div class="registo-form-grid">
-                                <div><label class="field-label" for="reg-data">Data</label><input type="date" id="reg-data" required onchange="onRegistoFormChange(false)" /></div>
+                                <div><label class="field-label" for="reg-data">Data</label><input type="date" id="reg-data" required onchange="onRegistoFormChange()" /></div>
                                 <div class="col-span-2"><label class="field-label" for="reg-cliente">Cliente / Local</label><input type="text" id="reg-cliente" list="clientes-datalist" autocomplete="off" placeholder="Ex.: Hospital, Clínica..." required oninput="onClienteInputChange()" /><datalist id="clientes-datalist"></datalist></div>
-                                <div><label class="field-label" for="reg-inicio">Início</label><input type="time" id="reg-inicio" required onchange="onRegistoFormChange(true)" /></div>
-                                <div><label class="field-label" for="reg-fim">Fim</label><input type="time" id="reg-fim" required onchange="onRegistoFormChange(true)" /></div>
-                                <div><label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label><input type="number" id="reg-valor-hora" step="0.01" min="0" placeholder="0.00" oninput="onRegistoFormChange(false)" /></div>
+                                <div><label class="field-label" for="reg-inicio">Início</label><input type="time" id="reg-inicio" required onchange="onRegistoFormChange()" /></div>
+                                <div><label class="field-label" for="reg-fim">Fim</label><input type="time" id="reg-fim" required onchange="onRegistoFormChange()" /></div>
+                                <div><label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label><input type="number" id="reg-valor-hora" step="0.01" min="0" placeholder="0.00" oninput="onRegistoFormChange()" /></div>
                                 <div><label class="field-label">Estado Pagamento</label><input type="checkbox" id="reg-pago" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()"><i class="fa-solid fa-circle-check"></i><span id="reg-pago-label">Por receber</span></button></div>
                                 <div><label class="field-label">Acréscimo Manual</label><input type="checkbox" id="reg-bonus-manual" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()"><i class="fa-solid fa-percent"></i><span id="reg-bonus-manual-label">Ativar manual</span></button></div>
-                                <div id="reg-bonus-pct-group" style="display:none;"><label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label><input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange(false)" /></div>
+                                <div id="reg-bonus-pct-group" style="display:none;"><label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label><input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange()" /></div>
                                 <div class="col-span-3"><label class="field-label" for="reg-notas">Notas</label><input type="text" id="reg-notas" placeholder="Observações, bloco, serviço..." oninput="evaluateFormDirty()" /></div>
                             </div>
                             <div class="surcharge-preview-box" id="surcharge-preview-box"><div id="surcharge-preview-tags"></div><div id="surcharge-preview-total"></div></div>
@@ -1000,15 +1033,19 @@
             <!-- SECÇÃO 2: FINANÇAS -->
             <section id="sec-financas" class="section-container">
                 <div class="fin-grid">
-                    <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="stat-label">Receita Bruta</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div></div>
+                    <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="stat-label">Receita (Base)</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div></div>
                     <div class="stat-card"><div class="stat-icon" style="background:rgba(255,59,48,0.14);color:var(--danger);"><i class="fa-solid fa-receipt"></i></div><div><div class="stat-label">Despesas</div><div class="stat-value" id="fin-total-despesas">0,00 €</div></div></div>
                     <div class="stat-card"><div class="stat-icon" style="background:rgba(255,149,0,0.15);color:var(--warning);"><i class="fa-solid fa-landmark"></i></div><div><div class="stat-label">Estimativa Impostos</div><div class="stat-value" id="fin-impostos">0,00 €</div></div></div>
                     <div class="stat-card"><div class="stat-icon" style="background:rgba(52,199,89,0.15);color:var(--secondary);"><i class="fa-solid fa-coins"></i></div><div><div class="stat-label">Líquido Estimado</div><div class="stat-value" id="fin-liquido">0,00 €</div></div></div>
                 </div>
                 <div class="card tax-accordion collapsed" id="tax-accordion">
-                    <div class="card-header" style="margin-bottom:0;cursor:pointer;" onclick="toggleTaxAccordion()"><h2 class="card-title"><i class="fa-solid fa-percent" style="color:var(--primary);"></i> Estimativa de Impostos (IRS / Segurança Social)</h2><i class="fa-solid fa-chevron-right" id="tax-accordion-icon"></i></div>
+                    <div class="card-header" style="margin-bottom:0;cursor:pointer;" onclick="toggleTaxAccordion()">
+                        <h2 class="card-title"><i class="fa-solid fa-percent" style="color:var(--primary);"></i> Estimativa de Impostos (IRS / Segurança Social)</h2>
+                        <i class="fa-solid fa-chevron-right" id="tax-accordion-icon"></i>
+                    </div>
                     <div class="tax-accordion-body" style="margin-top:14px;">
                         <div class="settings-grid">
+                            <div><label class="field-label" for="tax-base">Base de cálculo</label><select id="tax-base" onchange="updateFinancas()"><option value="bruto">Receita bruta total</option><option value="recebido">Apenas valor recebido</option><option value="mes">Mês do calendário</option></select></div>
                             <div><label class="field-label" for="tax-irs">Taxa IRS estimada (%)</label><input type="number" id="tax-irs" step="0.5" min="0" max="70" oninput="updateFinancas()" /></div>
                             <div><label class="field-label" for="tax-ss">Taxa Segurança Social (%)</label><input type="number" id="tax-ss" step="0.5" min="0" max="50" oninput="updateFinancas()" /></div>
                         </div>
@@ -1075,6 +1112,8 @@
                         <button type="button" class="btn btn-primary" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
                         <button type="button" class="btn btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Exportar CSV</button>
                         <button type="button" class="btn" onclick="exportJSON()"><i class="fa-solid fa-file-code"></i> Backup JSON</button>
+                        <button type="button" class="btn" onclick="triggerImportJSON()"><i class="fa-solid fa-upload"></i> Restaurar JSON</button>
+                        <input type="file" id="import-json-input" accept="application/json" style="display:none;" onchange="handleImportJSON(event)" />
                     </div>
                 </div>
             </section>
@@ -1092,6 +1131,7 @@
                         <div><label class="field-label" for="cfg-tema-visual">Tema Visual</label><select id="cfg-tema-visual" onchange="applyThemePreview()"><option value="tema-macos">macOS Clássico</option><option value="tema-minimal">Minimalista</option><option value="tema-rustico">Rústico</option><option value="tema-vibrante">Vibrante</option></select></div>
                         <div><label class="field-label" for="cfg-pin">PIN de Acesso (4 dígitos)</label><input type="password" id="cfg-pin" maxlength="4" inputmode="numeric" /></div>
                         <div><label class="field-label" for="cfg-script-url">URL Google Apps Script</label><input type="url" id="cfg-script-url" /></div>
+                        <div class="col-span-2"><label class="field-label" for="cfg-api-token">Token de Sincronização (opcional — API_TOKEN)</label><input type="password" id="cfg-api-token" placeholder="Deixe vazio se não usar token" /></div>
                     </div>
                     <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
                 </div>
@@ -1174,6 +1214,7 @@
     <script>
         const DEFAULT_PIN = '1234';
         const STORAGE_KEY = 'gestao_horas_app_v1';
+        const SYNC_CHUNK_SIZE = 15;
 
         const DEFAULT_BONUSES = {
             noturno: { enabled: false, pct: 25, start: '20:00', end: '07:00' },
@@ -1190,6 +1231,7 @@
             temaVisual: 'tema-macos',
             pin: DEFAULT_PIN,
             scriptUrl: '',
+            apiToken: '',
             irsRate: 0,
             ssRate: 0,
             clienteRates: {},
@@ -1288,6 +1330,30 @@
             modal.classList.add('show');
         }
 
+        function setupPwaMeta(appName, themeColor) {
+            try {
+                const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="${themeColor}"/><circle cx="64" cy="64" r="34" fill="none" stroke="#fff" stroke-width="8"/><path d="M64 42v24l16 10" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/></svg>`);
+                const iconUrl = `data:image/svg+xml,${svg}`;
+                document.getElementById('apple-touch-icon-link')?.setAttribute('href', iconUrl);
+                const manifest = {
+                    name: appName,
+                    short_name: appName,
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: themeColor,
+                    theme_color: themeColor,
+                    icons: [{ src: iconUrl, sizes: '128x128', type: 'image/svg+xml' }]
+                };
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) {
+                    if (manifestLink.dataset.blobUrl) URL.revokeObjectURL(manifestLink.dataset.blobUrl);
+                    const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+                    manifestLink.dataset.blobUrl = blobUrl;
+                    manifestLink.setAttribute('href', blobUrl);
+                }
+            } catch (_) {}
+        }
+
         function normalizeBonuses(raw) {
             const b = raw && typeof raw === 'object' ? raw : {};
             const n = b.noturno || {};
@@ -1317,6 +1383,7 @@
                 temaVisual: ['tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante'].includes(temaVisual) ? temaVisual : 'tema-macos',
                 pin: /^\d{4}$/.test(pinRaw) ? pinRaw : DEFAULT_PIN,
                 scriptUrl: String(s.scriptUrl || '').trim(),
+                apiToken: String(s.apiToken || '').trim(),
                 irsRate: Number(s.irsRate) || 0,
                 ssRate: Number(s.ssRate) || 0,
                 clienteRates: (s.clienteRates && typeof s.clienteRates === 'object') ? { ...s.clienteRates } : {},
@@ -1349,12 +1416,15 @@
             document.body.classList.remove('tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante');
             document.body.classList.add(appData.settings.temaVisual || 'tema-macos');
             const name = appData.settings.appName || 'Gestão de Horas';
+            const themeColor = isDark ? '#000000' : '#F2F2F7';
             document.title = name;
             document.getElementById('app-title').textContent = name;
             document.getElementById('sidebar-app-title').textContent = name;
             document.getElementById('login-app-title').textContent = name;
             document.getElementById('meta-apple-title').setAttribute('content', name);
-            document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+            document.getElementById('meta-theme-color').setAttribute('content', themeColor);
+            setupPwaMeta(name, themeColor);
+            if (currentTab === 'estatisticas') renderCharts();
         }
 
         function applyThemePreview() {
@@ -1470,6 +1540,27 @@
 
         function getRegistoTotal(reg) { return computeShiftBreakdown(reg).totalAmount; }
 
+        function hasShiftOverlap(candidate, ignoreId = '') {
+            if (!candidate.data || !candidate.inicio || !candidate.fim) return false;
+            const toRange = (data, inicio, fim) => {
+                const [y, m, d] = data.split('-').map(Number);
+                const base = Date.UTC(y, m - 1, d);
+                const [sh, sm] = inicio.split(':').map(Number);
+                const [eh, em] = fim.split(':').map(Number);
+                const start = base + (sh * 60 + sm) * 60000;
+                let end = base + (eh * 60 + em) * 60000;
+                if (end <= start) end += 86400000;
+                return [start, end];
+            };
+            const [aStart, aEnd] = toRange(candidate.data, candidate.inicio, candidate.fim);
+            return appData.registos.some((r) => {
+                if (ignoreId && String(r.id) === String(ignoreId)) return false;
+                if (!r.data || !r.inicio || !r.fim) return false;
+                const [bStart, bEnd] = toRange(r.data, r.inicio, r.fim);
+                return Math.max(aStart, bStart) < Math.min(aEnd, bEnd);
+            });
+        }
+
         function renderCalendarCarousel() {
             const labelEl = document.getElementById('calendar-month-label');
             const carousel = document.getElementById('calendar-carousel');
@@ -1502,9 +1593,10 @@
             selectedCalendarDate = iso;
             const [y, m] = iso.split('-').map(Number);
             calendarYearMonth = new Date(y, m - 1, 1);
-            if (updateFormDate && !document.getElementById('reg-id').value) { document.getElementById('reg-data').value = iso; onRegistoFormChange(false); }
+            if (updateFormDate && !document.getElementById('reg-id').value) { document.getElementById('reg-data').value = iso; onRegistoFormChange(); }
             if (document.getElementById('filter-period').value === 'hoje') resetAndRenderRegistos();
             renderCalendarCarousel();
+            if (currentTab === 'financas' && document.getElementById('tax-base')?.value === 'mes') updateFinancas();
         }
 
         function changeCalendarMonth(delta) {
@@ -1514,6 +1606,7 @@
             selectedCalendarDate = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
             renderCalendarCarousel();
             if (document.getElementById('filter-period').value === 'mes_selecionado') resetAndRenderRegistos();
+            if (currentTab === 'financas' && document.getElementById('tax-base')?.value === 'mes') updateFinancas();
         }
 
         function changeSelectedDay(delta) {
@@ -1561,7 +1654,7 @@
             sub.textContent = n > 0 ? 'Filtros aplicados — toque para ajustar' : 'Toque para pesquisar por cliente, estado ou data';
         }
         function focusNewRegisto() { switchTab('registos'); cancelEditRegisto(); setMobileRegistoFormExpanded(true); document.getElementById('registo-form-card')?.scrollIntoView({ behavior: 'smooth' }); }
-        function applyShiftPreset(s, e) { document.getElementById('reg-inicio').value = s; document.getElementById('reg-fim').value = e; onRegistoFormChange(true); }
+        function applyShiftPreset(s, e) { document.getElementById('reg-inicio').value = s; document.getElementById('reg-fim').value = e; onRegistoFormChange(); }
         function continueFromLastShift() {
             if (!appData.registos.length) return showToast('Sem registos anteriores', 'warning');
             const last = [...appData.registos].sort((a, b) => String(b.data).localeCompare(String(a.data)) || String(b.fim).localeCompare(String(a.fim)))[0];
@@ -1572,24 +1665,24 @@
                 const endMin = (h * 60 + m + 480) % 1440;
                 document.getElementById('reg-fim').value = `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
             }
-            onClienteInputChange(); onRegistoFormChange(true);
+            onClienteInputChange(); onRegistoFormChange();
         }
         function addMinutesToEnd(mins) {
             const [h, m] = (document.getElementById('reg-fim').value || '16:00').split(':').map(Number);
             const t = (h * 60 + m + mins + 1440) % 1440;
             document.getElementById('reg-fim').value = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-            onRegistoFormChange(true);
+            onRegistoFormChange();
         }
         function togglePagoPill() { const cb = document.getElementById('reg-pago'); cb.checked = !cb.checked; syncPagoPillUI(); evaluateFormDirty(); }
         function syncPagoPillUI() { const p = document.getElementById('reg-pago').checked; document.getElementById('reg-pago-wrapper').classList.toggle('is-paid', p); document.getElementById('reg-pago-label').textContent = p ? 'Recebido' : 'Por receber'; }
-        function toggleBonusManualPill() { const cb = document.getElementById('reg-bonus-manual'); cb.checked = !cb.checked; syncBonusManualUI(); onRegistoFormChange(false); }
+        function toggleBonusManualPill() { const cb = document.getElementById('reg-bonus-manual'); cb.checked = !cb.checked; syncBonusManualUI(); onRegistoFormChange(); }
         function syncBonusManualUI() { const a = document.getElementById('reg-bonus-manual').checked; document.getElementById('reg-bonus-manual-wrapper').classList.toggle('is-active-bonus', a); document.getElementById('reg-bonus-manual-label').textContent = a ? 'Manual ativo' : 'Ativar manual'; document.getElementById('reg-bonus-pct-group').style.display = a ? 'block' : 'none'; }
         function onClienteInputChange() {
             const cli = document.getElementById('reg-cliente').value.trim();
             const rateInput = document.getElementById('reg-valor-hora');
             if (cli && appData.settings.clienteRates && appData.settings.clienteRates[cli] !== undefined) rateInput.value = Number(appData.settings.clienteRates[cli]) || 0;
             else if (!rateInput.value && appData.settings.defaultRate > 0) rateInput.value = appData.settings.defaultRate;
-            onRegistoFormChange(false);
+            onRegistoFormChange();
         }
         function onRegistoFormChange() {
             const draft = {
@@ -1657,6 +1750,9 @@
             const bonusManualPctVal = bonusManualEnabledVal ? (Number(document.getElementById('reg-bonus-manual-pct').value) || 0) : 0;
             const notasVal = document.getElementById('reg-notas').value.trim();
             if (!clienteVal || !dataVal || !inicioVal || !fimVal) return showToast('Preencha data, cliente, início e fim', 'warning');
+            if (hasShiftOverlap({ data: dataVal, inicio: inicioVal, fim: fimVal }, idInput)) {
+                showToast('Atenção: existe sobreposição horária neste dia', 'warning');
+            }
             const nowISO = new Date().toISOString();
             const existing = isEdit ? appData.registos.find((r) => String(r.id) === idInput) : null;
             const regObj = { id: idInput || ('reg_' + Date.now()), data: dataVal, cliente: clienteVal, inicio: inicioVal, fim: fimVal, valorHora: valorHoraVal, pago: pagoVal, bonusManualEnabled: bonusManualEnabledVal, bonusManualPct: bonusManualPctVal, notas: notasVal, createdAt: (existing && existing.createdAt) || nowISO, updatedAt: nowISO };
@@ -1926,11 +2022,29 @@
             }, 'Eliminar', true);
         }
         function updateFinancas() {
-            document.getElementById('tax-irs').value = appData.settings.irsRate || 0; document.getElementById('tax-ss').value = appData.settings.ssRate || 0;
-            const bruto = appData.registos.reduce((a, r) => a + getRegistoTotal(r), 0);
+            document.getElementById('tax-irs').value = appData.settings.irsRate || 0;
+            document.getElementById('tax-ss').value = appData.settings.ssRate || 0;
+            const baseMode = document.getElementById('tax-base')?.value || 'bruto';
+            const curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
+
+            let baseReceita = 0;
+            appData.registos.forEach((r) => {
+                const t = getRegistoTotal(r);
+                if (baseMode === 'recebido') {
+                    if (parseBoolFlag(r.pago)) baseReceita += t;
+                } else if (baseMode === 'mes') {
+                    if (String(r.data || '').startsWith(curPrefix)) baseReceita += t;
+                } else {
+                    baseReceita += t;
+                }
+            });
+
             const desp = appData.despesas.reduce((a, d) => a + (Number(d.valor) || 0), 0);
-            const imp = bruto * (((Number(document.getElementById('tax-irs').value) || 0) + (Number(document.getElementById('tax-ss').value) || 0)) / 100);
-            document.getElementById('fin-receita-bruta').textContent = formatCurrency(bruto); document.getElementById('fin-total-despesas').textContent = formatCurrency(desp); document.getElementById('fin-impostos').textContent = formatCurrency(imp); document.getElementById('fin-liquido').textContent = formatCurrency(bruto - desp - imp);
+            const imp = baseReceita * (((Number(document.getElementById('tax-irs').value) || 0) + (Number(document.getElementById('tax-ss').value) || 0)) / 100);
+            document.getElementById('fin-receita-bruta').textContent = formatCurrency(baseReceita);
+            document.getElementById('fin-total-despesas').textContent = formatCurrency(desp);
+            document.getElementById('fin-impostos').textContent = formatCurrency(imp);
+            document.getElementById('fin-liquido').textContent = formatCurrency(baseReceita - desp - imp);
             document.getElementById('despesas-tbody').innerHTML = appData.despesas.length ? appData.despesas.map((d) => `<tr><td>${escapeHTML(d.data)}</td><td>${escapeHTML(d.categoria)}</td><td>${escapeHTML(d.descricao || '-')}</td><td><strong>${formatCurrency(d.valor)}</strong></td><td style="text-align:right;"><button type="button" class="icon-action-btn delete-btn" onclick="deleteDespesa('${escapeHTML(d.id)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">Sem despesas registadas.</td></tr>';
         }
 
@@ -1961,14 +2075,36 @@
 
         function renderCharts() {
             if (typeof Chart === 'undefined') return;
-            Object.values(chartsInstance).forEach((c) => c && c.destroy && c.destroy()); chartsInstance = {};
-            const byMH = {}, byMV = {}, byC = {}; let paid = 0, unpaid = 0;
-            appData.registos.forEach((r) => { const ym = (r.data || '').slice(0, 7) || 'Sem data'; const h = calculateDurationHours(r.inicio, r.fim); const t = getRegistoTotal(r); byMH[ym] = (byMH[ym] || 0) + h; byMV[ym] = (byMV[ym] || 0) + t; byC[r.cliente || 'Sem cliente'] = (byC[r.cliente || 'Sem cliente'] || 0) + t; parseBoolFlag(r.pago) ? paid += t : unpaid += t; });
+            Object.values(chartsInstance).forEach((c) => c && c.destroy && c.destroy());
+            chartsInstance = {};
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const tickColor = isDark ? '#98989F' : '#6C6C70';
+            const gridColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
+            const themeOpts = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: tickColor } } },
+                scales: {
+                    x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+                    y: { ticks: { color: tickColor }, grid: { color: gridColor } }
+                }
+            };
+            const byMH = {}, byMV = {}, byC = {};
+            let paid = 0, unpaid = 0;
+            appData.registos.forEach((r) => {
+                const ym = (r.data || '').slice(0, 7) || 'Sem data';
+                const h = calculateDurationHours(r.inicio, r.fim);
+                const t = getRegistoTotal(r);
+                byMH[ym] = (byMH[ym] || 0) + h;
+                byMV[ym] = (byMV[ym] || 0) + t;
+                byC[r.cliente || 'Sem cliente'] = (byC[r.cliente || 'Sem cliente'] || 0) + t;
+                parseBoolFlag(r.pago) ? paid += t : unpaid += t;
+            });
             const ms = Object.keys(byMH).sort(), cs = Object.keys(byC);
-            chartsInstance.h = new Chart(document.getElementById('chart-horas-mes'), { type: 'bar', data: { labels: ms, datasets: [{ label: 'Horas', data: ms.map((m) => Number(byMH[m].toFixed(2))) }] }, options: { responsive: true, maintainAspectRatio: false } });
-            chartsInstance.v = new Chart(document.getElementById('chart-valor-mes'), { type: 'line', data: { labels: ms, datasets: [{ label: 'Total (€)', data: ms.map((m) => Number(byMV[m].toFixed(2))) }] }, options: { responsive: true, maintainAspectRatio: false } });
-            chartsInstance.c = new Chart(document.getElementById('chart-clientes'), { type: 'bar', data: { labels: cs, datasets: [{ label: 'Total (€)', data: cs.map((c) => Number(byC[c].toFixed(2))) }] }, options: { responsive: true, maintainAspectRatio: false } });
-            chartsInstance.e = new Chart(document.getElementById('chart-estado-pagamento'), { type: 'doughnut', data: { labels: ['Recebido', 'Por receber'], datasets: [{ data: [Number(paid.toFixed(2)), Number(unpaid.toFixed(2))] }] }, options: { responsive: true, maintainAspectRatio: false } });
+            chartsInstance.h = new Chart(document.getElementById('chart-horas-mes'), { type: 'bar', data: { labels: ms, datasets: [{ label: 'Horas', data: ms.map((m) => Number(byMH[m].toFixed(2))), backgroundColor: '#0A84FF' }] }, options: themeOpts });
+            chartsInstance.v = new Chart(document.getElementById('chart-valor-mes'), { type: 'line', data: { labels: ms, datasets: [{ label: 'Total (€)', data: ms.map((m) => Number(byMV[m].toFixed(2))), borderColor: '#30D158', tension: 0.25 }] }, options: themeOpts });
+            chartsInstance.c = new Chart(document.getElementById('chart-clientes'), { type: 'bar', data: { labels: cs, datasets: [{ label: 'Total (€)', data: cs.map((c) => Number(byC[c].toFixed(2))), backgroundColor: '#5856D6' }] }, options: themeOpts });
+            chartsInstance.e = new Chart(document.getElementById('chart-estado-pagamento'), { type: 'doughnut', data: { labels: ['Recebido', 'Por receber'], datasets: [{ data: [Number(paid.toFixed(2)), Number(unpaid.toFixed(2))], backgroundColor: ['#30D158', '#FF9F0A'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tickColor } } } } });
         }
 
         function populateExportFilters() {
@@ -2030,11 +2166,59 @@
             appData.registos.forEach((r) => { const bd = computeShiftBreakdown(r); lines.push([r.id, r.data, r.cliente, r.inicio, r.fim, bd.hours.toFixed(2), bd.rate.toFixed(2), bd.totalAmount.toFixed(2), parseBoolFlag(r.pago) ? 'Sim' : 'Nao', (r.notas || '').replace(/;/g, ',')].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')); });
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `registos-horas-${getTodayISO()}.csv`; a.click();
         }
-        function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' })); a.download = `backup-gestao-horas-${getTodayISO()}.json`; a.click(); }
+        function exportJSON() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
+            a.download = `backup-gestao-horas-${getTodayISO()}.json`;
+            a.click();
+        }
+        function triggerImportJSON() {
+            document.getElementById('import-json-input')?.click();
+        }
+        function handleImportJSON(e) {
+            const file = e.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || '{}'));
+                    const regs = Array.isArray(parsed.registos) ? parsed.registos : [];
+                    const desps = Array.isArray(parsed.despesas) ? parsed.despesas : [];
+                    const ags = Array.isArray(parsed.agenda) ? parsed.agenda : [];
+                    showCustomConfirm(
+                        'Restaurar backup JSON',
+                        `Substituir dados locais por ${regs.length} registo(s), ${desps.length} despesa(s) e ${ags.length} evento(s)?`,
+                        () => {
+                            appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
+                            appData.despesas = desps;
+                            appData.agenda = ags;
+                            if (parsed.settings && typeof parsed.settings === 'object') {
+                                appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings });
+                            }
+                            saveToLocalStorage();
+                            applyTheme();
+                            refreshClientesUI(true);
+                            updateStatsAndBadge();
+                            renderCalendarCarousel();
+                            renderRegistos();
+                            populateExportFilters();
+                            showToast('Backup JSON restaurado', 'success');
+                        },
+                        'Restaurar',
+                        true
+                    );
+                } catch (_) {
+                    showToast('Ficheiro JSON inválido', 'error');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
 
         function populateSettingsForm() {
             const s = normalizeSettings(appData.settings);
-            document.getElementById('cfg-app-name').value = s.appName; document.getElementById('cfg-default-rate').value = s.defaultRate || ''; document.getElementById('cfg-monthly-goal').value = s.monthlyGoal; document.getElementById('cfg-page-size').value = String(s.pageSize); document.getElementById('cfg-theme-mode').value = s.themeMode; document.getElementById('cfg-tema-visual').value = s.temaVisual; document.getElementById('cfg-pin').value = s.pin; document.getElementById('cfg-script-url').value = s.scriptUrl;
+            document.getElementById('cfg-app-name').value = s.appName; document.getElementById('cfg-default-rate').value = s.defaultRate || ''; document.getElementById('cfg-monthly-goal').value = s.monthlyGoal; document.getElementById('cfg-page-size').value = String(s.pageSize); document.getElementById('cfg-theme-mode').value = s.themeMode; document.getElementById('cfg-tema-visual').value = s.temaVisual; document.getElementById('cfg-pin').value = s.pin; document.getElementById('cfg-script-url').value = s.scriptUrl; document.getElementById('cfg-api-token').value = s.apiToken;
             document.getElementById('cfg-bonus-noturno-ativo').checked = s.bonuses.noturno.enabled; document.getElementById('cfg-bonus-noturno-pct').value = s.bonuses.noturno.pct; document.getElementById('cfg-bonus-noturno-inicio').value = s.bonuses.noturno.start; document.getElementById('cfg-bonus-noturno-fim').value = s.bonuses.noturno.end;
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
             document.getElementById('cfg-bonus-feriado-ativo').checked = s.bonuses.feriado.enabled; document.getElementById('cfg-bonus-feriado-pct').value = s.bonuses.feriado.pct; document.getElementById('cfg-feriados-extra').value = s.bonuses.feriado.extraDates;
@@ -2042,7 +2226,7 @@
         function saveGeneralSettings() {
             const pin = document.getElementById('cfg-pin').value.trim();
             if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning');
-            appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim() });
+            appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim(), apiToken: document.getElementById('cfg-api-token').value.trim() });
             saveToLocalStorage(); applyTheme(); updateStatsAndBadge(); renderRegistos(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Configurações guardadas', 'success');
         }
         function saveSurchargeSettings() {
@@ -2069,6 +2253,18 @@
             else { if (dTxt) dTxt.textContent = 'Sincronizar'; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill'; if (mLbl) mLbl.textContent = 'Sincronizar'; }
         }
 
+        function mergeRemoteCollection(localList, remoteList) {
+            const pendingIds = new Set(appData.syncQueue.map((q) => q.payload && q.payload.id).filter(Boolean).map(String));
+            const localById = new Map(localList.map((item) => [String(item.id), item]));
+            return remoteList.map((remote) => {
+                const local = localById.get(String(remote.id));
+                if (local && pendingIds.has(String(remote.id)) && Date.parse(local.updatedAt || 0) > Date.parse(remote.updatedAt || 0)) {
+                    return local;
+                }
+                return remote;
+            });
+        }
+
         async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
@@ -2077,40 +2273,42 @@
             try {
                 if (appData.syncQueue.length) {
                     const snap = [...appData.syncQueue];
-                    const payload = {
-                        action: 'batchSync',
-                        items: snap.map((item) => ({
-                            id: item.id,
-                            action: item.action,
-                            data: item.payload
-                        }))
-                    };
-                    const postRes = await fetch(url, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload)
-                    });
+                    const confirmedSet = new Set();
+                    let opaqueChunkSent = false;
 
-                    let confirmedIds = null;
-                    if (postRes && postRes.type !== 'opaque' && postRes.ok) {
-                        const postJson = await postRes.json().catch(() => null);
-                        if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
-                            confirmedIds = new Set(postJson.syncedIds.map(String));
+                    for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
+                        const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE);
+                        const payload = {
+                            action: 'batchSync',
+                            token: appData.settings.apiToken || '',
+                            items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload }))
+                        };
+                        const postRes = await fetch(url, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (postRes && postRes.type !== 'opaque' && postRes.ok) {
+                            const postJson = await postRes.json().catch(() => null);
+                            if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
+                                postJson.syncedIds.forEach((id) => confirmedSet.add(String(id)));
+                            } else {
+                                postOk = false;
+                            }
                         } else {
-                            postOk = false;
+                            opaqueChunkSent = true;
                         }
                     }
 
-                    if (confirmedIds) {
-                        appData.syncQueue = appData.syncQueue.filter((item) => !confirmedIds.has(String(item.id)));
-                    } else if (postOk) {
-                        // Em no-cors a resposta é opaca: removemos apenas após confirmar leitura no GET
-                        const sentIds = new Set(snap.map((item) => String(item.id)));
+                    if (confirmedSet.size > 0) {
+                        appData.syncQueue = appData.syncQueue.filter((item) => !confirmedSet.has(String(item.id)));
+                    } else if (postOk && opaqueChunkSent) {
                         const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
                         const json = await res.json();
                         if (json && json.ok) {
                             applyRemoteSnapshot(json, url);
+                            const sentIds = new Set(snap.map((item) => String(item.id)));
                             appData.syncQueue = appData.syncQueue.filter((item) => !sentIds.has(String(item.id)));
                         } else {
                             postOk = false;
@@ -2142,10 +2340,20 @@
         }
 
         function applyRemoteSnapshot(json, fallbackUrl) {
-            if (Array.isArray(json.registos)) appData.registos = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
+            if (Array.isArray(json.registos)) {
+                const remoteRegs = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
+                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs);
+            }
             if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
             if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
-            if (json.settings && typeof json.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...json.settings, scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl });
+            if (json.settings && typeof json.settings === 'object') {
+                appData.settings = normalizeSettings({
+                    ...appData.settings,
+                    ...json.settings,
+                    scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl,
+                    apiToken: appData.settings.apiToken || ''
+                });
+            }
         }
 
         function updateNetworkBanner() { document.getElementById('offline-banner')?.classList.toggle('show', !navigator.onLine); }
@@ -2162,6 +2370,12 @@
         window.addEventListener('scroll', () => document.getElementById('mobile-top-header')?.classList.toggle('is-scrolled', window.scrollY > 6), { passive: true });
         window.addEventListener('online', () => { updateNetworkBanner(); if (appData.settings.scriptUrl) syncData(false); });
         window.addEventListener('offline', updateNetworkBanner);
+        window.addEventListener('beforeunload', (e) => {
+            if (formIsDirty) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', () => {
             loadFromLocalStorage(); applyTheme(); updateNetworkBanner(); initPullToRefresh();
