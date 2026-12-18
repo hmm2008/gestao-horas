@@ -64,7 +64,7 @@
             --primary-light: rgba(88, 86, 214, 0.14);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
@@ -2491,6 +2491,19 @@
             return merged;
         }
 
+        function verifyClienteRatesMatch(expectedRates, remoteRates) {
+            const expObj = (expectedRates && typeof expectedRates === 'object' && !Array.isArray(expectedRates)) ? expectedRates : {};
+            const remObj = (remoteRates && typeof remoteRates === 'object' && !Array.isArray(remoteRates)) ? remoteRates : {};
+            const expKeys = Object.keys(expObj).filter((k) => String(k || '').trim() !== '');
+            if (expKeys.length === 0) return true;
+            return expKeys.every((k) => {
+                if (!Object.prototype.hasOwnProperty.call(remObj, k)) return false;
+                const expVal = Number(expObj[k]);
+                const remVal = Number(remObj[k]);
+                return !Number.isNaN(expVal) && !Number.isNaN(remVal) && Math.abs(expVal - remVal) < 0.0001;
+            });
+        }
+
         async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
@@ -2536,13 +2549,18 @@
                         }
                     }
 
-                    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
+                    const sep = url.includes('?') ? '&' : '?';
+                    const res = await fetch(`${url}${sep}action=getAll&t=${Date.now()}`, { cache: 'no-store' });
                     const json = await res.json().catch(() => null);
                     if (json && json.ok) {
                         if (opaqueSentItems.length > 0) {
                             const remoteRegIds = new Set((json.registos || []).map((r) => String(r.id)));
                             const remoteDespIds = new Set((json.despesas || []).map((d) => String(d.id)));
                             const remoteAgIds = new Set((json.agenda || []).map((a) => String(a.id)));
+                            const remoteRates = (json.settings && json.settings.clienteRates && typeof json.settings.clienteRates === 'object')
+                                ? json.settings.clienteRates
+                                : {};
+
                             opaqueSentItems.forEach((item) => {
                                 const pid = String(item.payload?.id || '');
                                 if (item.action === 'addRegisto' || item.action === 'updateRegisto') {
@@ -2558,7 +2576,12 @@
                                 } else if (item.action === 'deleteAgenda') {
                                     if (!remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
                                 } else if (item.action === 'saveSettings') {
-                                    confirmedSet.add(String(item.id));
+                                    const expectedRates = item.payload && item.payload.clienteRates;
+                                    if (verifyClienteRatesMatch(expectedRates, remoteRates)) {
+                                        confirmedSet.add(String(item.id));
+                                    } else {
+                                        hadPartialFailure = true;
+                                    }
                                 }
                             });
                         }
@@ -2580,14 +2603,15 @@
                         renderCalendarCarousel();
                         renderRegistos();
                         if (currentTab === 'configuracoes') renderClienteRatesList();
-                        if (hadPartialFailure && showFeedback) showToast('Sincronização parcial — itens mantidos na fila', 'warning');
+                        if (hadPartialFailure && showFeedback) showToast('Sheets não confirmou todas as alterações (verifique API_TOKEN e implementação /exec)', 'warning');
                         else if (!hadPartialFailure && showFeedback) showToast('Sincronização concluída', 'success');
                     } else {
                         saveToLocalStorage();
                         if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning');
                     }
                 } else {
-                    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
+                    const sep = url.includes('?') ? '&' : '?';
+                    const res = await fetch(`${url}${sep}action=getAll&t=${Date.now()}`, { cache: 'no-store' });
                     const json = await res.json();
                     if (json && json.ok) {
                         applyRemoteSnapshot(json, url);
