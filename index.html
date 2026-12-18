@@ -694,6 +694,7 @@
         let chartsInstance = {};
         let syncTimer = null;
         let isSyncing = false;
+        let clienteRatesBound = false;
 
         function escapeHTML(val) { return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
         function getTodayISO() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
@@ -1225,11 +1226,30 @@
             reader.readAsText(file);
         }
 
+        function ensureClienteRatesDelegation() {
+            const tbody = document.getElementById('cliente-rates-tbody');
+            if (!tbody || clienteRatesBound) return;
+            clienteRatesBound = true;
+            tbody.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const action = btn.dataset.action;
+                const key = btn.dataset.clienteKey;
+                if (!key || !appData.settings.clienteRates || !Object.prototype.hasOwnProperty.call(appData.settings.clienteRates, key)) return;
+                if (action === 'edit') {
+                    editClienteRateInConfig(key, Number(appData.settings.clienteRates[key]) || 0);
+                } else if (action === 'delete') {
+                    deleteClienteRate(key);
+                }
+            });
+        }
+
         function renderClienteRatesList() {
             const tbody = document.getElementById('cliente-rates-tbody'); if (!tbody) return;
+            ensureClienteRatesDelegation();
             const entries = Object.entries(appData.settings.clienteRates || {}).filter(([k]) => String(k || '').trim() !== '').sort((a, b) => a[0].localeCompare(b[0], 'pt'));
             if (!entries.length) { tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">Sem tarifas guardadas por cliente.</td></tr>'; return; }
-            tbody.innerHTML = entries.map(([c, v]) => `<tr><td><strong>${escapeHTML(c)}</strong></td><td>${formatCurrency(Number(v) || 0)}</td><td style="text-align:right;"><div class="action-btns" style="justify-content:flex-end;"><button type="button" class="icon-action-btn" onclick='editClienteRateInConfig(${JSON.stringify(c)}, ${Number(v) || 0})'><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick='deleteClienteRate(${JSON.stringify(c)})'><i class="fa-solid fa-trash"></i></button></div></td></tr>`).join('');
+            tbody.innerHTML = entries.map(([c, v]) => `<tr><td><strong>${escapeHTML(c)}</strong></td><td>${formatCurrency(Number(v) || 0)}</td><td style="text-align:right;"><div class="action-btns" style="justify-content:flex-end;"><button type="button" class="icon-action-btn" data-action="edit" data-cliente-key="${escapeHTML(c)}" title="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" data-action="delete" data-cliente-key="${escapeHTML(c)}" title="Remover"><i class="fa-solid fa-trash"></i></button></div></td></tr>`).join('');
         }
         function editClienteRateInConfig(c, v) { document.getElementById('cfg-rate-cliente').value = c; document.getElementById('cfg-rate-valor').value = Number(v) || 0; document.getElementById('cfg-rate-valor').focus(); }
         function saveClienteRateFromConfig() {
@@ -1289,15 +1309,35 @@
             saveToLocalStorage(); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); onRegistoFormChange(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Acréscimos guardados', 'success');
         }
 
+        function getEntityKindFromAction(action) {
+            if (action.endsWith('Registo')) return 'registo';
+            if (action.endsWith('Despesa')) return 'despesa';
+            if (action.endsWith('Agenda')) return 'agenda';
+            return null;
+        }
+
         function enqueueSync(action, payload) {
             const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-            if (action === 'saveSettings') appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings');
+            if (action === 'saveSettings') {
+                appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings');
+            } else {
+                const kind = getEntityKindFromAction(action);
+                const entityId = String((payload && payload.id) || '').trim();
+                if (kind && entityId) {
+                    if (action.startsWith('delete')) {
+                        appData.syncQueue = appData.syncQueue.filter((item) => !(getEntityKindFromAction(item.action) === kind && String((item.payload && item.payload.id) || '').trim() === entityId));
+                    } else if (action.startsWith('update')) {
+                        appData.syncQueue = appData.syncQueue.filter((item) => !(item.action === action && String((item.payload && item.payload.id) || '').trim() === entityId));
+                    }
+                }
+            }
             appData.syncQueue.push({ id, action, payload, queuedAt: new Date().toISOString() });
             saveToLocalStorage();
         }
         function scheduleImmediateSync() { if (!navigator.onLine) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncData(false), 350); }
         function updateSyncUI() {
             const p = appData.syncQueue.length, dBtn = document.getElementById('btn-sync-desktop'), dTxt = document.getElementById('sync-status-text'), mPill = document.getElementById('mobile-sync-pill'), mLbl = document.getElementById('mobile-sync-label');
+            if (mPill) mPill.dataset.queue = String(p);
             if (isSyncing) { if (dTxt) dTxt.textContent = 'A sincronizar...'; if (mLbl) mLbl.textContent = 'A sincronizar'; return; }
             if (p > 0) { if (dTxt) dTxt.textContent = `Pendentes (${p})`; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill error'; if (mLbl) mLbl.textContent = `${p} pendente${p > 1 ? 's' : ''}`; }
             else if (appData.lastSync) { if (dTxt) dTxt.textContent = 'Sincronizado'; dBtn?.classList.add('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill synced'; if (mLbl) mLbl.textContent = 'Sincronizado'; }
@@ -1318,6 +1358,23 @@
             if (expKeys.length === 0) return true;
             const remNorm = new Map(Object.entries(remObj).filter(([k]) => String(k || '').trim() !== '').map(([k, v]) => [String(k).trim().toLowerCase(), Number(v)]));
             return expKeys.every((k) => { const nk = String(k).trim().toLowerCase(); if (!remNorm.has(nk)) return false; const ev = Number(expObj[k]), rv = remNorm.get(nk); return Number.isFinite(ev) && Number.isFinite(rv) && Math.abs(ev - rv) < 0.0001; });
+        }
+
+        function verifySettingsMatch(expectedSettings, remoteSettings) {
+            if (!expectedSettings || !remoteSettings) return false;
+            const remNorm = normalizeSettings(remoteSettings);
+            const expNorm = normalizeSettings(expectedSettings);
+            const scalarMatch =
+                remNorm.appName === expNorm.appName &&
+                Math.abs(remNorm.defaultRate - expNorm.defaultRate) < 0.0001 &&
+                Math.abs(remNorm.monthlyGoal - expNorm.monthlyGoal) < 0.0001 &&
+                remNorm.pageSize === expNorm.pageSize &&
+                remNorm.themeMode === expNorm.themeMode &&
+                remNorm.temaVisual === expNorm.temaVisual &&
+                remNorm.pin === expNorm.pin &&
+                Math.abs(remNorm.irsRate - expNorm.irsRate) < 0.0001 &&
+                Math.abs(remNorm.ssRate - expNorm.ssRate) < 0.0001;
+            return scalarMatch && verifyClienteRatesMatch(expNorm.clienteRates, remNorm.clienteRates);
         }
 
         async function syncData(showFeedback = false) {
@@ -1344,7 +1401,6 @@
                     if (json && json.ok) {
                         if (opaqueSentItems.length > 0) {
                             const remoteRegIds = new Set((json.registos || []).map((r) => String(r.id))), remoteDespIds = new Set((json.despesas || []).map((d) => String(d.id))), remoteAgIds = new Set((json.agenda || []).map((a) => String(a.id)));
-                            const remoteRates = (json.settings && json.settings.clienteRates && typeof json.settings.clienteRates === 'object') ? json.settings.clienteRates : {};
                             opaqueSentItems.forEach((item) => {
                                 const pid = String(item.payload?.id || '');
                                 if (item.action === 'addRegisto' || item.action === 'updateRegisto') { if (remoteRegIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
@@ -1355,10 +1411,9 @@
                                 else if (item.action === 'deleteAgenda') { if (!remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
                                 else if (item.action === 'saveSettings') {
                                     const hasRatesProp = Boolean(json.settings && Object.prototype.hasOwnProperty.call(json.settings, 'clienteRates'));
-                                    const expectedRates = item.payload && item.payload.clienteRates;
                                     if (!hasRatesProp) { hadPartialFailure = true; console.warn('[syncData] getAll sem settings.clienteRates.'); }
-                                    else if (verifyClienteRatesMatch(expectedRates, remoteRates)) confirmedSet.add(String(item.id));
-                                    else { hadPartialFailure = true; console.warn('[syncData] clienteRates divergente.', { expectedRates, remoteRates }); }
+                                    else if (verifySettingsMatch(item.payload, json.settings)) confirmedSet.add(String(item.id));
+                                    else { hadPartialFailure = true; console.warn('[syncData] settings divergente.', { expected: item.payload, remote: json.settings }); }
                                 }
                             });
                         }
@@ -1390,8 +1445,26 @@
             if (Array.isArray(json.despesas)) appData.despesas = mergeRemoteCollection(appData.despesas, json.despesas, pendingIds);
             if (Array.isArray(json.agenda)) appData.agenda = mergeRemoteCollection(appData.agenda, json.agenda, pendingIds);
             if (json.settings && typeof json.settings === 'object') {
-                const hasPendingSettings = appData.syncQueue.some((q) => q.action === 'saveSettings');
-                appData.settings = normalizeSettings({ ...json.settings, ...(hasPendingSettings ? { clienteRates: appData.settings.clienteRates, bonuses: appData.settings.bonuses } : {}), scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl, apiToken: appData.settings.apiToken || '' });
+                const pendingSettingsItem = appData.syncQueue.find((q) => q.action === 'saveSettings');
+                const localOverride = pendingSettingsItem ? normalizeSettings(pendingSettingsItem.payload || appData.settings) : null;
+                appData.settings = normalizeSettings({
+                    ...json.settings,
+                    ...(localOverride ? {
+                        appName: localOverride.appName,
+                        defaultRate: localOverride.defaultRate,
+                        monthlyGoal: localOverride.monthlyGoal,
+                        pageSize: localOverride.pageSize,
+                        themeMode: localOverride.themeMode,
+                        temaVisual: localOverride.temaVisual,
+                        pin: localOverride.pin,
+                        irsRate: localOverride.irsRate,
+                        ssRate: localOverride.ssRate,
+                        clienteRates: localOverride.clienteRates,
+                        bonuses: localOverride.bonuses
+                    } : {}),
+                    scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl,
+                    apiToken: appData.settings.apiToken || ''
+                });
             }
         }
 
