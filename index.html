@@ -1166,6 +1166,9 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title"><i class="fa-solid fa-building-user" style="color:var(--primary);"></i> Tarifas Guardadas por Cliente</h2>
+                        <button type="button" class="btn btn-sm" onclick="clearOrphanClienteRatesManual()">
+                            <i class="fa-solid fa-broom"></i> Limpar órfãs
+                        </button>
                     </div>
                     <div class="registo-form-grid" style="margin-bottom:12px;">
                         <div class="col-span-2">
@@ -1812,9 +1815,30 @@
             }, 'Eliminar', true);
         }
 
-        function pruneOrphanClienteRates() {
+        function getOrphanClienteRatesKeys() {
             const active = new Set(appData.registos.map((r) => String(r.cliente || '').trim().toLowerCase()).filter(Boolean));
-            Object.keys(appData.settings.clienteRates || {}).forEach((k) => { if (!active.has(k.trim().toLowerCase())) delete appData.settings.clienteRates[k]; });
+            return Object.keys(appData.settings.clienteRates || {}).filter((k) => !active.has(String(k || '').trim().toLowerCase()));
+        }
+        function pruneOrphanClienteRates() {
+            getOrphanClienteRatesKeys().forEach((k) => { delete appData.settings.clienteRates[k]; });
+        }
+        function clearOrphanClienteRatesManual() {
+            const orphans = getOrphanClienteRatesKeys();
+            if (!orphans.length) return showToast('Não existem tarifas órfãs', 'info');
+            showCustomConfirm(
+                'Limpar tarifas órfãs',
+                `Remover ${orphans.length} tarifa(s) de clientes sem registos?`,
+                () => {
+                    pruneOrphanClienteRates();
+                    saveToLocalStorage();
+                    renderClienteRatesList();
+                    enqueueSync('saveSettings', appData.settings);
+                    scheduleImmediateSync();
+                    showToast(`${orphans.length} tarifa(s) órfã(s) removida(s)`, 'success');
+                },
+                'Limpar',
+                true
+            );
         }
         function refreshClientesUI(prune = true) {
             if (prune) pruneOrphanClienteRates();
@@ -2040,7 +2064,8 @@
         function saveTaxSettings() { appData.settings.irsRate = Number(document.getElementById('tax-irs').value) || 0; appData.settings.ssRate = Number(document.getElementById('tax-ss').value) || 0; saveToLocalStorage(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); updateFinancas(); showToast('Taxas guardadas', 'success'); }
         function handleSaveDespesa(e) {
             e.preventDefault();
-            const d = { id: 'desp_' + Date.now(), data: document.getElementById('desp-data').value, categoria: document.getElementById('desp-categoria').value, valor: Number(document.getElementById('desp-valor').value) || 0, descricao: document.getElementById('desp-descricao').value.trim(), createdAt: new Date().toISOString() };
+            const nowISO = new Date().toISOString();
+            const d = { id: 'desp_' + Date.now(), data: document.getElementById('desp-data').value, categoria: document.getElementById('desp-categoria').value, valor: Number(document.getElementById('desp-valor').value) || 0, descricao: document.getElementById('desp-descricao').value.trim(), createdAt: nowISO, updatedAt: nowISO };
             if (!d.data || d.valor <= 0) return;
             appData.despesas.unshift(d);
             document.getElementById('desp-valor').value = '';
@@ -2097,7 +2122,7 @@
         function goToTodayAgenda() { selectedAgendaDate = getTodayISO(); const [y, m] = selectedAgendaDate.split('-').map(Number); agendaYearMonth = new Date(y, m - 1, 1); renderAgenda(); }
         function openAgendaModal() { document.getElementById('agenda-ev-titulo').value = ''; document.getElementById('agenda-ev-data').value = selectedAgendaDate; document.getElementById('agenda-ev-inicio').value = ''; document.getElementById('agenda-ev-fim').value = ''; document.getElementById('agenda-ev-notas').value = ''; document.getElementById('agenda-modal').classList.add('show'); }
         function closeAgendaModal() { document.getElementById('agenda-modal').classList.remove('show'); }
-        function handleSaveAgendaEvent(e) { e.preventDefault(); const ev = { id: 'ag_' + Date.now(), titulo: document.getElementById('agenda-ev-titulo').value.trim(), data: document.getElementById('agenda-ev-data').value, categoria: document.getElementById('agenda-ev-categoria').value, inicio: document.getElementById('agenda-ev-inicio').value, fim: document.getElementById('agenda-ev-fim').value, notas: document.getElementById('agenda-ev-notas').value.trim(), createdAt: new Date().toISOString() }; appData.agenda.push(ev); saveToLocalStorage(); enqueueSync('addAgenda', ev); scheduleImmediateSync(); closeAgendaModal(); selectedAgendaDate = ev.data; renderAgenda(); showToast('Evento guardado', 'success'); }
+        function handleSaveAgendaEvent(e) { e.preventDefault(); const nowISO = new Date().toISOString(); const ev = { id: 'ag_' + Date.now(), titulo: document.getElementById('agenda-ev-titulo').value.trim(), data: document.getElementById('agenda-ev-data').value, categoria: document.getElementById('agenda-ev-categoria').value, inicio: document.getElementById('agenda-ev-inicio').value, fim: document.getElementById('agenda-ev-fim').value, notas: document.getElementById('agenda-ev-notas').value.trim(), createdAt: nowISO, updatedAt: nowISO }; appData.agenda.push(ev); saveToLocalStorage(); enqueueSync('addAgenda', ev); scheduleImmediateSync(); closeAgendaModal(); selectedAgendaDate = ev.data; renderAgenda(); showToast('Evento guardado', 'success'); }
         function deleteAgendaEvent(id) {
             showCustomConfirm('Eliminar evento', 'Tem a certeza de que pretende eliminar este evento?', () => {
                 appData.agenda = appData.agenda.filter((e) => String(e.id) !== String(id));
@@ -2354,7 +2379,7 @@
             if (action === 'saveSettings') {
                 appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings');
             }
-            appData.syncQueue.push({ id, action, payload });
+            appData.syncQueue.push({ id, action, payload, queuedAt: new Date().toISOString() });
             saveToLocalStorage();
         }
 
@@ -2368,28 +2393,35 @@
             else { if (dTxt) dTxt.textContent = 'Sincronizar'; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill'; if (mLbl) mLbl.textContent = 'Sincronizar'; }
         }
 
-        function mergeRemoteCollection(localList, remoteList) {
-            const pendingIds = new Set(appData.syncQueue.map((q) => q.payload && q.payload.id).filter(Boolean).map(String));
+        function mergeRemoteCollection(localList, remoteList, pendingIds = new Set()) {
             const localById = new Map(localList.map((item) => [String(item.id), item]));
-            return remoteList.map((remote) => {
+            const remoteById = new Map(remoteList.map((item) => [String(item.id), item]));
+            const merged = remoteList.map((remote) => {
                 const local = localById.get(String(remote.id));
-                if (local && pendingIds.has(String(remote.id)) && Date.parse(local.updatedAt || 0) > Date.parse(remote.updatedAt || 0)) {
+                if (local && pendingIds.has(String(remote.id)) && Date.parse(local.updatedAt || 0) >= Date.parse(remote.updatedAt || 0)) {
                     return local;
                 }
                 return remote;
             });
+            localList.forEach((local) => {
+                const id = String(local.id);
+                if (!remoteById.has(id) && pendingIds.has(id)) {
+                    merged.push(local);
+                }
+            });
+            return merged;
         }
 
         async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
             isSyncing = true; updateSyncUI();
-            let postOk = true;
+            let hadPartialFailure = false;
             try {
                 if (appData.syncQueue.length) {
                     const snap = [...appData.syncQueue];
                     const confirmedSet = new Set();
-                    let opaqueChunkSent = false;
+                    const opaqueSentItems = [];
 
                     for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
                         const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE);
@@ -2398,41 +2430,78 @@
                             token: appData.settings.apiToken || '',
                             items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload }))
                         };
-                        const postRes = await fetch(url, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (postRes && postRes.type !== 'opaque' && postRes.ok) {
-                            const postJson = await postRes.json().catch(() => null);
-                            if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
-                                postJson.syncedIds.forEach((id) => confirmedSet.add(String(id)));
+                        try {
+                            const postRes = await fetch(url, {
+                                method: 'POST',
+                                mode: 'no-cors',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify(payload)
+                            });
+                            if (postRes && postRes.type !== 'opaque') {
+                                if (postRes.ok) {
+                                    const postJson = await postRes.json().catch(() => null);
+                                    if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
+                                        postJson.syncedIds.forEach((id) => confirmedSet.add(String(id)));
+                                        if (confirmedSet.size < chunk.length) hadPartialFailure = true;
+                                    } else {
+                                        hadPartialFailure = true;
+                                    }
+                                } else {
+                                    hadPartialFailure = true;
+                                }
                             } else {
-                                postOk = false;
+                                opaqueSentItems.push(...chunk);
                             }
-                        } else {
-                            opaqueChunkSent = true;
+                        } catch (_) {
+                            hadPartialFailure = true;
                         }
                     }
 
-                    if (confirmedSet.size > 0) {
-                        appData.syncQueue = appData.syncQueue.filter((item) => !confirmedSet.has(String(item.id)));
-                    } else if (postOk && opaqueChunkSent) {
-                        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
-                        const json = await res.json();
-                        if (json && json.ok) {
-                            applyRemoteSnapshot(json, url);
-                            const sentIds = new Set(snap.map((item) => String(item.id)));
-                            appData.syncQueue = appData.syncQueue.filter((item) => !sentIds.has(String(item.id)));
-                        } else {
-                            postOk = false;
+                    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
+                    const json = await res.json().catch(() => null);
+                    if (json && json.ok) {
+                        if (opaqueSentItems.length > 0) {
+                            const remoteRegIds = new Set((json.registos || []).map((r) => String(r.id)));
+                            const remoteDespIds = new Set((json.despesas || []).map((d) => String(d.id)));
+                            const remoteAgIds = new Set((json.agenda || []).map((a) => String(a.id)));
+                            opaqueSentItems.forEach((item) => {
+                                const pid = String(item.payload?.id || '');
+                                if (item.action === 'addRegisto' || item.action === 'updateRegisto') {
+                                    if (remoteRegIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
+                                } else if (item.action === 'deleteRegisto') {
+                                    if (!remoteRegIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
+                                } else if (item.action === 'addDespesa' || item.action === 'updateDespesa') {
+                                    if (remoteDespIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
+                                } else if (item.action === 'deleteDespesa') {
+                                    if (!remoteDespIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
+                                } else if (item.action === 'addAgenda' || item.action === 'updateAgenda') {
+                                    if (remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
+                                } else if (item.action === 'deleteAgenda') {
+                                    if (!remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
+                                } else if (item.action === 'saveSettings') {
+                                    confirmedSet.add(String(item.id));
+                                }
+                            });
                         }
-                    }
-                    saveToLocalStorage();
-                }
 
-                if (postOk) {
+                        appData.syncQueue = appData.syncQueue.filter((item) => {
+                            if (!confirmedSet.has(String(item.id))) return true;
+                            const current = snap.find((s) => s.id === item.id);
+                            return current && current.queuedAt && item.queuedAt !== current.queuedAt;
+                        });
+
+                        applyRemoteSnapshot(json, url);
+                        if (!hadPartialFailure && appData.syncQueue.length === 0) {
+                            appData.lastSync = new Date().toISOString();
+                        }
+                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
+                        if (hadPartialFailure && showFeedback) showToast('Sincronização parcial — itens mantidos na fila', 'warning');
+                        else if (!hadPartialFailure && showFeedback) showToast('Sincronização concluída', 'success');
+                    } else {
+                        saveToLocalStorage();
+                        if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning');
+                    }
+                } else {
                     const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
                     const json = await res.json();
                     if (json && json.ok) {
@@ -2443,8 +2512,6 @@
                     } else if (showFeedback) {
                         showToast('Falha na leitura após sincronizar', 'warning');
                     }
-                } else if (showFeedback) {
-                    showToast('Algumas alterações ficaram pendentes', 'warning');
                 }
             } catch (_) {
                 if (showFeedback) showToast('Falha na sincronização', 'error');
@@ -2455,16 +2522,22 @@
         }
 
         function applyRemoteSnapshot(json, fallbackUrl) {
+            const pendingIds = new Set(appData.syncQueue.map((q) => q.payload && q.payload.id).filter(Boolean).map(String));
             if (Array.isArray(json.registos)) {
                 const remoteRegs = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
-                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs);
+                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs, pendingIds);
             }
-            if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
-            if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
+            if (Array.isArray(json.despesas)) {
+                appData.despesas = mergeRemoteCollection(appData.despesas, json.despesas, pendingIds);
+            }
+            if (Array.isArray(json.agenda)) {
+                appData.agenda = mergeRemoteCollection(appData.agenda, json.agenda, pendingIds);
+            }
             if (json.settings && typeof json.settings === 'object') {
+                const hasPendingSettings = appData.syncQueue.some((q) => q.action === 'saveSettings');
                 appData.settings = normalizeSettings({
-                    ...appData.settings,
                     ...json.settings,
+                    ...(hasPendingSettings ? { clienteRates: appData.settings.clienteRates, bonuses: appData.settings.bonuses } : {}),
                     scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl,
                     apiToken: appData.settings.apiToken || ''
                 });
