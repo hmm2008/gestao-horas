@@ -262,7 +262,7 @@
         <div class="login-card">
             <div class="login-icon-badge"><i class="fa-solid fa-clock"></i></div>
             <h1 class="login-title" id="login-app-title">Gestão de Horas</h1>
-            <p class="login-subtitle">Introduza o seu PIN de 4 dígitos</p>
+            <p class="login-subtitle">Introduza o código PIN obrigatório (1234)</p>
             <div class="pin-dots">
                 <span class="pin-dot" id="dot-0"></span>
                 <span class="pin-dot" id="dot-1"></span>
@@ -557,9 +557,8 @@
                         <div><label class="field-label" for="cfg-page-size">Registos por Página</label><select id="cfg-page-size"><option value="10">10 registos</option><option value="20">20 registos</option><option value="50">50 registos</option><option value="100">100 registos</option></select></div>
                         <div><label class="field-label" for="cfg-theme-mode">Modo de Cor</label><select id="cfg-theme-mode" onchange="applyThemePreview()"><option value="auto">Automático (Sistema)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
                         <div><label class="field-label" for="cfg-tema-visual">Tema Visual</label><select id="cfg-tema-visual" onchange="applyThemePreview()"><option value="tema-macos">macOS Clássico</option><option value="tema-minimal">Minimalista</option><option value="tema-rustico">Rústico</option><option value="tema-vibrante">Vibrante</option></select></div>
-                        <div><label class="field-label" for="cfg-pin">PIN de Acesso (4 dígitos)</label><input type="password" id="cfg-pin" maxlength="4" inputmode="numeric" /></div>
-                        <div><label class="field-label" for="cfg-script-url">URL Google Apps Script</label><input type="url" id="cfg-script-url" /></div>
-                        <div class="col-span-2"><label class="field-label" for="cfg-api-token">Token de Sincronização (opcional — API_TOKEN)</label><input type="password" id="cfg-api-token" placeholder="Deixe vazio se não usar token" /></div>
+                        <div><label class="field-label" for="cfg-pin">PIN de Acesso (obrigatório)</label><input type="text" id="cfg-pin" value="1234" readonly /></div>
+                        <div class="col-span-2"><label class="field-label" for="cfg-script-url">URL Google Apps Script</label><input type="url" id="cfg-script-url" /></div>
                     </div>
                     <div id="connection-test-result" class="conn-test-box" style="display:none;"></div>
                     <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
@@ -652,7 +651,7 @@
     <div id="toast-container"></div>
 
     <script>
-        const DEFAULT_PIN = '1234';
+        const REQUIRED_PIN = '1234';
         const STORAGE_KEY = 'gestao_horas_app_v1';
         const SYNC_CHUNK_SIZE = 15;
 
@@ -669,9 +668,8 @@
             pageSize: 10,
             themeMode: 'auto',
             temaVisual: 'tema-macos',
-            pin: DEFAULT_PIN,
+            pin: REQUIRED_PIN,
             scriptUrl: '',
-            apiToken: '',
             irsRate: 0,
             ssRate: 0,
             clienteRates: {},
@@ -746,7 +744,6 @@
 
         function normalizeSettings(raw) {
             const s = raw && typeof raw === 'object' ? raw : {};
-            const pinRaw = String(s.pin || DEFAULT_PIN).trim();
             const rawTema = String(s.temaVisual || 'tema-macos').trim();
             const temaVisual = rawTema.startsWith('tema-') ? rawTema : ('tema-' + rawTema);
             const ps = Number(s.pageSize ?? 10);
@@ -758,9 +755,8 @@
                 pageSize: [10, 20, 50, 100].includes(ps) ? ps : 10,
                 themeMode: ['auto', 'light', 'dark'].includes(s.themeMode) ? s.themeMode : 'auto',
                 temaVisual: ['tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante'].includes(temaVisual) ? temaVisual : 'tema-macos',
-                pin: /^\d{4}$/.test(pinRaw) ? pinRaw : DEFAULT_PIN,
+                pin: REQUIRED_PIN,
                 scriptUrl: String(s.scriptUrl || '').trim(),
-                apiToken: String(s.apiToken || '').trim(),
                 irsRate: Number(s.irsRate) || 0,
                 ssRate: Number(s.ssRate) || 0,
                 clienteRates: (s.clienteRates && typeof s.clienteRates === 'object' && !Array.isArray(s.clienteRates)) ? { ...s.clienteRates } : {},
@@ -806,8 +802,8 @@
         function clearPin() { pinBuffer = ''; triggerHaptic(10); updatePinDots(); }
         function updatePinDots() { for (let i = 0; i < 4; i++) document.getElementById(`dot-${i}`)?.classList.toggle('filled', i < pinBuffer.length); document.getElementById('btn-login').disabled = pinBuffer.length !== 4; }
         function submitPin() {
-            if (pinBuffer === String(appData.settings.pin || DEFAULT_PIN)) { sessionStorage.setItem('gh_auth_ok', '1'); document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; pinBuffer = ''; updatePinDots(); initAppAfterAuth(); }
-            else { showToast('PIN incorreto', 'error'); clearPin(); }
+            if (pinBuffer === REQUIRED_PIN) { sessionStorage.setItem('gh_auth_ok', '1'); document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; pinBuffer = ''; updatePinDots(); initAppAfterAuth(); }
+            else { showToast('PIN incorreto. Utilize 1234.', 'error'); clearPin(); }
         }
         function logout() { sessionStorage.removeItem('gh_auth_ok'); document.getElementById('app-content').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex'; clearPin(); }
         function toggleLoginUrlBox() { document.getElementById('login-url-box').classList.toggle('open'); document.getElementById('login-script-url').value = appData.settings.scriptUrl || ''; }
@@ -1298,15 +1294,14 @@
 
         function populateSettingsForm() {
             const s = normalizeSettings(appData.settings);
-            document.getElementById('cfg-app-name').value = s.appName; document.getElementById('cfg-default-rate').value = s.defaultRate || ''; document.getElementById('cfg-monthly-goal').value = s.monthlyGoal; document.getElementById('cfg-page-size').value = String(s.pageSize); document.getElementById('cfg-theme-mode').value = s.themeMode; document.getElementById('cfg-tema-visual').value = s.temaVisual; document.getElementById('cfg-pin').value = s.pin; document.getElementById('cfg-script-url').value = s.scriptUrl; document.getElementById('cfg-api-token').value = s.apiToken;
+            document.getElementById('cfg-app-name').value = s.appName; document.getElementById('cfg-default-rate').value = s.defaultRate || ''; document.getElementById('cfg-monthly-goal').value = s.monthlyGoal; document.getElementById('cfg-page-size').value = String(s.pageSize); document.getElementById('cfg-theme-mode').value = s.themeMode; document.getElementById('cfg-tema-visual').value = s.temaVisual; document.getElementById('cfg-pin').value = REQUIRED_PIN; document.getElementById('cfg-script-url').value = s.scriptUrl;
             document.getElementById('cfg-bonus-noturno-ativo').checked = s.bonuses.noturno.enabled; document.getElementById('cfg-bonus-noturno-pct').value = s.bonuses.noturno.pct; document.getElementById('cfg-bonus-noturno-inicio').value = s.bonuses.noturno.start; document.getElementById('cfg-bonus-noturno-fim').value = s.bonuses.noturno.end;
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
             document.getElementById('cfg-bonus-feriado-ativo').checked = s.bonuses.feriado.enabled; document.getElementById('cfg-bonus-feriado-pct').value = s.bonuses.feriado.pct; document.getElementById('cfg-feriados-extra').value = s.bonuses.feriado.extraDates;
             renderClienteRatesList();
         }
         function saveGeneralSettings() {
-            const pin = document.getElementById('cfg-pin').value.trim(); if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning');
-            appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim(), apiToken: document.getElementById('cfg-api-token').value.trim() });
+            appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin: REQUIRED_PIN, scriptUrl: document.getElementById('cfg-script-url').value.trim() });
             saveToLocalStorage(); applyTheme(); updateStatsAndBadge(); renderRegistos(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Configurações guardadas', 'success');
         }
         function saveSurchargeSettings() {
@@ -1376,7 +1371,7 @@
                 remNorm.pageSize === expNorm.pageSize &&
                 remNorm.themeMode === expNorm.themeMode &&
                 remNorm.temaVisual === expNorm.temaVisual &&
-                remNorm.pin === expNorm.pin &&
+                remNorm.pin === REQUIRED_PIN &&
                 Math.abs(remNorm.irsRate - expNorm.irsRate) < 0.0001 &&
                 Math.abs(remNorm.ssRate - expNorm.ssRate) < 0.0001;
             return scalarMatch && verifyClienteRatesMatch(expNorm.clienteRates, remNorm.clienteRates);
@@ -1391,7 +1386,7 @@
                     const snap = [...appData.syncQueue], confirmedSet = new Set(), opaqueSentItems = [];
                     for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
                         const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE);
-                        const payload = { action: 'batchSync', token: appData.settings.apiToken || '', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload })) };
+                        const payload = { action: 'batchSync', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload })) };
                         try {
                             const postRes = await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
                             if (postRes && postRes.type !== 'opaque') {
@@ -1427,7 +1422,7 @@
                         if (!hadPartialFailure && appData.syncQueue.length === 0) appData.lastSync = new Date().toISOString();
                         saveToLocalStorage(); applyTheme(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
                         if (currentTab === 'configuracoes') renderClienteRatesList();
-                        if (hadPartialFailure && showFeedback) showToast('Sheets não confirmou todas as alterações (verifique API_TOKEN e implementação /exec)', 'warning');
+                        if (hadPartialFailure && showFeedback) showToast('Sheets não confirmou todas as alterações (verifique a implementação /exec)', 'warning');
                         else if (!hadPartialFailure && showFeedback) showToast('Sincronização concluída', 'success');
                     } else { saveToLocalStorage(); if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning'); }
                 } else {
@@ -1461,14 +1456,14 @@
                         pageSize: localOverride.pageSize,
                         themeMode: localOverride.themeMode,
                         temaVisual: localOverride.temaVisual,
-                        pin: localOverride.pin,
+                        pin: REQUIRED_PIN,
                         irsRate: localOverride.irsRate,
                         ssRate: localOverride.ssRate,
                         clienteRates: localOverride.clienteRates,
                         bonuses: localOverride.bonuses
                     } : {}),
-                    scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl,
-                    apiToken: appData.settings.apiToken || ''
+                    pin: REQUIRED_PIN,
+                    scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl
                 });
             }
         }
