@@ -48,26 +48,11 @@
             --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
         }
 
-        body.tema-minimal {
-            --primary: #3A3A3C;
-            --primary-light: rgba(58, 58, 60, 0.12);
-        }
+        body.tema-minimal { --primary: #3A3A3C; --primary-light: rgba(58, 58, 60, 0.12); }
+        body.tema-rustico { --primary: #9C5A2B; --primary-light: rgba(156, 90, 43, 0.14); --bg-app: #F5EFE6; }
+        body.tema-vibrante { --primary: #5856D6; --primary-light: rgba(88, 86, 214, 0.14); }
 
-        body.tema-rustico {
-            --primary: #9C5A2B;
-            --primary-light: rgba(156, 90, 43, 0.14);
-            --bg-app: #F5EFE6;
-        }
-
-        body.tema-vibrante {
-            --primary: #5856D6;
-            --primary-light: rgba(88, 86, 214, 0.14);
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         html, body {
             margin: 0;
@@ -78,213 +63,49 @@
             min-height: 100%;
         }
 
-        /* LOGIN PIN */
-        #login-screen {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: var(--bg-app);
-            z-index: 1000;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 360px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-light);
-            border-radius: 24px;
-            padding: 28px 22px;
-            box-shadow: var(--shadow-card);
-            text-align: center;
-        }
-
-        .login-icon-badge {
-            width: 56px;
-            height: 56px;
-            margin: 0 auto 12px;
-            border-radius: 16px;
-            background: var(--primary-light);
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-        }
-
+        #login-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--bg-app); z-index: 1000; }
+        .login-card { width: 100%; max-width: 360px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 24px; padding: 28px 22px; box-shadow: var(--shadow-card); text-align: center; }
+        .login-icon-badge { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
         .login-title { margin: 0; font-size: 1.35rem; font-weight: 700; }
         .login-subtitle { margin: 6px 0 18px; color: var(--text-muted); font-size: 0.9rem; }
-
         .pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
-        .pin-dot {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            border: 2px solid var(--primary);
-            background: transparent;
-            transition: background 0.15s ease;
-        }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); background: transparent; transition: background 0.15s ease; }
         .pin-dot.filled { background: var(--primary); }
-
         .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-        .pin-key {
-            height: 52px;
-            border-radius: 14px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            font-size: 1.15rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
+        .pin-key { height: 52px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-size: 1.15rem; font-weight: 600; cursor: pointer; }
         .pin-key:active { transform: scale(0.96); }
-
-        .btn-login-submit {
-            width: 100%;
-            height: 44px;
-            border-radius: 12px;
-            border: none;
-            background: var(--primary);
-            color: #fff;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-        }
+        .btn-login-submit { width: 100%; height: 44px; border-radius: 12px; border: none; background: var(--primary); color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
         .btn-login-submit:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .login-footer-link {
-            margin-top: 14px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.82rem;
-            color: var(--primary);
-            cursor: pointer;
-        }
-
+        .login-footer-link { margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--primary); cursor: pointer; }
         .login-url-box { display: none; margin-top: 12px; text-align: left; }
         .login-url-box.open { display: block; }
 
-        /* LAYOUT PRINCIPAL */
         #app-content { display: none; min-height: 100vh; }
-
-        .sidebar {
-            width: 240px;
-            flex-shrink: 0;
-            background: var(--bg-card);
-            border-right: 1px solid var(--border-light);
-            padding: 20px 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            height: 100vh;
-        }
-
-        .sidebar-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 1.05rem;
-            margin-bottom: 20px;
-        }
-
-        .sidebar-brand-icon {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--primary-light);
-            color: var(--primary);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
+        .sidebar { width: 240px; flex-shrink: 0; background: var(--bg-card); border-right: 1px solid var(--border-light); padding: 20px 14px; display: flex; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; }
+        .sidebar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; margin-bottom: 20px; }
+        .sidebar-brand-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--primary-light); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; }
         .nav-list { display: flex; flex-direction: column; gap: 4px; }
-        .tab-btn {
-            width: 100%;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            padding: 10px 12px;
-            border-radius: 11px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 0.92rem;
-            cursor: pointer;
-            text-align: left;
-        }
+        .tab-btn { width: 100%; border: none; background: transparent; color: var(--text-muted); padding: 10px 12px; border-radius: 11px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.92rem; cursor: pointer; text-align: left; }
         .tab-btn.active, .tab-btn:hover { background: var(--primary-light); color: var(--primary); }
-
         .sidebar-footer { display: flex; flex-direction: column; gap: 8px; }
-        .btn-sync-desktop {
-            width: 100%;
-            padding: 9px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            cursor: pointer;
-        }
+        .btn-sync-desktop { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
         .btn-sync-desktop.is-synced { border-color: rgba(52, 199, 89, 0.35); color: var(--secondary); }
 
         .main-workspace { flex: 1; min-width: 0; padding: 20px 24px 48px; }
         .offline-banner, .mobile-top-header, .ptr-indicator, .mobile-fab, .mobile-bottom-nav { display: none; }
-
-        .desktop-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
+        .desktop-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
         .desktop-page-title { margin: 0; font-size: 1.5rem; font-weight: 700; }
-
         .section-container { display: none; }
         .section-container.active { display: block; }
 
-        .stats-grid, .fin-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .stat-card, .card, .progress-summary-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-card);
-            box-shadow: var(--shadow-card);
-        }
-
+        .stats-grid, .fin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .stat-card, .card, .progress-summary-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
         .stat-card { padding: 14px; display: flex; align-items: center; gap: 12px; }
-        .stat-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            flex-shrink: 0;
-        }
+        .stat-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
         .stat-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
         .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
-
         .progress-summary-card { padding: 14px 16px; margin-bottom: 14px; }
         .card { padding: 16px; margin-bottom: 14px; }
-
         .progress-top-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; }
         .progress-bars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
         .progress-track { height: 8px; border-radius: 999px; background: var(--bg-card-alt); overflow: hidden; display: flex; margin-top: 5px; }
@@ -294,52 +115,19 @@
 
         .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
         .card-title { margin: 0; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
-
         .calendar-header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
         .cal-nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .cal-nav-group-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
         .calendar-month-title { font-weight: 700; text-transform: capitalize; min-width: 118px; text-align: center; }
-
         .selected-day-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; margin-bottom: 10px; }
-        .selected-day-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: var(--primary-light);
-            color: var(--primary);
-            font-weight: 600;
-        }
+        .selected-day-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
         .selected-day-badge.holiday { background: rgba(255, 59, 48, 0.14); color: var(--danger); }
 
         .calendar-carousel-shell { display: flex; align-items: center; gap: 6px; }
-        .carousel-arrow-btn {
-            width: 32px;
-            height: 58px;
-            border-radius: 10px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            cursor: pointer;
-            flex-shrink: 0;
-        }
+        .carousel-arrow-btn { width: 32px; height: 58px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); cursor: pointer; flex-shrink: 0; }
         .calendar-carousel { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; flex: 1; }
         .calendar-carousel::-webkit-scrollbar { display: none; }
-
-        .date-item {
-            min-width: 54px;
-            padding: 8px 6px;
-            border-radius: 12px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
+        .date-item { min-width: 54px; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card-alt); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex-shrink: 0; }
         .date-item.is-holiday .day-number { color: var(--danger); }
         .date-item.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .date-item.active .day-number { color: #fff; }
@@ -351,410 +139,102 @@
         .day-dot.unpaid { background: var(--warning); }
 
         .shift-presets-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
-        .preset-chip {
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            border-radius: 999px;
-            padding: 5px 10px;
-            font-size: 0.76rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .registo-form-grid, .settings-grid, .export-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
+        .preset-chip { border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); border-radius: 999px; padding: 5px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+        .registo-form-grid, .settings-grid, .export-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .col-span-2 { grid-column: span 2; }
         .col-span-3 { grid-column: 1 / -1; }
-
         .field-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
-        input, select, textarea {
-            width: 100%;
-            min-height: 40px;
-            padding: 8px 10px;
-            border-radius: 10px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            font-size: 0.9rem;
-            font-family: inherit;
-        }
+        input, select, textarea { width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-size: 0.9rem; font-family: inherit; }
         textarea { min-height: 72px; resize: vertical; }
-
-        .toggle-pill-btn {
-            width: 100%;
-            min-height: 40px;
-            border-radius: 10px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            cursor: pointer;
-        }
+        .toggle-pill-btn { width: 100%; min-height: 40px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
         .toggle-pill-btn.is-paid { background: rgba(52, 199, 89, 0.16); border-color: rgba(52, 199, 89, 0.4); color: var(--secondary); }
         .toggle-pill-btn.is-active-bonus { background: rgba(255, 149, 0, 0.16); border-color: rgba(255, 149, 0, 0.4); color: var(--warning); }
 
-        .surcharge-preview-box {
-            display: none;
-            margin-top: 10px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            background: var(--bg-card-alt);
-            border: 1px solid var(--border-light);
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
+        .surcharge-preview-box { display: none; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg-card-alt); border: 1px solid var(--border-light); justify-content: space-between; align-items: center; gap: 8px; }
         .surcharge-preview-box.visible { display: flex; }
-        .surcharge-tag-pill {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: rgba(255, 149, 0, 0.16);
-            color: var(--warning);
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
+        .surcharge-tag-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255, 149, 0, 0.16); color: var(--warning); font-size: 0.75rem; font-weight: 700; }
         .surcharge-extra-val { font-weight: 700; color: var(--warning); font-size: 0.88rem; }
+        .form-live-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light); }
 
-        .form-live-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border-light);
-        }
-
-        .btn {
-            min-height: 38px;
-            padding: 0 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 0.86rem;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            cursor: pointer;
-        }
+        .btn { min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; font-size: 0.86rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
         .btn-sm { min-height: 32px; padding: 0 10px; font-size: 0.8rem; }
         .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
         .btn-secondary { background: var(--secondary); border-color: var(--secondary); color: #fff; }
         .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 
-        .conn-test-box {
-            margin-top: 12px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            font-size: 0.84rem;
-            line-height: 1.45;
-        }
+        .conn-test-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card-alt); font-size: 0.84rem; line-height: 1.45; }
         .conn-test-box.ok { border-color: rgba(52, 199, 89, 0.45); color: var(--secondary); }
         .conn-test-box.warn { border-color: rgba(255, 149, 0, 0.45); color: var(--warning); }
         .conn-test-box.err { border-color: rgba(255, 59, 48, 0.45); color: var(--danger); }
 
         .mobile-form-toggle-header, .mobile-filters-toggle-header { display: none; }
-        .filter-active-badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: var(--primary-light);
-            color: var(--primary);
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-
+        .filter-active-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--primary-light); color: var(--primary); font-size: 0.72rem; font-weight: 700; }
         .filters-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; }
-
-        .multi-period-panel {
-            display: none;
-            margin-top: 10px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: var(--bg-card-alt);
-            border: 1px solid var(--border-light);
-            flex-direction: column;
-            gap: 8px;
-        }
+        .multi-period-panel { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-card-alt); border: 1px solid var(--border-light); flex-direction: column; gap: 8px; }
         .multi-period-panel.open { display: flex; }
         .multi-period-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .multi-period-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); min-width: 54px; }
-        .period-chip-btn {
-            border: 1px solid var(--border-light);
-            background: var(--bg-card);
-            color: var(--text-main);
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 0.76rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
+        .period-chip-btn { border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-main); border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
         .period-chip-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-        .bulk-action-bar {
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: var(--primary-light);
-        }
+        .bulk-action-bar { display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--primary-light); }
         .bulk-action-bar.visible { display: flex; }
 
         .table-responsive { overflow-x: auto; margin-top: 12px; }
         .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-        .data-table th, .data-table td {
-            padding: 10px 8px;
-            border-bottom: 1px solid var(--border-light);
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .badge-pago {
-            border: none;
-            border-radius: 999px;
-            padding: 4px 9px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            cursor: pointer;
-        }
+        .data-table th, .data-table td { padding: 10px 8px; border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
+        .badge-pago { border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
         .badge-pago.pago { background: rgba(52, 199, 89, 0.16); color: var(--secondary); }
         .badge-pago.pendente { background: rgba(255, 149, 0, 0.16); color: var(--warning); }
-
         .action-btns { display: flex; gap: 6px; }
-        .icon-action-btn {
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            cursor: pointer;
-        }
+        .icon-action-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); cursor: pointer; }
         .icon-action-btn.delete-btn { color: var(--danger); }
-
         .mobile-cards-list { display: none; }
-        .pagination-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 12px;
-            font-size: 0.84rem;
-        }
-        .page-btn {
-            min-height: 32px;
-            padding: 0 10px;
-            border-radius: 8px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            cursor: pointer;
-        }
+        .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 0.84rem; }
+        .page-btn { min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); cursor: pointer; }
         .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
         .tax-accordion.collapsed .tax-accordion-body { display: none; }
-
         .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
         .chart-box { height: 260px; position: relative; }
         .export-checks { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 12px 0; font-size: 0.85rem; }
 
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.45);
-            z-index: 900;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 900; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.show { display: flex; }
-        .modal-box {
-            width: 100%;
-            max-width: 440px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-light);
-            border-radius: 18px;
-            padding: 18px;
-            box-shadow: var(--shadow-card);
-        }
-
-        #global-loader {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.25);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
+        .modal-box { width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-card); }
+        #global-loader { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.25); z-index: 1000; align-items: center; justify-content: center; }
         #global-loader.active { display: flex; }
-        .spinner {
-            width: 38px;
-            height: 38px;
-            border: 4px solid rgba(255, 255, 255, 0.35);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
+        .spinner { width: 38px; height: 38px; border: 4px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
-
-        #toast-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 1100;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .toast {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 10px 14px;
-            box-shadow: var(--shadow-card);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.86rem;
-        }
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1100; display: flex; flex-direction: column; gap: 8px; }
+        .toast { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 8px; font-size: 0.86rem; }
 
         @media (max-width: 860px) {
             .sidebar, .desktop-topbar { display: none; }
             .main-workspace { padding: 0 12px 86px; }
-            .offline-banner.show {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                padding: 8px 12px;
-                font-size: 0.78rem;
-                background: var(--warning);
-                color: #111;
-                border-radius: 10px;
-                margin-top: 8px;
-            }
-            .mobile-top-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                position: sticky;
-                top: 0;
-                z-index: 50;
-                padding: 12px 2px;
-                background: var(--bg-app);
-            }
+            .offline-banner.show { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.78rem; background: var(--warning); color: #111; border-radius: 10px; margin-top: 8px; }
+            .mobile-top-header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; padding: 12px 2px; background: var(--bg-app); }
             .mobile-top-header.is-scrolled { border-bottom: 1px solid var(--border-light); }
             .mobile-header-title { margin: 0; font-size: 1.25rem; }
-            .mobile-sync-pill {
-                border: 1px solid var(--border-light);
-                background: var(--bg-card);
-                color: var(--text-main);
-                border-radius: 999px;
-                padding: 6px 12px;
-                font-size: 0.78rem;
-                font-weight: 600;
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-            }
+            .mobile-sync-pill { border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-main); border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
             .mobile-sync-pill.synced { color: var(--secondary); border-color: rgba(52, 199, 89, 0.35); }
             .mobile-sync-pill.error { color: var(--danger); border-color: rgba(255, 59, 48, 0.35); }
-
-            .ptr-indicator {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                height: 0;
-                overflow: hidden;
-                font-size: 0.8rem;
-                color: var(--text-muted);
-            }
-
+            .ptr-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; height: 0; overflow: hidden; font-size: 0.8rem; color: var(--text-muted); }
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
             .registo-form-grid, .settings-grid, .export-grid, .filters-bar { grid-template-columns: 1fr; }
             .col-span-2, .col-span-3 { grid-column: span 1; }
-
             .desktop-card-header { display: none; }
-            .mobile-form-toggle-header, .mobile-filters-toggle-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                cursor: pointer;
-            }
-            #registo-form-card.mobile-collapsed .registo-form-body,
-            #filters-card.mobile-collapsed .filters-body { display: none; }
-
+            .mobile-form-toggle-header, .mobile-filters-toggle-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+            #registo-form-card.mobile-collapsed .registo-form-body, #filters-card.mobile-collapsed .filters-body { display: none; }
             .table-responsive { display: none; }
             .mobile-cards-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-
             .swipe-card-wrapper { position: relative; overflow: hidden; border-radius: 14px; }
-            .swipe-bg-left, .swipe-bg-right {
-                position: absolute;
-                inset: 0;
-                display: flex;
-                align-items: center;
-                padding: 0 16px;
-                color: #fff;
-                font-weight: 700;
-                font-size: 0.82rem;
-                gap: 6px;
-            }
+            .swipe-bg-left, .swipe-bg-right { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 16px; color: #fff; font-weight: 700; font-size: 0.82rem; gap: 6px; }
             .swipe-bg-left { background: var(--secondary); justify-content: flex-start; opacity: 0; }
             .swipe-bg-left.is-unpay { background: var(--warning); }
             .swipe-bg-right { background: transparent; justify-content: flex-end; gap: 6px; padding: 0 6px; }
-            .swipe-action-btn {
-                border: none;
-                border-radius: 10px;
-                padding: 0 12px;
-                height: 60px;
-                color: #fff;
-                font-weight: 700;
-                display: inline-flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 3px;
-                font-size: 0.72rem;
-            }
+            .swipe-action-btn { border: none; border-radius: 10px; padding: 0 12px; height: 60px; color: #fff; font-weight: 700; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.72rem; }
             .swipe-action-btn.edit { background: var(--primary); }
             .swipe-action-btn.del { background: var(--danger); }
-
-            .m-reg-card {
-                position: relative;
-                background: var(--bg-card);
-                border: 1px solid var(--border-light);
-                border-radius: 14px;
-                padding: 12px;
-                transition: transform 0.18s ease;
-            }
+            .m-reg-card { position: relative; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; padding: 12px; transition: transform 0.18s ease; }
             .m-reg-card.dragging { transition: none; }
             .m-reg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
             .m-reg-client { font-weight: 700; font-size: 0.94rem; }
@@ -762,86 +242,22 @@
             .m-reg-total { font-weight: 700; font-size: 0.96rem; white-space: nowrap; }
             .m-reg-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
             .m-reg-chips { display: flex; gap: 5px; flex-wrap: wrap; }
-            .m-chip {
-                font-size: 0.72rem;
-                padding: 2px 7px;
-                border-radius: 999px;
-                background: var(--bg-card-alt);
-                border: 1px solid var(--border-light);
-            }
+            .m-chip { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: var(--bg-card-alt); border: 1px solid var(--border-light); }
             .m-chip.hours { color: var(--primary); font-weight: 600; }
             .m-chip.bonus { color: var(--warning); font-weight: 600; }
-
             .m-reg-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-            .m-action-btn {
-                width: 30px;
-                height: 30px;
-                border-radius: 8px;
-                border: 1px solid var(--border-light);
-                background: var(--bg-card-alt);
-                color: var(--text-main);
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.76rem;
-                cursor: pointer;
-            }
-            .m-action-btn:active { transform: scale(0.94); }
-            .m-action-btn.delete-btn {
-                color: var(--danger);
-                border-color: rgba(255, 59, 48, 0.25);
-                background: rgba(255, 59, 48, 0.08);
-            }
-
-            .mobile-fab {
-                display: flex;
-                position: fixed;
-                right: 16px;
-                bottom: 72px;
-                width: 52px;
-                height: 52px;
-                border-radius: 50%;
-                border: none;
-                background: var(--primary);
-                color: #fff;
-                font-size: 1.2rem;
-                align-items: center;
-                justify-content: center;
-                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-                z-index: 60;
-            }
+            .m-action-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; cursor: pointer; }
+            .m-action-btn.delete-btn { color: var(--danger); border-color: rgba(255, 59, 48, 0.25); background: rgba(255, 59, 48, 0.08); }
+            .mobile-fab { display: flex; position: fixed; right: 16px; bottom: 72px; width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 1.2rem; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); z-index: 60; }
             .mobile-fab.hidden-fab { display: none; }
-
-            .mobile-bottom-nav {
-                display: grid;
-                grid-template-columns: repeat(6, 1fr);
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: var(--bg-card);
-                border-top: 1px solid var(--border-light);
-                padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-                z-index: 60;
-            }
-            .m-tab-btn {
-                border: none;
-                background: transparent;
-                color: var(--text-muted);
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 2px;
-                font-size: 0.65rem;
-                padding: 4px 2px;
-            }
+            .mobile-bottom-nav { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg-card); border-top: 1px solid var(--border-light); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 60; }
+            .m-tab-btn { border: none; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.65rem; padding: 4px 2px; }
             .m-tab-btn.active { color: var(--primary); font-weight: 700; }
             #toast-container { bottom: 78px; right: 12px; left: 12px; }
         }
     </style>
 </head>
 <body class="tema-macos">
-    <!-- ECRÃ DE LOGIN PIN -->
     <div id="login-screen">
         <div class="login-card">
             <div class="login-icon-badge"><i class="fa-solid fa-clock"></i></div>
@@ -880,7 +296,6 @@
         </div>
     </div>
 
-    <!-- APLICAÇÃO PRINCIPAL -->
     <div id="app-content">
         <aside class="sidebar">
             <div>
@@ -935,7 +350,6 @@
                 </div>
             </div>
 
-            <!-- SECÇÃO 1: REGISTOS -->
             <section id="sec-registos" class="section-container active">
                 <div class="stats-grid">
                     <div class="stat-card"><div class="stat-icon" style="background:rgba(175,82,222,0.15);color:#AF52DE;"><i class="fa-solid fa-calendar-day"></i></div><div><div class="stat-label">Total Dias</div><div class="stat-value" id="stat-total-dias">0 dias</div></div></div>
@@ -958,14 +372,14 @@
 
                 <div class="card">
                     <div class="calendar-header-bar">
-                        <div class="cal-nav-group"><span class="cal-nav-group-label">Mês</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(-1)" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><span class="calendar-month-title" id="calendar-month-label">Mês Ano</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(1)" title="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
-                        <div class="cal-nav-group"><span class="cal-nav-group-label">Dia</span><button type="button" class="btn btn-sm" onclick="changeSelectedDay(-1)" title="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="btn btn-sm" onclick="goToTodayCalendar()" title="Ir para hoje"><i class="fa-solid fa-calendar-day"></i><span>Hoje</span></button><button type="button" class="btn btn-sm" onclick="changeSelectedDay(1)" title="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
+                        <div class="cal-nav-group"><span class="cal-nav-group-label">Mês</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button><span class="calendar-month-title" id="calendar-month-label">Mês Ano</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
+                        <div class="cal-nav-group"><span class="cal-nav-group-label">Dia</span><button type="button" class="btn btn-sm" onclick="changeSelectedDay(-1)"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="btn btn-sm" onclick="goToTodayCalendar()"><i class="fa-solid fa-calendar-day"></i><span>Hoje</span></button><button type="button" class="btn btn-sm" onclick="changeSelectedDay(1)"><i class="fa-solid fa-chevron-right"></i></button></div>
                     </div>
                     <div class="selected-day-bar"><span class="selected-day-badge" id="selected-day-badge">Hoje</span><span id="selected-day-metrics" style="color:var(--text-muted);">0 turnos · 0h · 0,00 €</span></div>
                     <div class="calendar-carousel-shell">
-                        <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(-1)" title="Dia anterior" aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(-1)"><i class="fa-solid fa-chevron-left"></i></button>
                         <div class="calendar-carousel" id="calendar-carousel"></div>
-                        <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(1)" title="Dia seguinte" aria-label="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(1)"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                 </div>
 
@@ -1043,7 +457,6 @@
                 </div>
             </section>
 
-            <!-- SECÇÃO 2: FINANÇAS -->
             <section id="sec-financas" class="section-container">
                 <div class="fin-grid">
                     <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="stat-label">Receita (Base)</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div></div>
@@ -1082,7 +495,6 @@
                 </div>
             </section>
 
-            <!-- SECÇÃO 3: AGENDA -->
             <section id="sec-agenda" class="section-container">
                 <div class="card">
                     <div class="calendar-header-bar">
@@ -1094,7 +506,6 @@
                 <div class="card"><div class="card-header"><h2 class="card-title" id="agenda-selected-day-label">Eventos do Dia</h2></div><div id="agenda-day-events-list" style="display:flex;flex-direction:column;gap:8px;"></div></div>
             </section>
 
-            <!-- SECÇÃO 4: ESTATÍSTICAS -->
             <section id="sec-estatisticas" class="section-container">
                 <div class="charts-grid">
                     <div class="card"><div class="card-header"><h2 class="card-title">Horas por Mês</h2></div><div class="chart-box"><canvas id="chart-horas-mes"></canvas></div></div>
@@ -1104,7 +515,6 @@
                 </div>
             </section>
 
-            <!-- SECÇÃO 5: EXPORTAR -->
             <section id="sec-exportar" class="section-container">
                 <div class="card">
                     <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF Personalizado</h2></div>
@@ -1131,7 +541,6 @@
                 </div>
             </section>
 
-            <!-- SECÇÃO 6: CONFIGURAÇÕES -->
             <section id="sec-configuracoes" class="section-container">
                 <div class="card">
                     <div class="card-header">
@@ -1186,44 +595,20 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title"><i class="fa-solid fa-building-user" style="color:var(--primary);"></i> Tarifas Guardadas por Cliente</h2>
-                        <button type="button" class="btn btn-sm" onclick="clearOrphanClienteRatesManual()">
-                            <i class="fa-solid fa-broom"></i> Limpar órfãs
-                        </button>
+                        <button type="button" class="btn btn-sm" onclick="clearOrphanClienteRatesManual()"><i class="fa-solid fa-broom"></i> Limpar órfãs</button>
                     </div>
                     <div class="registo-form-grid" style="margin-bottom:12px;">
-                        <div class="col-span-2">
-                            <label class="field-label" for="cfg-rate-cliente">Cliente / Local</label>
-                            <input type="text" id="cfg-rate-cliente" list="clientes-datalist" placeholder="Ex.: Hospital, Clínica..." />
-                        </div>
-                        <div>
-                            <label class="field-label" for="cfg-rate-valor">Valor / Hora (€)</label>
-                            <input type="number" id="cfg-rate-valor" step="0.01" min="0" placeholder="0.00" />
-                        </div>
+                        <div class="col-span-2"><label class="field-label" for="cfg-rate-cliente">Cliente / Local</label><input type="text" id="cfg-rate-cliente" list="clientes-datalist" placeholder="Ex.: Hospital, Clínica..." /></div>
+                        <div><label class="field-label" for="cfg-rate-valor">Valor / Hora (€)</label><input type="number" id="cfg-rate-valor" step="0.01" min="0" placeholder="0.00" /></div>
                     </div>
-                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="saveClienteRateFromConfig()">
-                            <i class="fa-solid fa-plus"></i> Guardar Tarifa
-                        </button>
-                    </div>
-                    <div class="table-responsive" style="display:block;margin-top:0;">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Cliente</th>
-                                    <th>Valor / Hora</th>
-                                    <th style="text-align:right;">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="cliente-rates-tbody"></tbody>
-                        </table>
-                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;"><button type="button" class="btn btn-primary btn-sm" onclick="saveClienteRateFromConfig()"><i class="fa-solid fa-plus"></i> Guardar Tarifa</button></div>
+                    <div class="table-responsive" style="display:block;margin-top:0;"><table class="data-table"><thead><tr><th>Cliente</th><th>Valor / Hora</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="cliente-rates-tbody"></tbody></table></div>
                 </div>
             </section>
         </div>
 
-        <button type="button" class="mobile-fab" id="mobile-fab" onclick="focusNewRegisto()" title="Novo Registo" aria-label="Novo Registo"><i class="fa-solid fa-plus"></i></button>
-
-        <nav class="mobile-bottom-nav" aria-label="Navegação principal">
+        <button type="button" class="mobile-fab" id="mobile-fab" onclick="focusNewRegisto()"><i class="fa-solid fa-plus"></i></button>
+        <nav class="mobile-bottom-nav">
             <button type="button" class="m-tab-btn active" data-tab="registos" onclick="switchTab('registos')"><i class="fa-solid fa-calendar-check"></i><span>Registos</span></button>
             <button type="button" class="m-tab-btn" data-tab="financas" onclick="switchTab('financas')"><i class="fa-solid fa-wallet"></i><span>Finanças</span></button>
             <button type="button" class="m-tab-btn" data-tab="agenda" onclick="switchTab('agenda')"><i class="fa-solid fa-calendar-days"></i><span>Agenda</span></button>
@@ -1293,15 +678,7 @@
             bonuses: JSON.parse(JSON.stringify(DEFAULT_BONUSES))
         };
 
-        let appData = {
-            registos: [],
-            despesas: [],
-            agenda: [],
-            settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
-            syncQueue: [],
-            lastSync: null
-        };
-
+        let appData = { registos: [], despesas: [], agenda: [], settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), syncQueue: [], lastSync: null };
         let currentTab = 'registos';
         let currentPage = 1;
         let selectedRegistoIds = new Set();
@@ -1318,67 +695,28 @@
         let syncTimer = null;
         let isSyncing = false;
 
-        function escapeHTML(val) {
-            return String(val ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function getTodayISO() {
-            const now = new Date();
-            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        }
-
-        function formatCurrency(val) {
-            return (Number(val) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-        }
-
-        function formatHoursLabel(h) {
-            return (Number(h) || 0).toFixed(2).replace('.', ',') + 'h';
-        }
-
-        function parseBoolFlag(val) {
-            if (typeof val === 'boolean') return val;
-            if (typeof val === 'number') return val !== 0;
-            const s = String(val ?? '').trim().toLowerCase();
-            return ['true', '1', 'sim', 'yes', 'recebido', 'pago'].includes(s);
-        }
-
-        function triggerHaptic(ms = 12) {
-            try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
-        }
+        function escapeHTML(val) { return String(val ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function getTodayISO() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
+        function formatCurrency(val) { return (Number(val) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+        function formatHoursLabel(h) { return (Number(h) || 0).toFixed(2).replace('.', ',') + 'h'; }
+        function parseBoolFlag(val) { if (typeof val === 'boolean') return val; if (typeof val === 'number') return val !== 0; return ['true', '1', 'sim', 'yes', 'recebido', 'pago'].includes(String(val ?? '').trim().toLowerCase()); }
+        function triggerHaptic(ms = 12) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} }
 
         function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            const icons = {
-                success: '<i class="fa-solid fa-circle-check" style="color:var(--secondary);"></i>',
-                error: '<i class="fa-solid fa-circle-exclamation" style="color:var(--danger);"></i>',
-                warning: '<i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i>',
-                info: '<i class="fa-solid fa-circle-info" style="color:var(--primary);"></i>'
-            };
-            toast.innerHTML = `${icons[type] || icons.info}<span>${escapeHTML(msg)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.2s ease';
-                setTimeout(() => toast.remove(), 220);
-            }, 2800);
+            const c = document.getElementById('toast-container'); if (!c) return;
+            const t = document.createElement('div'); t.className = 'toast';
+            const icons = { success: '<i class="fa-solid fa-circle-check" style="color:var(--secondary);"></i>', error: '<i class="fa-solid fa-circle-exclamation" style="color:var(--danger);"></i>', warning: '<i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i>', info: '<i class="fa-solid fa-circle-info" style="color:var(--primary);"></i>' };
+            t.innerHTML = `${icons[type] || icons.info}<span>${escapeHTML(msg)}</span>`;
+            c.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.2s ease'; setTimeout(() => t.remove(), 220); }, 2800);
         }
 
         function showCustomConfirm(title, message, onConfirm, okLabel = 'Confirmar', danger = false) {
             const modal = document.getElementById('custom-confirm-modal');
             document.getElementById('confirm-modal-title').textContent = title;
             document.getElementById('confirm-modal-msg').textContent = message;
-            const okBtn = document.getElementById('confirm-modal-ok');
-            const cancelBtn = document.getElementById('confirm-modal-cancel');
-            okBtn.textContent = okLabel;
-            okBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+            const okBtn = document.getElementById('confirm-modal-ok'), cancelBtn = document.getElementById('confirm-modal-cancel');
+            okBtn.textContent = okLabel; okBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
             const cleanup = () => { modal.classList.remove('show'); okBtn.onclick = null; cancelBtn.onclick = null; };
             cancelBtn.onclick = cleanup;
             okBtn.onclick = () => { cleanup(); if (typeof onConfirm === 'function') onConfirm(); };
@@ -1390,50 +728,33 @@
                 const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="${themeColor}"/><circle cx="64" cy="64" r="34" fill="none" stroke="#fff" stroke-width="8"/><path d="M64 42v24l16 10" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/></svg>`);
                 const iconUrl = `data:image/svg+xml,${svg}`;
                 document.getElementById('apple-touch-icon-link')?.setAttribute('href', iconUrl);
-                const manifest = {
-                    name: appName,
-                    short_name: appName,
-                    start_url: '.',
-                    display: 'standalone',
-                    background_color: themeColor,
-                    theme_color: themeColor,
-                    icons: [{ src: iconUrl, sizes: '128x128', type: 'image/svg+xml' }]
-                };
-                const manifestLink = document.getElementById('pwa-manifest-link');
-                if (manifestLink) {
-                    if (manifestLink.dataset.blobUrl) URL.revokeObjectURL(manifestLink.dataset.blobUrl);
-                    const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
-                    manifestLink.dataset.blobUrl = blobUrl;
-                    manifestLink.setAttribute('href', blobUrl);
-                }
+                const manifest = { name: appName, short_name: appName, start_url: '.', display: 'standalone', background_color: themeColor, theme_color: themeColor, icons: [{ src: iconUrl, sizes: '128x128', type: 'image/svg+xml' }] };
+                const ml = document.getElementById('pwa-manifest-link');
+                if (ml) { if (ml.dataset.blobUrl) URL.revokeObjectURL(ml.dataset.blobUrl); const u = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' })); ml.dataset.blobUrl = u; ml.setAttribute('href', u); }
             } catch (_) {}
         }
 
         function normalizeBonuses(raw) {
-            const b = raw && typeof raw === 'object' ? raw : {};
-            const n = b.noturno || {};
-            const f = b.fds || {};
-            const h = b.feriado || {};
+            const b = raw && typeof raw === 'object' ? raw : {}, n = b.noturno || {}, f = b.fds || {}, h = b.feriado || {};
             return {
-                noturno: { enabled: parseBoolFlag(n.enabled), pct: Number(n.pct ?? DEFAULT_BONUSES.noturno.pct) || 0, start: String(n.start || '20:00'), end: String(n.end || '07:00') },
-                fds: { enabled: parseBoolFlag(f.enabled), pct: Number(f.pct ?? DEFAULT_BONUSES.fds.pct) || 0, daysMode: String(f.daysMode || 'sab_dom') },
-                feriado: { enabled: parseBoolFlag(h.enabled), pct: Number(h.pct ?? DEFAULT_BONUSES.feriado.pct) || 0, extraDates: String(h.extraDates || '') }
+                noturno: { enabled: parseBoolFlag(n.enabled), pct: Number(n.pct ?? 25) || 0, start: String(n.start || '20:00'), end: String(n.end || '07:00') },
+                fds: { enabled: parseBoolFlag(f.enabled), pct: Number(f.pct ?? 50) || 0, daysMode: String(f.daysMode || 'sab_dom') },
+                feriado: { enabled: parseBoolFlag(h.enabled), pct: Number(h.pct ?? 100) || 0, extraDates: String(h.extraDates || '') }
             };
         }
 
         function normalizeSettings(raw) {
             const s = raw && typeof raw === 'object' ? raw : {};
             const pinRaw = String(s.pin || DEFAULT_PIN).trim();
-            const rawTema = String(s.temaVisual || DEFAULT_SETTINGS.temaVisual).trim();
+            const rawTema = String(s.temaVisual || 'tema-macos').trim();
             const temaVisual = rawTema.startsWith('tema-') ? rawTema : ('tema-' + rawTema);
-            const pageSizeVal = Number(s.pageSize ?? DEFAULT_SETTINGS.pageSize);
+            const ps = Number(s.pageSize ?? 10);
             return {
-                ...DEFAULT_SETTINGS,
-                ...s,
-                appName: String(s.appName || DEFAULT_SETTINGS.appName).trim() || DEFAULT_SETTINGS.appName,
+                ...DEFAULT_SETTINGS, ...s,
+                appName: String(s.appName || 'Gestão de Horas').trim() || 'Gestão de Horas',
                 defaultRate: Number(s.defaultRate) || 0,
                 monthlyGoal: Number(s.monthlyGoal) > 0 ? Number(s.monthlyGoal) : 160,
-                pageSize: [10, 20, 50, 100].includes(pageSizeVal) ? pageSizeVal : 10,
+                pageSize: [10, 20, 50, 100].includes(ps) ? ps : 10,
                 themeMode: ['auto', 'light', 'dark'].includes(s.themeMode) ? s.themeMode : 'auto',
                 temaVisual: ['tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante'].includes(temaVisual) ? temaVisual : 'tema-macos',
                 pin: /^\d{4}$/.test(pinRaw) ? pinRaw : DEFAULT_PIN,
@@ -1441,26 +762,21 @@
                 apiToken: String(s.apiToken || '').trim(),
                 irsRate: Number(s.irsRate) || 0,
                 ssRate: Number(s.ssRate) || 0,
-                clienteRates: (s.clienteRates && typeof s.clienteRates === 'object') ? { ...s.clienteRates } : {},
+                clienteRates: (s.clienteRates && typeof s.clienteRates === 'object' && !Array.isArray(s.clienteRates)) ? { ...s.clienteRates } : {},
                 bonuses: normalizeBonuses(s.bonuses)
             };
         }
 
-        function saveToLocalStorage() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
-            updateSyncUI();
-        }
-
+        function saveToLocalStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {} updateSyncUI(); }
         function loadFromLocalStorage() {
             try {
-                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-                if (!parsed) return;
-                appData.registos = Array.isArray(parsed.registos) ? parsed.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) })) : [];
-                appData.despesas = Array.isArray(parsed.despesas) ? parsed.despesas : [];
-                appData.agenda = Array.isArray(parsed.agenda) ? parsed.agenda : [];
-                appData.settings = normalizeSettings(parsed.settings);
-                appData.syncQueue = Array.isArray(parsed.syncQueue) ? parsed.syncQueue : [];
-                appData.lastSync = parsed.lastSync || null;
+                const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (!p) return;
+                appData.registos = Array.isArray(p.registos) ? p.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) })) : [];
+                appData.despesas = Array.isArray(p.despesas) ? p.despesas : [];
+                appData.agenda = Array.isArray(p.agenda) ? p.agenda : [];
+                appData.settings = normalizeSettings(p.settings);
+                appData.syncQueue = Array.isArray(p.syncQueue) ? p.syncQueue : [];
+                appData.lastSync = p.lastSync || null;
             } catch (_) {}
         }
 
@@ -1470,21 +786,14 @@
             document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
             document.body.classList.remove('tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante');
             document.body.classList.add(appData.settings.temaVisual || 'tema-macos');
-            const name = appData.settings.appName || 'Gestão de Horas';
-            const themeColor = isDark ? '#000000' : '#F2F2F7';
-            document.title = name;
-            document.getElementById('app-title').textContent = name;
-            document.getElementById('sidebar-app-title').textContent = name;
-            document.getElementById('login-app-title').textContent = name;
-            document.getElementById('meta-apple-title').setAttribute('content', name);
-            document.getElementById('meta-theme-color').setAttribute('content', themeColor);
-            setupPwaMeta(name, themeColor);
+            const name = appData.settings.appName || 'Gestão de Horas', tc = isDark ? '#000000' : '#F2F2F7';
+            document.title = name; document.getElementById('app-title').textContent = name; document.getElementById('sidebar-app-title').textContent = name; document.getElementById('login-app-title').textContent = name;
+            document.getElementById('meta-apple-title').setAttribute('content', name); document.getElementById('meta-theme-color').setAttribute('content', tc);
+            setupPwaMeta(name, tc);
             if (currentTab === 'estatisticas') renderCharts();
         }
-
         function applyThemePreview() {
-            const mode = document.getElementById('cfg-theme-mode').value;
-            const visual = document.getElementById('cfg-tema-visual').value;
+            const mode = document.getElementById('cfg-theme-mode').value, visual = document.getElementById('cfg-tema-visual').value;
             const isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
             document.body.classList.remove('tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante');
@@ -1494,19 +803,10 @@
         function pressPin(d) { if (pinBuffer.length < 4) { pinBuffer += d; triggerHaptic(10); updatePinDots(); if (pinBuffer.length === 4) setTimeout(submitPin, 120); } }
         function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); triggerHaptic(10); updatePinDots(); }
         function clearPin() { pinBuffer = ''; triggerHaptic(10); updatePinDots(); }
-        function updatePinDots() {
-            for (let i = 0; i < 4; i++) document.getElementById(`dot-${i}`)?.classList.toggle('filled', i < pinBuffer.length);
-            document.getElementById('btn-login').disabled = pinBuffer.length !== 4;
-        }
+        function updatePinDots() { for (let i = 0; i < 4; i++) document.getElementById(`dot-${i}`)?.classList.toggle('filled', i < pinBuffer.length); document.getElementById('btn-login').disabled = pinBuffer.length !== 4; }
         function submitPin() {
-            if (pinBuffer === String(appData.settings.pin || DEFAULT_PIN)) {
-                sessionStorage.setItem('gh_auth_ok', '1');
-                document.getElementById('login-screen').style.display = 'none';
-                document.getElementById('app-content').style.display = 'flex';
-                pinBuffer = ''; updatePinDots(); initAppAfterAuth();
-            } else {
-                showToast('PIN incorreto', 'error'); clearPin();
-            }
+            if (pinBuffer === String(appData.settings.pin || DEFAULT_PIN)) { sessionStorage.setItem('gh_auth_ok', '1'); document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; pinBuffer = ''; updatePinDots(); initAppAfterAuth(); }
+            else { showToast('PIN incorreto', 'error'); clearPin(); }
         }
         function logout() { sessionStorage.removeItem('gh_auth_ok'); document.getElementById('app-content').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex'; clearPin(); }
         function toggleLoginUrlBox() { document.getElementById('login-url-box').classList.toggle('open'); document.getElementById('login-script-url').value = appData.settings.scriptUrl || ''; }
@@ -1529,17 +829,14 @@
 
         function calculateDurationHours(inicio, fim) {
             if (!inicio || !fim) return 0;
-            const [h1, m1] = inicio.split(':').map(Number);
-            const [h2, m2] = fim.split(':').map(Number);
-            let s = h1 * 60 + m1, e = h2 * 60 + m2;
-            if (e <= s) e += 1440;
+            const [h1, m1] = inicio.split(':').map(Number), [h2, m2] = fim.split(':').map(Number);
+            let s = h1 * 60 + m1, e = h2 * 60 + m2; if (e <= s) e += 1440;
             return Math.max(0, (e - s) / 60);
         }
 
         function isPortugalHoliday(dateISO) {
             if (!dateISO || !/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return false;
-            const [yStr, mStr, dStr] = dateISO.split('-');
-            const year = Number(yStr);
+            const [yStr, mStr, dStr] = dateISO.split('-'), year = Number(yStr);
             if (new Set(['01-01','04-25','05-01','06-10','08-15','10-05','11-01','12-01','12-08','12-25']).has(`${mStr}-${dStr}`)) return true;
             const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
             const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
@@ -1551,89 +848,46 @@
         }
 
         function computeShiftBreakdown(reg) {
-            const hours = calculateDurationHours(reg.inicio, reg.fim);
-            const rate = Number(reg.valorHora) || 0;
-            const baseAmount = hours * rate;
-            const bonuses = normalizeBonuses(appData.settings.bonuses);
+            const hours = calculateDurationHours(reg.inicio, reg.fim), rate = Number(reg.valorHora) || 0, baseAmount = hours * rate, bonuses = normalizeBonuses(appData.settings.bonuses);
             if (parseBoolFlag(reg.bonusManualEnabled) && (Number(reg.bonusManualPct) || 0) > 0) {
-                const pct = Number(reg.bonusManualPct) || 0;
-                const extraAmount = baseAmount * (pct / 100);
-                return { hours, rate, baseAmount, extraAmount, totalAmount: baseAmount + extraAmount, tags: [`Manual +${pct}%`] };
+                const pct = Number(reg.bonusManualPct) || 0, extra = baseAmount * (pct / 100);
+                return { hours, rate, baseAmount, extraAmount: extra, totalAmount: baseAmount + extra, tags: [`Manual +${pct}%`] };
             }
-            let pctSum = 0;
-            const tags = [];
+            let pctSum = 0; const tags = [];
             if (reg.data && /^\d{4}-\d{2}-\d{2}$/.test(reg.data)) {
                 const dow = new Date(reg.data + 'T12:00:00').getDay();
                 if (bonuses.fds.enabled && bonuses.fds.pct > 0) {
-                    const m = bonuses.fds.daysMode;
-                    const [sh] = String(reg.inicio || '00:00').split(':').map(Number);
-                    const matchesSexNoite = dow === 5 && sh >= 20;
-                    if ((m === 'sab_dom' && (dow === 0 || dow === 6)) || (m === 'dom_apenas' && dow === 0) || (m === 'sex_noite_dom' && (dow === 0 || dow === 6 || matchesSexNoite))) {
-                        pctSum += bonuses.fds.pct; tags.push(`FDS +${bonuses.fds.pct}%`);
-                    }
+                    const m = bonuses.fds.daysMode, [sh] = String(reg.inicio || '00:00').split(':').map(Number);
+                    if ((m === 'sab_dom' && (dow === 0 || dow === 6)) || (m === 'dom_apenas' && dow === 0) || (m === 'sex_noite_dom' && (dow === 0 || dow === 6 || (dow === 5 && sh >= 20)))) { pctSum += bonuses.fds.pct; tags.push(`FDS +${bonuses.fds.pct}%`); }
                 }
                 const extras = String(bonuses.feriado.extraDates || '').split(',').map((s) => s.trim()).filter(Boolean);
-                if (bonuses.feriado.enabled && bonuses.feriado.pct > 0 && (isPortugalHoliday(reg.data) || extras.includes(reg.data))) {
-                    pctSum += bonuses.feriado.pct; tags.push(`Feriado +${bonuses.feriado.pct}%`);
-                }
+                if (bonuses.feriado.enabled && bonuses.feriado.pct > 0 && (isPortugalHoliday(reg.data) || extras.includes(reg.data))) { pctSum += bonuses.feriado.pct; tags.push(`Feriado +${bonuses.feriado.pct}%`); }
             }
             if (bonuses.noturno.enabled && bonuses.noturno.pct > 0 && reg.inicio && reg.fim) {
-                const [sh, sm] = reg.inicio.split(':').map(Number);
-                const [eh, em] = reg.fim.split(':').map(Number);
-                const [nsh, nsm] = (bonuses.noturno.start || '20:00').split(':').map(Number);
-                const [neh, nem] = (bonuses.noturno.end || '07:00').split(':').map(Number);
+                const [sh, sm] = reg.inicio.split(':').map(Number), [eh, em] = reg.fim.split(':').map(Number);
+                const [nsh, nsm] = (bonuses.noturno.start || '20:00').split(':').map(Number), [neh, nem] = (bonuses.noturno.end || '07:00').split(':').map(Number);
                 const sMin = sh * 60 + sm; let eMin = eh * 60 + em; if (eMin <= sMin) eMin += 1440;
                 const nStart = nsh * 60 + nsm; let nEnd = neh * 60 + nem; if (nEnd <= nStart) nEnd += 1440;
                 const ov = (a1, a2, b1, b2) => Math.max(a1, b1) < Math.min(a2, b2);
-                if (ov(sMin, eMin, nStart, nEnd) || ov(sMin, eMin, nStart + 1440, nEnd + 1440) || ov(sMin, eMin, nStart - 1440, nEnd - 1440)) {
-                    pctSum += bonuses.noturno.pct; tags.push(`Noturno +${bonuses.noturno.pct}%`);
-                }
+                if (ov(sMin, eMin, nStart, nEnd) || ov(sMin, eMin, nStart + 1440, nEnd + 1440) || ov(sMin, eMin, nStart - 1440, nEnd - 1440)) { pctSum += bonuses.noturno.pct; tags.push(`Noturno +${bonuses.noturno.pct}%`); }
             }
-            const extraAmount = baseAmount * (pctSum / 100);
-            return { hours, rate, baseAmount, extraAmount, totalAmount: baseAmount + extraAmount, tags };
+            const extra = baseAmount * (pctSum / 100);
+            return { hours, rate, baseAmount, extraAmount: extra, totalAmount: baseAmount + extra, tags };
         }
-
         function getRegistoTotal(reg) { return computeShiftBreakdown(reg).totalAmount; }
 
-        function hasShiftOverlap(candidate, ignoreId = '') {
-            if (!candidate.data || !candidate.inicio || !candidate.fim) return false;
-            const toRange = (data, inicio, fim) => {
-                const [y, m, d] = data.split('-').map(Number);
-                const base = Date.UTC(y, m - 1, d);
-                const [sh, sm] = inicio.split(':').map(Number);
-                const [eh, em] = fim.split(':').map(Number);
-                const start = base + (sh * 60 + sm) * 60000;
-                let end = base + (eh * 60 + em) * 60000;
-                if (end <= start) end += 86400000;
-                return [start, end];
-            };
-            const [aStart, aEnd] = toRange(candidate.data, candidate.inicio, candidate.fim);
-            return appData.registos.some((r) => {
-                if (ignoreId && String(r.id) === String(ignoreId)) return false;
-                if (!r.data || !r.inicio || !r.fim) return false;
-                const [bStart, bEnd] = toRange(r.data, r.inicio, r.fim);
-                return Math.max(aStart, bStart) < Math.min(aEnd, bEnd);
-            });
-        }
-
         function renderCalendarCarousel() {
-            const labelEl = document.getElementById('calendar-month-label');
-            const carousel = document.getElementById('calendar-carousel');
+            const labelEl = document.getElementById('calendar-month-label'), carousel = document.getElementById('calendar-carousel');
             if (!labelEl || !carousel) return;
             const y = calendarYearMonth.getFullYear(), m = calendarYearMonth.getMonth();
             labelEl.textContent = new Date(y, m, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
-            const daysInMonth = new Date(y, m + 1, 0).getDate();
-            const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            const daysInMonth = new Date(y, m + 1, 0).getDate(), dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
             const byDate = new Map();
             appData.registos.forEach((r) => { if (!r.data) return; if (!byDate.has(r.data)) byDate.set(r.data, []); byDate.get(r.data).push(r); });
-            carousel.innerHTML = '';
-            let activeEl = null;
+            carousel.innerHTML = ''; let activeEl = null;
             for (let d = 1; d <= daysInMonth; d++) {
-                const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                const dow = new Date(y, m, d).getDay();
-                const dayRegs = byDate.get(iso) || [];
-                const item = document.createElement('div');
-                item.className = 'date-item';
+                const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, dow = new Date(y, m, d).getDay(), dayRegs = byDate.get(iso) || [];
+                const item = document.createElement('div'); item.className = 'date-item';
                 if (iso === selectedCalendarDate) { item.classList.add('active'); activeEl = item; }
                 if (isPortugalHoliday(iso) || dow === 0) item.classList.add('is-holiday');
                 item.innerHTML = `<span class="day-name">${dayNames[dow]}</span><span class="day-number">${d}</span><div class="day-dots">${dayRegs.some((x) => parseBoolFlag(x.pago)) ? '<span class="day-dot paid"></span>' : ''}${dayRegs.some((x) => !parseBoolFlag(x.pago)) ? '<span class="day-dot unpaid"></span>' : ''}</div>`;
@@ -1643,70 +897,41 @@
             if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             updateSelectedDaySummary();
         }
-
         function selectCalendarDate(iso, updateFormDate = false) {
-            selectedCalendarDate = iso;
-            const [y, m] = iso.split('-').map(Number);
-            calendarYearMonth = new Date(y, m - 1, 1);
+            selectedCalendarDate = iso; const [y, m] = iso.split('-').map(Number); calendarYearMonth = new Date(y, m - 1, 1);
             if (updateFormDate && !document.getElementById('reg-id').value) { document.getElementById('reg-data').value = iso; onRegistoFormChange(); }
             if (document.getElementById('filter-period').value === 'hoje') resetAndRenderRegistos();
             renderCalendarCarousel();
-            if (currentTab === 'financas' && document.getElementById('tax-base')?.value === 'mes') updateFinancas();
         }
-
         function changeCalendarMonth(delta) {
             calendarYearMonth = new Date(calendarYearMonth.getFullYear(), calendarYearMonth.getMonth() + delta, 1);
-            const y = calendarYearMonth.getFullYear(), m = calendarYearMonth.getMonth();
-            const d = Math.min(Number(selectedCalendarDate.split('-')[2] || 1), new Date(y, m + 1, 0).getDate());
+            const y = calendarYearMonth.getFullYear(), m = calendarYearMonth.getMonth(), d = Math.min(Number(selectedCalendarDate.split('-')[2] || 1), new Date(y, m + 1, 0).getDate());
             selectedCalendarDate = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
             renderCalendarCarousel();
             if (document.getElementById('filter-period').value === 'mes_selecionado') resetAndRenderRegistos();
-            if (currentTab === 'financas' && document.getElementById('tax-base')?.value === 'mes') updateFinancas();
         }
-
         function changeSelectedDay(delta) {
-            const [y, m, d] = selectedCalendarDate.split('-').map(Number);
-            const dt = new Date(y, m - 1, d + delta);
+            const [y, m, d] = selectedCalendarDate.split('-').map(Number), dt = new Date(y, m - 1, d + delta);
             selectCalendarDate(`${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`, true);
         }
-
         function goToTodayCalendar() { selectCalendarDate(getTodayISO(), true); }
-
         function updateSelectedDaySummary() {
-            const badge = document.getElementById('selected-day-badge');
-            const metrics = document.getElementById('selected-day-metrics');
+            const badge = document.getElementById('selected-day-badge'), metrics = document.getElementById('selected-day-metrics');
             if (!badge || !metrics) return;
-            const [y, m, d] = selectedCalendarDate.split('-').map(Number);
-            const hol = isPortugalHoliday(selectedCalendarDate);
+            const [y, m, d] = selectedCalendarDate.split('-').map(Number), hol = isPortugalHoliday(selectedCalendarDate);
             badge.classList.toggle('holiday', hol);
             badge.innerHTML = `<i class="fa-regular fa-calendar"></i> ${escapeHTML(new Date(y, m - 1, d).toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: 'short' }))}${hol ? ' · Feriado' : ''}`;
             const dayRegs = appData.registos.filter((r) => r.data === selectedCalendarDate);
             metrics.textContent = `${dayRegs.length} ${dayRegs.length === 1 ? 'turno' : 'turnos'} · ${formatHoursLabel(dayRegs.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0))} · ${formatCurrency(dayRegs.reduce((a, r) => a + getRegistoTotal(r), 0))}`;
         }
 
-        function setMobileRegistoFormExpanded(expanded) {
-            document.getElementById('registo-form-card')?.classList.toggle('mobile-collapsed', !expanded);
-            const ch = document.getElementById('mobile-form-chevron');
-            if (ch) ch.className = expanded ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
-        }
+        function setMobileRegistoFormExpanded(exp) { document.getElementById('registo-form-card')?.classList.toggle('mobile-collapsed', !exp); const ch = document.getElementById('mobile-form-chevron'); if (ch) ch.className = exp ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down'; }
         function toggleMobileRegistoForm() { setMobileRegistoFormExpanded(document.getElementById('registo-form-card').classList.contains('mobile-collapsed')); }
-        function toggleMobileFilters() {
-            const card = document.getElementById('filters-card');
-            const exp = card.classList.contains('mobile-collapsed');
-            card.classList.toggle('mobile-collapsed', !exp);
-            document.getElementById('mobile-filters-chevron').className = exp ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
-        }
+        function toggleMobileFilters() { const card = document.getElementById('filters-card'), exp = card.classList.contains('mobile-collapsed'); card.classList.toggle('mobile-collapsed', !exp); document.getElementById('mobile-filters-chevron').className = exp ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down'; }
         function updateMobileFiltersBadge() {
-            const badge = document.getElementById('mobile-filters-badge');
-            const sub = document.getElementById('mobile-filters-sub');
-            let n = 0;
-            if ((document.getElementById('filter-search')?.value || '').trim()) n++;
-            if (document.getElementById('filter-cliente')?.value !== 'todos') n++;
-            if (document.getElementById('filter-status')?.value !== 'todos') n++;
-            if (document.getElementById('filter-period')?.value !== 'todos') n++;
-            badge.style.display = n > 0 ? 'inline-flex' : 'none';
-            badge.textContent = `${n} ${n === 1 ? 'ativo' : 'ativos'}`;
-            sub.textContent = n > 0 ? 'Filtros aplicados — toque para ajustar' : 'Toque para pesquisar por cliente, estado ou data';
+            const badge = document.getElementById('mobile-filters-badge'), sub = document.getElementById('mobile-filters-sub');
+            let n = 0; if ((document.getElementById('filter-search')?.value || '').trim()) n++; if (document.getElementById('filter-cliente')?.value !== 'todos') n++; if (document.getElementById('filter-status')?.value !== 'todos') n++; if (document.getElementById('filter-period')?.value !== 'todos') n++;
+            badge.style.display = n > 0 ? 'inline-flex' : 'none'; badge.textContent = `${n} ${n === 1 ? 'ativo' : 'ativos'}`; sub.textContent = n > 0 ? 'Filtros aplicados — toque para ajustar' : 'Toque para pesquisar por cliente, estado ou data';
         }
         function focusNewRegisto() { switchTab('registos'); cancelEditRegisto(); setMobileRegistoFormExpanded(true); document.getElementById('registo-form-card')?.scrollIntoView({ behavior: 'smooth' }); }
         function applyShiftPreset(s, e) { document.getElementById('reg-inicio').value = s; document.getElementById('reg-fim').value = e; onRegistoFormChange(); }
@@ -1714,48 +939,24 @@
             if (!appData.registos.length) return showToast('Sem registos anteriores', 'warning');
             const last = [...appData.registos].sort((a, b) => String(b.data).localeCompare(String(a.data)) || String(b.fim).localeCompare(String(a.fim)))[0];
             if (last.cliente) document.getElementById('reg-cliente').value = last.cliente;
-            if (last.fim) {
-                document.getElementById('reg-inicio').value = last.fim;
-                const [h, m] = last.fim.split(':').map(Number);
-                const endMin = (h * 60 + m + 480) % 1440;
-                document.getElementById('reg-fim').value = `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
-            }
+            if (last.fim) { const [h, m] = last.fim.split(':').map(Number), em = (h * 60 + m + 480) % 1440; document.getElementById('reg-inicio').value = last.fim; document.getElementById('reg-fim').value = `${String(Math.floor(em / 60)).padStart(2, '0')}:${String(em % 60).padStart(2, '0')}`; }
             onClienteInputChange(); onRegistoFormChange();
         }
-        function addMinutesToEnd(mins) {
-            const [h, m] = (document.getElementById('reg-fim').value || '16:00').split(':').map(Number);
-            const t = (h * 60 + m + mins + 1440) % 1440;
-            document.getElementById('reg-fim').value = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-            onRegistoFormChange();
-        }
+        function addMinutesToEnd(mins) { const [h, m] = (document.getElementById('reg-fim').value || '16:00').split(':').map(Number), t = (h * 60 + m + mins + 1440) % 1440; document.getElementById('reg-fim').value = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; onRegistoFormChange(); }
         function togglePagoPill() { const cb = document.getElementById('reg-pago'); cb.checked = !cb.checked; syncPagoPillUI(); evaluateFormDirty(); }
         function syncPagoPillUI() { const p = document.getElementById('reg-pago').checked; document.getElementById('reg-pago-wrapper').classList.toggle('is-paid', p); document.getElementById('reg-pago-label').textContent = p ? 'Recebido' : 'Por receber'; }
         function toggleBonusManualPill() { const cb = document.getElementById('reg-bonus-manual'); cb.checked = !cb.checked; syncBonusManualUI(); onRegistoFormChange(); }
         function syncBonusManualUI() { const a = document.getElementById('reg-bonus-manual').checked; document.getElementById('reg-bonus-manual-wrapper').classList.toggle('is-active-bonus', a); document.getElementById('reg-bonus-manual-label').textContent = a ? 'Manual ativo' : 'Ativar manual'; document.getElementById('reg-bonus-pct-group').style.display = a ? 'block' : 'none'; }
         function onClienteInputChange() {
-            const cli = document.getElementById('reg-cliente').value.trim();
-            const rateInput = document.getElementById('reg-valor-hora');
+            const cli = document.getElementById('reg-cliente').value.trim(), rateInput = document.getElementById('reg-valor-hora');
             if (cli && appData.settings.clienteRates && appData.settings.clienteRates[cli] !== undefined) rateInput.value = Number(appData.settings.clienteRates[cli]) || 0;
             else if (!rateInput.value && appData.settings.defaultRate > 0) rateInput.value = appData.settings.defaultRate;
             onRegistoFormChange();
         }
         function onRegistoFormChange() {
-            const draft = {
-                data: document.getElementById('reg-data').value,
-                cliente: document.getElementById('reg-cliente').value.trim(),
-                inicio: document.getElementById('reg-inicio').value,
-                fim: document.getElementById('reg-fim').value,
-                valorHora: Number(document.getElementById('reg-valor-hora').value) || 0,
-                bonusManualEnabled: document.getElementById('reg-bonus-manual').checked,
-                bonusManualPct: Number(document.getElementById('reg-bonus-manual-pct').value) || 0
-            };
-            const bd = computeShiftBreakdown(draft);
-            const box = document.getElementById('surcharge-preview-box');
-            if (bd.extraAmount > 0 || bd.tags.length > 0) {
-                box.classList.add('visible');
-                document.getElementById('surcharge-preview-tags').innerHTML = bd.tags.map((t) => `<span class="surcharge-tag-pill">${escapeHTML(t)}</span>`).join(' ');
-                document.getElementById('surcharge-preview-total').innerHTML = `<span class="surcharge-extra-val">+${formatCurrency(bd.extraAmount)}</span>`;
-            } else { box.classList.remove('visible'); }
+            const draft = { data: document.getElementById('reg-data').value, cliente: document.getElementById('reg-cliente').value.trim(), inicio: document.getElementById('reg-inicio').value, fim: document.getElementById('reg-fim').value, valorHora: Number(document.getElementById('reg-valor-hora').value) || 0, bonusManualEnabled: document.getElementById('reg-bonus-manual').checked, bonusManualPct: Number(document.getElementById('reg-bonus-manual-pct').value) || 0 };
+            const bd = computeShiftBreakdown(draft), box = document.getElementById('surcharge-preview-box');
+            if (bd.extraAmount > 0 || bd.tags.length > 0) { box.classList.add('visible'); document.getElementById('surcharge-preview-tags').innerHTML = bd.tags.map((t) => `<span class="surcharge-tag-pill">${escapeHTML(t)}</span>`).join(' '); document.getElementById('surcharge-preview-total').innerHTML = `<span class="surcharge-extra-val">+${formatCurrency(bd.extraAmount)}</span>`; } else box.classList.remove('visible');
             document.getElementById('form-live-summary').textContent = `Duração: ${formatHoursLabel(bd.hours)} · Valor base: ${formatCurrency(bd.baseAmount)}`;
             document.getElementById('form-live-total').textContent = `Total: ${formatCurrency(bd.totalAmount)}`;
             evaluateFormDirty();
@@ -1763,119 +964,69 @@
         function getCurrentFormSnapshot() { return JSON.stringify({ id: document.getElementById('reg-id').value, data: document.getElementById('reg-data').value, cliente: document.getElementById('reg-cliente').value, inicio: document.getElementById('reg-inicio').value, fim: document.getElementById('reg-fim').value, valorHora: document.getElementById('reg-valor-hora').value, pago: document.getElementById('reg-pago').checked, bonusManualEnabled: document.getElementById('reg-bonus-manual').checked, bonusManualPct: document.getElementById('reg-bonus-manual-pct').value, notas: document.getElementById('reg-notas').value }); }
         function evaluateFormDirty() { formIsDirty = lastSavedRegistoSnapshot ? getCurrentFormSnapshot() !== lastSavedRegistoSnapshot : false; }
         function resetRegistoForm(keepDate = null) {
-            document.getElementById('reg-id').value = '';
-            document.getElementById('reg-data').value = keepDate || selectedCalendarDate || getTodayISO();
-            document.getElementById('reg-cliente').value = ''; document.getElementById('reg-inicio').value = ''; document.getElementById('reg-fim').value = '';
+            document.getElementById('reg-id').value = ''; document.getElementById('reg-data').value = keepDate || selectedCalendarDate || getTodayISO(); document.getElementById('reg-cliente').value = ''; document.getElementById('reg-inicio').value = ''; document.getElementById('reg-fim').value = '';
             document.getElementById('reg-valor-hora').value = appData.settings.defaultRate > 0 ? appData.settings.defaultRate : '';
             document.getElementById('reg-pago').checked = false; document.getElementById('reg-bonus-manual').checked = false; document.getElementById('reg-bonus-manual-pct').value = ''; document.getElementById('reg-notas').value = '';
-            document.getElementById('btn-cancel-edit-reg').style.display = 'none';
-            document.getElementById('btn-save-registo-text').textContent = 'Guardar Registo';
-            document.getElementById('mobile-form-header-title').textContent = 'Novo Registo';
-            syncPagoPillUI(); syncBonusManualUI(); onRegistoFormChange();
-            lastSavedRegistoSnapshot = getCurrentFormSnapshot(); formIsDirty = false;
+            document.getElementById('btn-cancel-edit-reg').style.display = 'none'; document.getElementById('btn-save-registo-text').textContent = 'Guardar Registo'; document.getElementById('mobile-form-header-title').textContent = 'Novo Registo';
+            syncPagoPillUI(); syncBonusManualUI(); onRegistoFormChange(); lastSavedRegistoSnapshot = getCurrentFormSnapshot(); formIsDirty = false;
         }
         function cancelEditRegisto() { resetRegistoForm(selectedCalendarDate); }
         function editRegistoInline(id) {
-            const reg = appData.registos.find((r) => String(r.id) === String(id));
-            if (!reg) return;
+            const reg = appData.registos.find((r) => String(r.id) === String(id)); if (!reg) return;
             switchTab('registos'); setMobileRegistoFormExpanded(true);
-            document.getElementById('reg-id').value = reg.id; document.getElementById('reg-data').value = reg.data || getTodayISO();
-            document.getElementById('reg-cliente').value = reg.cliente || ''; document.getElementById('reg-inicio').value = reg.inicio || ''; document.getElementById('reg-fim').value = reg.fim || '';
+            document.getElementById('reg-id').value = reg.id; document.getElementById('reg-data').value = reg.data || getTodayISO(); document.getElementById('reg-cliente').value = reg.cliente || ''; document.getElementById('reg-inicio').value = reg.inicio || ''; document.getElementById('reg-fim').value = reg.fim || '';
             document.getElementById('reg-valor-hora').value = reg.valorHora ?? ''; document.getElementById('reg-pago').checked = parseBoolFlag(reg.pago);
-            const mOn = parseBoolFlag(reg.bonusManualEnabled);
-            document.getElementById('reg-bonus-manual').checked = mOn; document.getElementById('reg-bonus-manual-pct').value = reg.bonusManualPct || ''; document.getElementById('reg-notas').value = reg.notas || '';
-            document.getElementById('btn-cancel-edit-reg').style.display = 'inline-flex';
-            document.getElementById('btn-save-registo-text').textContent = 'Atualizar Registo';
-            document.getElementById('mobile-form-header-title').textContent = 'Editar Registo';
-            syncPagoPillUI(); syncBonusManualUI(); onRegistoFormChange();
-            lastSavedRegistoSnapshot = getCurrentFormSnapshot(); formIsDirty = false;
+            document.getElementById('reg-bonus-manual').checked = parseBoolFlag(reg.bonusManualEnabled); document.getElementById('reg-bonus-manual-pct').value = reg.bonusManualPct || ''; document.getElementById('reg-notas').value = reg.notas || '';
+            document.getElementById('btn-cancel-edit-reg').style.display = 'inline-flex'; document.getElementById('btn-save-registo-text').textContent = 'Atualizar Registo'; document.getElementById('mobile-form-header-title').textContent = 'Editar Registo';
+            syncPagoPillUI(); syncBonusManualUI(); onRegistoFormChange(); lastSavedRegistoSnapshot = getCurrentFormSnapshot(); formIsDirty = false;
             document.getElementById('registo-form-card')?.scrollIntoView({ behavior: 'smooth' });
         }
         function handleSaveRegisto(e) {
             e.preventDefault();
-            const idInput = document.getElementById('reg-id').value.trim();
-            const isEdit = Boolean(idInput);
-            const dataVal = document.getElementById('reg-data').value;
-            const clienteVal = document.getElementById('reg-cliente').value.trim();
-            const inicioVal = document.getElementById('reg-inicio').value;
-            const fimVal = document.getElementById('reg-fim').value;
-            const valorHoraVal = Number(document.getElementById('reg-valor-hora').value) || 0;
-            const pagoVal = document.getElementById('reg-pago').checked;
-            const bonusManualEnabledVal = document.getElementById('reg-bonus-manual').checked;
-            const bonusManualPctVal = bonusManualEnabledVal ? (Number(document.getElementById('reg-bonus-manual-pct').value) || 0) : 0;
+            const idInput = document.getElementById('reg-id').value.trim(), isEdit = Boolean(idInput);
+            const dataVal = document.getElementById('reg-data').value, clienteVal = document.getElementById('reg-cliente').value.trim(), inicioVal = document.getElementById('reg-inicio').value, fimVal = document.getElementById('reg-fim').value;
+            const valorHoraVal = Number(document.getElementById('reg-valor-hora').value) || 0, pagoVal = document.getElementById('reg-pago').checked;
+            const bonusManualEnabledVal = document.getElementById('reg-bonus-manual').checked, bonusManualPctVal = bonusManualEnabledVal ? (Number(document.getElementById('reg-bonus-manual-pct').value) || 0) : 0;
             const notasVal = document.getElementById('reg-notas').value.trim();
             if (!clienteVal || !dataVal || !inicioVal || !fimVal) return showToast('Preencha data, cliente, início e fim', 'warning');
-            if (hasShiftOverlap({ data: dataVal, inicio: inicioVal, fim: fimVal }, idInput)) {
-                showToast('Atenção: existe sobreposição horária neste dia', 'warning');
-            }
-            const nowISO = new Date().toISOString();
-            const existing = isEdit ? appData.registos.find((r) => String(r.id) === idInput) : null;
+            const nowISO = new Date().toISOString(), existing = isEdit ? appData.registos.find((r) => String(r.id) === idInput) : null;
             const regObj = { id: idInput || ('reg_' + Date.now()), data: dataVal, cliente: clienteVal, inicio: inicioVal, fim: fimVal, valorHora: valorHoraVal, pago: pagoVal, bonusManualEnabled: bonusManualEnabledVal, bonusManualPct: bonusManualPctVal, notas: notasVal, createdAt: (existing && existing.createdAt) || nowISO, updatedAt: nowISO };
-            if (valorHoraVal > 0 && appData.settings.clienteRates[clienteVal] !== valorHoraVal) {
-                appData.settings.clienteRates[clienteVal] = valorHoraVal;
-                enqueueSync('saveSettings', appData.settings);
-            }
+            if (valorHoraVal > 0 && appData.settings.clienteRates[clienteVal] !== valorHoraVal) { appData.settings.clienteRates[clienteVal] = valorHoraVal; enqueueSync('saveSettings', appData.settings); }
             if (isEdit) { appData.registos = appData.registos.map((r) => (String(r.id) === idInput ? regObj : r)); enqueueSync('updateRegisto', regObj); showToast('Registo atualizado', 'success'); }
             else { appData.registos.unshift(regObj); enqueueSync('addRegisto', regObj); showToast('Registo guardado', 'success'); }
-            selectedCalendarDate = dataVal;
-            const [y, m] = dataVal.split('-').map(Number); calendarYearMonth = new Date(y, m - 1, 1);
+            selectedCalendarDate = dataVal; const [y, m] = dataVal.split('-').map(Number); calendarYearMonth = new Date(y, m - 1, 1);
             saveToLocalStorage(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal); scheduleImmediateSync();
         }
         function togglePagoStatus(id) {
-            const idx = appData.registos.findIndex((r) => String(r.id) === String(id));
-            if (idx === -1) return;
+            const idx = appData.registos.findIndex((r) => String(r.id) === String(id)); if (idx === -1) return;
             appData.registos[idx] = { ...appData.registos[idx], pago: !parseBoolFlag(appData.registos[idx].pago), updatedAt: new Date().toISOString() };
             saveToLocalStorage(); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); enqueueSync('updateRegisto', appData.registos[idx]); scheduleImmediateSync();
         }
         function deleteRegisto(id) {
             showCustomConfirm('Eliminar registo', 'Tem a certeza de que pretende eliminar este registo de horas?', () => {
-                appData.registos = appData.registos.filter((r) => String(r.id) !== String(id));
-                selectedRegistoIds.delete(String(id));
+                appData.registos = appData.registos.filter((r) => String(r.id) !== String(id)); selectedRegistoIds.delete(String(id));
                 saveToLocalStorage(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
             }, 'Eliminar', true);
         }
 
-        function getOrphanClienteRatesKeys() {
-            const active = new Set(appData.registos.map((r) => String(r.cliente || '').trim().toLowerCase()).filter(Boolean));
-            return Object.keys(appData.settings.clienteRates || {}).filter((k) => !active.has(String(k || '').trim().toLowerCase()));
-        }
-        function pruneOrphanClienteRates() {
-            getOrphanClienteRatesKeys().forEach((k) => { delete appData.settings.clienteRates[k]; });
-        }
+        function getOrphanClienteRatesKeys() { const active = new Set(appData.registos.map((r) => String(r.cliente || '').trim().toLowerCase()).filter(Boolean)); return Object.keys(appData.settings.clienteRates || {}).filter((k) => !active.has(String(k || '').trim().toLowerCase())); }
+        function pruneOrphanClienteRates() { getOrphanClienteRatesKeys().forEach((k) => { delete appData.settings.clienteRates[k]; }); }
         function clearOrphanClienteRatesManual() {
-            const orphans = getOrphanClienteRatesKeys();
-            if (!orphans.length) return showToast('Não existem tarifas órfãs', 'info');
-            showCustomConfirm(
-                'Limpar tarifas órfãs',
-                `Remover ${orphans.length} tarifa(s) de clientes sem registos?`,
-                () => {
-                    pruneOrphanClienteRates();
-                    saveToLocalStorage();
-                    renderClienteRatesList();
-                    enqueueSync('saveSettings', appData.settings);
-                    scheduleImmediateSync();
-                    showToast(`${orphans.length} tarifa(s) órfã(s) removida(s)`, 'success');
-                },
-                'Limpar',
-                true
-            );
+            const orphans = getOrphanClienteRatesKeys(); if (!orphans.length) return showToast('Não existem tarifas órfãs', 'info');
+            showCustomConfirm('Limpar tarifas órfãs', `Remover ${orphans.length} tarifa(s) de clientes sem registos?`, () => { pruneOrphanClienteRates(); saveToLocalStorage(); renderClienteRatesList(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast(`${orphans.length} tarifa(s) órfã(s) removida(s)`, 'success'); }, 'Limpar', true);
         }
         function refreshClientesUI(prune = false) {
             if (prune) pruneOrphanClienteRates();
-            const map = new Map();
-            appData.registos.forEach((r) => { const c = String(r.cliente || '').trim(); if (c && !map.has(c.toLowerCase())) map.set(c.toLowerCase(), c); });
+            const map = new Map(); appData.registos.forEach((r) => { const c = String(r.cliente || '').trim(); if (c && !map.has(c.toLowerCase())) map.set(c.toLowerCase(), c); });
             const clientes = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt'));
             document.getElementById('clientes-datalist').innerHTML = clientes.map((c) => `<option value="${escapeHTML(c)}"></option>`).join('');
-            const sel = document.getElementById('filter-cliente');
-            const prev = sel.value || 'todos';
+            const sel = document.getElementById('filter-cliente'), prev = sel.value || 'todos';
             sel.innerHTML = '<option value="todos">Todos os clientes</option>' + clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-            sel.value = clientes.includes(prev) ? prev : 'todos';
-            renderMultiPeriodChips(); updateMobileFiltersBadge();
+            sel.value = clientes.includes(prev) ? prev : 'todos'; renderMultiPeriodChips(); updateMobileFiltersBadge();
         }
         function onPeriodFilterModeChange() { document.getElementById('multi-period-panel').classList.toggle('open', document.getElementById('filter-period').value === 'anos_meses'); resetAndRenderRegistos(); }
         function renderMultiPeriodChips() {
-            const ys = new Set(), ms = new Set();
-            appData.registos.forEach((r) => { if (r.data && /^\d{4}-\d{2}-\d{2}$/.test(r.data)) { const [y, m] = r.data.split('-'); ys.add(y); ms.add(m); } });
+            const ys = new Set(), ms = new Set(); appData.registos.forEach((r) => { if (r.data && /^\d{4}-\d{2}-\d{2}$/.test(r.data)) { const [y, m] = r.data.split('-'); ys.add(y); ms.add(m); } });
             const mNames = { '01':'Jan','02':'Fev','03':'Mar','04':'Abr','05':'Mai','06':'Jun','07':'Jul','08':'Ago','09':'Set','10':'Out','11':'Nov','12':'Dez' };
             document.getElementById('multi-year-chips').innerHTML = Array.from(ys).sort().reverse().map((y) => `<button type="button" class="period-chip-btn ${selectedYears.has(y) ? 'selected' : ''}" onclick="toggleFilterYear('${escapeHTML(y)}')">${escapeHTML(y)}</button>`).join('') || '<span style="font-size:0.76rem;color:var(--text-muted);">Sem anos</span>';
             document.getElementById('multi-month-chips').innerHTML = Array.from(ms).sort().map((m) => `<button type="button" class="period-chip-btn ${selectedMonths.has(m) ? 'selected' : ''}" onclick="toggleFilterMonth('${escapeHTML(m)}')">${escapeHTML(mNames[m] || m)}</button>`).join('') || '<span style="font-size:0.76rem;color:var(--text-muted);">Sem meses</span>';
@@ -1885,185 +1036,76 @@
         function clearMultiPeriodSelection() { selectedYears.clear(); selectedMonths.clear(); renderMultiPeriodChips(); resetAndRenderRegistos(); }
 
         function getFilteredRegistos() {
-            const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
-            const cli = document.getElementById('filter-cliente')?.value || 'todos';
-            const status = document.getElementById('filter-status')?.value || 'todos';
-            const period = document.getElementById('filter-period')?.value || 'todos';
-            const sort = document.getElementById('filter-sort')?.value || 'data_desc';
+            const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase(), cli = document.getElementById('filter-cliente')?.value || 'todos', status = document.getElementById('filter-status')?.value || 'todos', period = document.getElementById('filter-period')?.value || 'todos', sort = document.getElementById('filter-sort')?.value || 'data_desc';
             const calPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
             const list = appData.registos.filter((r) => {
                 if (q && !`${r.cliente || ''} ${r.notas || ''} ${r.data || ''}`.toLowerCase().includes(q)) return false;
                 if (cli !== 'todos' && String(r.cliente || '').trim() !== cli) return false;
-                const isPaid = parseBoolFlag(r.pago);
-                if (status === 'pago' && !isPaid) return false;
-                if (status === 'pendente' && isPaid) return false;
+                const isPaid = parseBoolFlag(r.pago); if (status === 'pago' && !isPaid) return false; if (status === 'pendente' && isPaid) return false;
                 if (period === 'hoje' && r.data !== selectedCalendarDate) return false;
                 if (period === 'mes_selecionado' && !String(r.data || '').startsWith(calPrefix)) return false;
-                if (period === 'anos_meses') {
-                    if (!r.data || !/^\d{4}-\d{2}-\d{2}$/.test(r.data)) return false;
-                    const [ry, rm] = r.data.split('-');
-                    if (selectedYears.size > 0 && !selectedYears.has(ry)) return false;
-                    if (selectedMonths.size > 0 && !selectedMonths.has(rm)) return false;
-                }
+                if (period === 'anos_meses') { if (!r.data || !/^\d{4}-\d{2}-\d{2}$/.test(r.data)) return false; const [ry, rm] = r.data.split('-'); if (selectedYears.size > 0 && !selectedYears.has(ry)) return false; if (selectedMonths.size > 0 && !selectedMonths.has(rm)) return false; }
                 return true;
             });
-            list.sort((a, b) => {
-                if (sort === 'data_asc') return String(a.data || '').localeCompare(String(b.data || ''));
-                if (sort === 'valor_desc') return getRegistoTotal(b) - getRegistoTotal(a);
-                if (sort === 'horas_desc') return calculateDurationHours(b.inicio, b.fim) - calculateDurationHours(a.inicio, a.fim);
-                return String(b.data || '').localeCompare(String(a.data || ''));
-            });
+            list.sort((a, b) => sort === 'data_asc' ? String(a.data || '').localeCompare(String(b.data || '')) : sort === 'valor_desc' ? getRegistoTotal(b) - getRegistoTotal(a) : sort === 'horas_desc' ? calculateDurationHours(b.inicio, b.fim) - calculateDurationHours(a.inicio, a.fim) : String(b.data || '').localeCompare(String(a.data || '')));
             return list;
         }
         function resetAndRenderRegistos() { currentPage = 1; updateMobileFiltersBadge(); updateStatsAndBadge(); renderRegistos(); }
-
         function toggleSelectRegistoRow(id, checked) { checked ? selectedRegistoIds.add(String(id)) : selectedRegistoIds.delete(String(id)); updateBulkActionBar(); }
-        function toggleSelectCurrentPage(checked) {
-            const pageSize = Number(appData.settings.pageSize) || 10;
-            getFilteredRegistos().slice((currentPage - 1) * pageSize, currentPage * pageSize).forEach((r) => checked ? selectedRegistoIds.add(String(r.id)) : selectedRegistoIds.delete(String(r.id)));
-            renderRegistos();
-        }
-        function toggleSelectAllFilteredRegistos() {
-            const filtered = getFilteredRegistos();
-            const all = filtered.length > 0 && filtered.every((r) => selectedRegistoIds.has(String(r.id)));
-            filtered.forEach((r) => all ? selectedRegistoIds.delete(String(r.id)) : selectedRegistoIds.add(String(r.id)));
-            updateBulkActionBar(); renderRegistos();
-        }
+        function toggleSelectCurrentPage(checked) { const ps = Number(appData.settings.pageSize) || 10; getFilteredRegistos().slice((currentPage - 1) * ps, currentPage * ps).forEach((r) => checked ? selectedRegistoIds.add(String(r.id)) : selectedRegistoIds.delete(String(r.id))); renderRegistos(); }
+        function toggleSelectAllFilteredRegistos() { const f = getFilteredRegistos(), all = f.length > 0 && f.every((r) => selectedRegistoIds.has(String(r.id))); f.forEach((r) => all ? selectedRegistoIds.delete(String(r.id)) : selectedRegistoIds.add(String(r.id))); updateBulkActionBar(); renderRegistos(); }
         function clearSelectedRegistos() { selectedRegistoIds.clear(); updateBulkActionBar(); renderRegistos(); }
         function updateBulkActionBar() {
-            const bar = document.getElementById('bulk-action-bar');
-            const n = selectedRegistoIds.size;
-            bar.classList.toggle('visible', n > 0);
+            const bar = document.getElementById('bulk-action-bar'), n = selectedRegistoIds.size; bar.classList.toggle('visible', n > 0);
             document.getElementById('bulk-selected-count').textContent = `${n} ${n === 1 ? 'selecionado' : 'selecionados'}`;
-            const filtered = getFilteredRegistos();
-            const all = filtered.length > 0 && filtered.every((r) => selectedRegistoIds.has(String(r.id)));
-            document.getElementById('bulk-select-all-label').textContent = all ? 'Desmarcar filtrados' : `Selecionar filtrados (${filtered.length})`;
+            const f = getFilteredRegistos(), all = f.length > 0 && f.every((r) => selectedRegistoIds.has(String(r.id)));
+            document.getElementById('bulk-select-all-label').textContent = all ? 'Desmarcar filtrados' : `Selecionar filtrados (${f.length})`;
         }
         function bulkMarkSelectedAsReceived() {
-            const ids = Array.from(selectedRegistoIds);
-            if (!ids.length) return;
+            const ids = Array.from(selectedRegistoIds); if (!ids.length) return;
             showCustomConfirm('Marcar como Recebido', `Marcar ${ids.length} registo(s) como Recebido?`, () => {
-                const nowISO = new Date().toISOString();
-                let count = 0;
-                appData.registos = appData.registos.map((r) => {
-                    if (ids.includes(String(r.id)) && !parseBoolFlag(r.pago)) { count++; const u = { ...r, pago: true, updatedAt: nowISO }; enqueueSync('updateRegisto', u); return u; }
-                    return r;
-                });
+                const nowISO = new Date().toISOString(); let count = 0;
+                appData.registos = appData.registos.map((r) => { if (ids.includes(String(r.id)) && !parseBoolFlag(r.pago)) { count++; const u = { ...r, pago: true, updatedAt: nowISO }; enqueueSync('updateRegisto', u); return u; } return r; });
                 selectedRegistoIds.clear(); saveToLocalStorage(); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
                 if (count > 0) { scheduleImmediateSync(); showToast(`${count} registo(s) marcado(s) como Recebido`, 'success'); }
             }, 'Marcar Recebido');
         }
 
         function renderRegistos() {
-            const tbody = document.getElementById('registos-tbody');
-            const mobileList = document.getElementById('registos-mobile-list');
-            const pagEl = document.getElementById('registos-pagination');
-            const filtered = getFilteredRegistos();
-            const pageSize = Number(appData.settings.pageSize) || 10;
-            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            const tbody = document.getElementById('registos-tbody'), mobileList = document.getElementById('registos-mobile-list'), pagEl = document.getElementById('registos-pagination');
+            const filtered = getFilteredRegistos(), pageSize = Number(appData.settings.pageSize) || 10, totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
             if (currentPage > totalPages) currentPage = totalPages;
-            const start = (currentPage - 1) * pageSize;
-            const pageItems = filtered.slice(start, start + pageSize);
+            const start = (currentPage - 1) * pageSize, pageItems = filtered.slice(start, start + pageSize);
             document.getElementById('select-all-page-cb').checked = pageItems.length > 0 && pageItems.every((r) => selectedRegistoIds.has(String(r.id)));
-
-            if (!pageItems.length) {
-                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:24px;">Sem registos para os filtros selecionados.</td></tr>';
-                mobileList.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.86rem;">Sem registos para os filtros selecionados.</div>';
-                pagEl.innerHTML = ''; updateBulkActionBar(); return;
-            }
-
+            if (!pageItems.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:24px;">Sem registos para os filtros selecionados.</td></tr>'; mobileList.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.86rem;">Sem registos para os filtros selecionados.</div>'; pagEl.innerHTML = ''; updateBulkActionBar(); return; }
             tbody.innerHTML = pageItems.map((r) => {
-                const bd = computeShiftBreakdown(r); const isPaid = parseBoolFlag(r.pago); const isChecked = selectedRegistoIds.has(String(r.id));
-                const safeId = escapeHTML(r.id);
-                return `<tr>
-                    <td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td>
-                    <td><strong>${escapeHTML(r.data || '-')}</strong></td>
-                    <td>${escapeHTML(r.cliente || '-')}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:4px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td>
-                    <td>${escapeHTML(r.inicio || '-')}</td><td>${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td>${formatCurrency(bd.rate)}</td><td><strong>${formatCurrency(bd.totalAmount)}</strong></td>
-                    <td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td>
-                    <td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td>
-                </tr>`;
+                const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
+                return `<tr><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td><strong>${escapeHTML(r.data || '-')}</strong></td><td>${escapeHTML(r.cliente || '-')}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:4px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td>${escapeHTML(r.inicio || '-')}</td><td>${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td>${formatCurrency(bd.rate)}</td><td><strong>${formatCurrency(bd.totalAmount)}</strong></td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
             }).join('');
-
             mobileList.innerHTML = pageItems.map((r) => {
-                const bd = computeShiftBreakdown(r); const isPaid = parseBoolFlag(r.pago); const isChecked = selectedRegistoIds.has(String(r.id));
-                const safeId = escapeHTML(r.id);
-                return `
-                    <div class="swipe-card-wrapper">
-                        <div class="swipe-bg-left ${isPaid ? 'is-unpay' : ''}"><i class="fa-solid ${isPaid ? 'fa-clock' : 'fa-circle-check'}"></i><span>${isPaid ? 'Por receber' : 'Recebido'}</span></div>
-                        <div class="swipe-bg-right">
-                            <button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button>
-                            <button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button>
-                        </div>
-                        <div class="m-reg-card" data-reg-id="${safeId}">
-                            <div class="m-reg-top">
-                                <div style="display:flex;align-items:flex-start;gap:8px;">
-                                    <input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" />
-                                    <div><div class="m-reg-client">${escapeHTML(r.cliente || 'Sem cliente')}</div><div class="m-reg-date">${escapeHTML(r.data || '-')} · ${escapeHTML(r.inicio || '')}–${escapeHTML(r.fim || '')}</div></div>
-                                </div>
-                                <div class="m-reg-total">${formatCurrency(bd.totalAmount)}</div>
-                            </div>
-                            ${r.notas ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:25px;">${escapeHTML(r.notas)}</div>` : ''}
-                            <div class="m-reg-sub">
-                                <div class="m-reg-chips">
-                                    <span class="m-chip hours">${formatHoursLabel(bd.hours)}</span>
-                                    <span class="m-chip">${formatCurrency(bd.rate)}/h</span>
-                                    ${bd.tags.map((t) => `<span class="m-chip bonus">${escapeHTML(t)}</span>`).join('')}
-                                </div>
-                                <div class="m-reg-actions">
-                                    <button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')">${isPaid ? 'Recebido' : 'Por receber'}</button>
-                                    <button type="button" class="m-action-btn" onclick="editRegistoInline('${safeId}')" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button>
-                                    <button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${safeId}')" title="Apagar" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
+                return `<div class="swipe-card-wrapper"><div class="swipe-bg-left ${isPaid ? 'is-unpay' : ''}"><i class="fa-solid ${isPaid ? 'fa-clock' : 'fa-circle-check'}"></i><span>${isPaid ? 'Por receber' : 'Recebido'}</span></div><div class="swipe-bg-right"><button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button><button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button></div><div class="m-reg-card" data-reg-id="${safeId}"><div class="m-reg-top"><div style="display:flex;align-items:flex-start;gap:8px;"><input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /><div><div class="m-reg-client">${escapeHTML(r.cliente || 'Sem cliente')}</div><div class="m-reg-date">${escapeHTML(r.data || '-')} · ${escapeHTML(r.inicio || '')}–${escapeHTML(r.fim || '')}</div></div></div><div class="m-reg-total">${formatCurrency(bd.totalAmount)}</div></div>${r.notas ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:25px;">${escapeHTML(r.notas)}</div>` : ''}<div class="m-reg-sub"><div class="m-reg-chips"><span class="m-chip hours">${formatHoursLabel(bd.hours)}</span><span class="m-chip">${formatCurrency(bd.rate)}/h</span>${bd.tags.map((t) => `<span class="m-chip bonus">${escapeHTML(t)}</span>`).join('')}</div><div class="m-reg-actions"><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')">${isPaid ? 'Recebido' : 'Por receber'}</button><button type="button" class="m-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></div></div></div>`;
             }).join('');
-
             attachSwipeHandlersToMobileCards(); updateBulkActionBar();
             pagEl.innerHTML = `<span style="color:var(--text-muted);">A mostrar ${start + 1}–${Math.min(start + pageSize, filtered.length)} de ${filtered.length}</span><div style="display:flex;align-items:center;gap:8px;"><button type="button" class="page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage - 1})"><i class="fa-solid fa-chevron-left"></i> Anterior</button><strong>Página ${currentPage} / ${totalPages}</strong><button type="button" class="page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage + 1})">Seguinte <i class="fa-solid fa-chevron-right"></i></button></div>`;
         }
         function goToRegistosPage(p) { currentPage = Math.max(1, p); renderRegistos(); }
-
         function attachSwipeHandlersToMobileCards() {
             document.querySelectorAll('.m-reg-card').forEach((card) => {
                 let startX = 0, startY = 0, currentX = 0, isDragging = false, dir = null;
                 const leftBg = card.closest('.swipe-card-wrapper')?.querySelector('.swipe-bg-left');
-                card.addEventListener('touchstart', (e) => {
-                    if (e.target.closest('button') || e.target.closest('input')) return;
-                    startX = e.touches[0].clientX; startY = e.touches[0].clientY; currentX = 0; isDragging = true; dir = null; card.classList.add('dragging');
-                }, { passive: true });
-                card.addEventListener('touchmove', (e) => {
-                    if (!isDragging) return;
-                    const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
-                    if (!dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-                    if (dir !== 'x') return;
-                    e.preventDefault(); currentX = Math.max(-132, Math.min(120, dx)); card.style.transform = `translateX(${currentX}px)`;
-                    if (leftBg) leftBg.style.opacity = currentX > 24 ? '1' : '0';
-                }, { passive: false });
-                card.addEventListener('touchend', () => {
-                    if (!isDragging) return; isDragging = false; card.classList.remove('dragging');
-                    if (leftBg) leftBg.style.opacity = '0';
-                    if (currentX > 76) { card.style.transform = ''; if (card.dataset.regId) togglePagoStatus(card.dataset.regId); }
-                    else if (currentX < -68) card.style.transform = 'translateX(-128px)';
-                    else card.style.transform = '';
-                });
+                card.addEventListener('touchstart', (e) => { if (e.target.closest('button') || e.target.closest('input')) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; currentX = 0; isDragging = true; dir = null; card.classList.add('dragging'); }, { passive: true });
+                card.addEventListener('touchmove', (e) => { if (!isDragging) return; const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY; if (!dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (dir !== 'x') return; e.preventDefault(); currentX = Math.max(-132, Math.min(120, dx)); card.style.transform = `translateX(${currentX}px)`; if (leftBg) leftBg.style.opacity = currentX > 24 ? '1' : '0'; }, { passive: false });
+                card.addEventListener('touchend', () => { if (!isDragging) return; isDragging = false; card.classList.remove('dragging'); if (leftBg) leftBg.style.opacity = '0'; if (currentX > 76) { card.style.transform = ''; if (card.dataset.regId) togglePagoStatus(card.dataset.regId); } else if (currentX < -68) card.style.transform = 'translateX(-128px)'; else card.style.transform = ''; });
             });
         }
 
         function updateStatsAndBadge() {
             let totalHours = 0, bruto = 0, recebido = 0, porReceber = 0, mesHours = 0, mesBruto = 0;
             const curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
-            appData.registos.forEach((r) => {
-                const bd = computeShiftBreakdown(r);
-                totalHours += bd.hours; bruto += bd.totalAmount;
-                if (parseBoolFlag(r.pago)) recebido += bd.totalAmount; else porReceber += bd.totalAmount;
-                if (String(r.data || '').startsWith(curPrefix)) { mesHours += bd.hours; mesBruto += bd.totalAmount; }
-            });
+            appData.registos.forEach((r) => { const bd = computeShiftBreakdown(r); totalHours += bd.hours; bruto += bd.totalAmount; if (parseBoolFlag(r.pago)) recebido += bd.totalAmount; else porReceber += bd.totalAmount; if (String(r.data || '').startsWith(curPrefix)) { mesHours += bd.hours; mesBruto += bd.totalAmount; } });
             const uniqueDays = new Set(getFilteredRegistos().map((r) => String(r.data || '').trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
-            const diasEl = document.getElementById('stat-total-dias');
-            if (diasEl) diasEl.textContent = `${uniqueDays.size} ${uniqueDays.size === 1 ? 'dia' : 'dias'}`;
+            document.getElementById('stat-total-dias').textContent = `${uniqueDays.size} ${uniqueDays.size === 1 ? 'dia' : 'dias'}`;
             document.getElementById('stat-total-horas').textContent = formatHoursLabel(totalHours);
             document.getElementById('stat-valor-bruto').textContent = formatCurrency(bruto);
             document.getElementById('stat-por-receber').textContent = formatCurrency(porReceber);
@@ -2083,45 +1125,20 @@
         function toggleTaxAccordion() { document.getElementById('tax-accordion').classList.toggle('collapsed'); }
         function saveTaxSettings() { appData.settings.irsRate = Number(document.getElementById('tax-irs').value) || 0; appData.settings.ssRate = Number(document.getElementById('tax-ss').value) || 0; saveToLocalStorage(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); updateFinancas(); showToast('Taxas guardadas', 'success'); }
         function handleSaveDespesa(e) {
-            e.preventDefault();
-            const nowISO = new Date().toISOString();
+            e.preventDefault(); const nowISO = new Date().toISOString();
             const d = { id: 'desp_' + Date.now(), data: document.getElementById('desp-data').value, categoria: document.getElementById('desp-categoria').value, valor: Number(document.getElementById('desp-valor').value) || 0, descricao: document.getElementById('desp-descricao').value.trim(), createdAt: nowISO, updatedAt: nowISO };
             if (!d.data || d.valor <= 0) return;
-            appData.despesas.unshift(d);
-            document.getElementById('desp-valor').value = '';
-            document.getElementById('desp-descricao').value = '';
+            appData.despesas.unshift(d); document.getElementById('desp-valor').value = ''; document.getElementById('desp-descricao').value = '';
             saveToLocalStorage(); enqueueSync('addDespesa', d); scheduleImmediateSync(); updateFinancas(); showToast('Despesa adicionada', 'success');
         }
-        function deleteDespesa(id) {
-            showCustomConfirm('Eliminar despesa', 'Tem a certeza de que pretende eliminar esta despesa?', () => {
-                appData.despesas = appData.despesas.filter((d) => String(d.id) !== String(id));
-                saveToLocalStorage(); enqueueSync('deleteDespesa', { id }); scheduleImmediateSync(); updateFinancas(); showToast('Despesa eliminada', 'success');
-            }, 'Eliminar', true);
-        }
+        function deleteDespesa(id) { showCustomConfirm('Eliminar despesa', 'Tem a certeza de que pretende eliminar esta despesa?', () => { appData.despesas = appData.despesas.filter((d) => String(d.id) !== String(id)); saveToLocalStorage(); enqueueSync('deleteDespesa', { id }); scheduleImmediateSync(); updateFinancas(); showToast('Despesa eliminada', 'success'); }, 'Eliminar', true); }
         function updateFinancas() {
-            document.getElementById('tax-irs').value = appData.settings.irsRate || 0;
-            document.getElementById('tax-ss').value = appData.settings.ssRate || 0;
-            const baseMode = document.getElementById('tax-base')?.value || 'bruto';
-            const curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
-
+            document.getElementById('tax-irs').value = appData.settings.irsRate || 0; document.getElementById('tax-ss').value = appData.settings.ssRate || 0;
+            const baseMode = document.getElementById('tax-base')?.value || 'bruto', curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
             let baseReceita = 0;
-            appData.registos.forEach((r) => {
-                const t = getRegistoTotal(r);
-                if (baseMode === 'recebido') {
-                    if (parseBoolFlag(r.pago)) baseReceita += t;
-                } else if (baseMode === 'mes') {
-                    if (String(r.data || '').startsWith(curPrefix)) baseReceita += t;
-                } else {
-                    baseReceita += t;
-                }
-            });
-
-            const desp = appData.despesas.reduce((a, d) => a + (Number(d.valor) || 0), 0);
-            const imp = baseReceita * (((Number(document.getElementById('tax-irs').value) || 0) + (Number(document.getElementById('tax-ss').value) || 0)) / 100);
-            document.getElementById('fin-receita-bruta').textContent = formatCurrency(baseReceita);
-            document.getElementById('fin-total-despesas').textContent = formatCurrency(desp);
-            document.getElementById('fin-impostos').textContent = formatCurrency(imp);
-            document.getElementById('fin-liquido').textContent = formatCurrency(baseReceita - desp - imp);
+            appData.registos.forEach((r) => { const t = getRegistoTotal(r); if (baseMode === 'recebido') { if (parseBoolFlag(r.pago)) baseReceita += t; } else if (baseMode === 'mes') { if (String(r.data || '').startsWith(curPrefix)) baseReceita += t; } else baseReceita += t; });
+            const desp = appData.despesas.reduce((a, d) => a + (Number(d.valor) || 0), 0), imp = baseReceita * (((Number(document.getElementById('tax-irs').value) || 0) + (Number(document.getElementById('tax-ss').value) || 0)) / 100);
+            document.getElementById('fin-receita-bruta').textContent = formatCurrency(baseReceita); document.getElementById('fin-total-despesas').textContent = formatCurrency(desp); document.getElementById('fin-impostos').textContent = formatCurrency(imp); document.getElementById('fin-liquido').textContent = formatCurrency(baseReceita - desp - imp);
             document.getElementById('despesas-tbody').innerHTML = appData.despesas.length ? appData.despesas.map((d) => `<tr><td>${escapeHTML(d.data)}</td><td>${escapeHTML(d.categoria)}</td><td>${escapeHTML(d.descricao || '-')}</td><td><strong>${formatCurrency(d.valor)}</strong></td><td style="text-align:right;"><button type="button" class="icon-action-btn delete-btn" onclick="deleteDespesa('${escapeHTML(d.id)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">Sem despesas registadas.</td></tr>';
         }
 
@@ -2131,7 +1148,7 @@
             const firstDow = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), evDates = new Set(appData.agenda.map((e) => e.data));
             let html = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d) => `<div style="font-size:0.72rem;font-weight:700;color:var(--text-muted);">${d}</div>`).join('');
             for (let i = 0; i < firstDow; i++) html += '<div></div>';
-            for (let d = 1; d <= days; d++) { const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; const sel = iso === selectedAgendaDate; html += `<button type="button" class="btn btn-sm" style="flex-direction:column;height:44px;gap:2px;${sel ? 'background:var(--primary);color:#fff;' : ''}" onclick="selectAgendaDate('${iso}')"><span>${d}</span><span style="width:5px;height:5px;border-radius:50%;background:${evDates.has(iso) ? (sel ? '#fff' : 'var(--primary)') : 'transparent'};"></span></button>`; }
+            for (let d = 1; d <= days; d++) { const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`, sel = iso === selectedAgendaDate; html += `<button type="button" class="btn btn-sm" style="flex-direction:column;height:44px;gap:2px;${sel ? 'background:var(--primary);color:#fff;' : ''}" onclick="selectAgendaDate('${iso}')"><span>${d}</span><span style="width:5px;height:5px;border-radius:50%;background:${evDates.has(iso) ? (sel ? '#fff' : 'var(--primary)') : 'transparent'};"></span></button>`; }
             document.getElementById('agenda-calendar-grid').innerHTML = html;
             document.getElementById('agenda-selected-day-label').textContent = `Eventos em ${selectedAgendaDate}`;
             const evs = appData.agenda.filter((e) => e.data === selectedAgendaDate);
@@ -2143,50 +1160,24 @@
         function openAgendaModal() { document.getElementById('agenda-ev-titulo').value = ''; document.getElementById('agenda-ev-data').value = selectedAgendaDate; document.getElementById('agenda-ev-inicio').value = ''; document.getElementById('agenda-ev-fim').value = ''; document.getElementById('agenda-ev-notas').value = ''; document.getElementById('agenda-modal').classList.add('show'); }
         function closeAgendaModal() { document.getElementById('agenda-modal').classList.remove('show'); }
         function handleSaveAgendaEvent(e) { e.preventDefault(); const nowISO = new Date().toISOString(); const ev = { id: 'ag_' + Date.now(), titulo: document.getElementById('agenda-ev-titulo').value.trim(), data: document.getElementById('agenda-ev-data').value, categoria: document.getElementById('agenda-ev-categoria').value, inicio: document.getElementById('agenda-ev-inicio').value, fim: document.getElementById('agenda-ev-fim').value, notas: document.getElementById('agenda-ev-notas').value.trim(), createdAt: nowISO, updatedAt: nowISO }; appData.agenda.push(ev); saveToLocalStorage(); enqueueSync('addAgenda', ev); scheduleImmediateSync(); closeAgendaModal(); selectedAgendaDate = ev.data; renderAgenda(); showToast('Evento guardado', 'success'); }
-        function deleteAgendaEvent(id) {
-            showCustomConfirm('Eliminar evento', 'Tem a certeza de que pretende eliminar este evento?', () => {
-                appData.agenda = appData.agenda.filter((e) => String(e.id) !== String(id));
-                saveToLocalStorage(); enqueueSync('deleteAgenda', { id }); scheduleImmediateSync(); renderAgenda(); showToast('Evento eliminado', 'success');
-            }, 'Eliminar', true);
-        }
+        function deleteAgendaEvent(id) { showCustomConfirm('Eliminar evento', 'Tem a certeza de que pretende eliminar este evento?', () => { appData.agenda = appData.agenda.filter((e) => String(e.id) !== String(id)); saveToLocalStorage(); enqueueSync('deleteAgenda', { id }); scheduleImmediateSync(); renderAgenda(); showToast('Evento eliminado', 'success'); }, 'Eliminar', true); }
 
         function renderCharts() {
             if (typeof Chart === 'undefined') return;
-            Object.values(chartsInstance).forEach((c) => c && c.destroy && c.destroy());
-            chartsInstance = {};
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const tickColor = isDark ? '#98989F' : '#6C6C70';
-            const gridColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
-            const themeOpts = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { labels: { color: tickColor } } },
-                scales: {
-                    x: { ticks: { color: tickColor }, grid: { color: gridColor } },
-                    y: { ticks: { color: tickColor }, grid: { color: gridColor } }
-                }
-            };
-            const byMH = {}, byMV = {}, byC = {};
-            let paid = 0, unpaid = 0;
-            appData.registos.forEach((r) => {
-                const ym = (r.data || '').slice(0, 7) || 'Sem data';
-                const h = calculateDurationHours(r.inicio, r.fim);
-                const t = getRegistoTotal(r);
-                byMH[ym] = (byMH[ym] || 0) + h;
-                byMV[ym] = (byMV[ym] || 0) + t;
-                byC[r.cliente || 'Sem cliente'] = (byC[r.cliente || 'Sem cliente'] || 0) + t;
-                parseBoolFlag(r.pago) ? paid += t : unpaid += t;
-            });
+            Object.values(chartsInstance).forEach((c) => c && c.destroy && c.destroy()); chartsInstance = {};
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark', tickColor = isDark ? '#98989F' : '#6C6C70', gridColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
+            const opts = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } };
+            const byMH = {}, byMV = {}, byC = {}; let paid = 0, unpaid = 0;
+            appData.registos.forEach((r) => { const ym = (r.data || '').slice(0, 7) || 'Sem data', h = calculateDurationHours(r.inicio, r.fim), t = getRegistoTotal(r); byMH[ym] = (byMH[ym] || 0) + h; byMV[ym] = (byMV[ym] || 0) + t; byC[r.cliente || 'Sem cliente'] = (byC[r.cliente || 'Sem cliente'] || 0) + t; parseBoolFlag(r.pago) ? paid += t : unpaid += t; });
             const ms = Object.keys(byMH).sort(), cs = Object.keys(byC);
-            chartsInstance.h = new Chart(document.getElementById('chart-horas-mes'), { type: 'bar', data: { labels: ms, datasets: [{ label: 'Horas', data: ms.map((m) => Number(byMH[m].toFixed(2))), backgroundColor: '#0A84FF' }] }, options: themeOpts });
-            chartsInstance.v = new Chart(document.getElementById('chart-valor-mes'), { type: 'line', data: { labels: ms, datasets: [{ label: 'Total (€)', data: ms.map((m) => Number(byMV[m].toFixed(2))), borderColor: '#30D158', tension: 0.25 }] }, options: themeOpts });
-            chartsInstance.c = new Chart(document.getElementById('chart-clientes'), { type: 'bar', data: { labels: cs, datasets: [{ label: 'Total (€)', data: cs.map((c) => Number(byC[c].toFixed(2))), backgroundColor: '#5856D6' }] }, options: themeOpts });
+            chartsInstance.h = new Chart(document.getElementById('chart-horas-mes'), { type: 'bar', data: { labels: ms, datasets: [{ label: 'Horas', data: ms.map((m) => Number(byMH[m].toFixed(2))), backgroundColor: '#0A84FF' }] }, options: opts });
+            chartsInstance.v = new Chart(document.getElementById('chart-valor-mes'), { type: 'line', data: { labels: ms, datasets: [{ label: 'Total (€)', data: ms.map((m) => Number(byMV[m].toFixed(2))), borderColor: '#30D158', tension: 0.25 }] }, options: opts });
+            chartsInstance.c = new Chart(document.getElementById('chart-clientes'), { type: 'bar', data: { labels: cs, datasets: [{ label: 'Total (€)', data: cs.map((c) => Number(byC[c].toFixed(2))), backgroundColor: '#5856D6' }] }, options: opts });
             chartsInstance.e = new Chart(document.getElementById('chart-estado-pagamento'), { type: 'doughnut', data: { labels: ['Recebido', 'Por receber'], datasets: [{ data: [Number(paid.toFixed(2)), Number(unpaid.toFixed(2))], backgroundColor: ['#30D158', '#FF9F0A'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tickColor } } } } });
         }
 
         function populateExportFilters() {
-            const cli = Array.from(new Set(appData.registos.map((r) => r.cliente).filter(Boolean))).sort();
-            const mes = Array.from(new Set(appData.registos.map((r) => (r.data || '').slice(0, 7)).filter((m) => m.length === 7))).sort().reverse();
+            const cli = Array.from(new Set(appData.registos.map((r) => r.cliente).filter(Boolean))).sort(), mes = Array.from(new Set(appData.registos.map((r) => (r.data || '').slice(0, 7)).filter((m) => m.length === 7))).sort().reverse();
             document.getElementById('pdf-filter-cliente').innerHTML = '<option value="todos">Todos os clientes</option>' + cli.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
             document.getElementById('pdf-filter-mes').innerHTML = '<option value="todos">Todos os meses</option>' + mes.map((m) => `<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join('');
             updatePdfFilterPreview();
@@ -2202,236 +1193,82 @@
         function exportPDF() {
             if (!window.jspdf?.jsPDF) return showToast('jsPDF indisponível', 'error');
             const doc = new window.jspdf.jsPDF({ orientation: document.getElementById('pdf-orientacao')?.value || 'portrait', unit: 'pt', format: 'a4' });
-            const l = getPdfFilteredRegistos();
-            const incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false;
-            const incHoras = document.getElementById('pdf-inc-horas')?.checked !== false;
-            const incValores = document.getElementById('pdf-inc-valores')?.checked !== false;
-            const incNotas = document.getElementById('pdf-inc-notas')?.checked !== false;
-
-            doc.setFontSize(15);
-            doc.text(`${appData.settings.appName} — Relatório`, 40, 42);
+            const l = getPdfFilteredRegistos(), incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false, incHoras = document.getElementById('pdf-inc-horas')?.checked !== false, incValores = document.getElementById('pdf-inc-valores')?.checked !== false, incNotas = document.getElementById('pdf-inc-notas')?.checked !== false;
+            doc.setFontSize(15); doc.text(`${appData.settings.appName} — Relatório`, 40, 42);
             let startY = 66;
-            if (incKpis) {
-                const totalH = l.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0);
-                const totalV = l.reduce((a, r) => a + getRegistoTotal(r), 0);
-                doc.setFontSize(10);
-                doc.text(`Registos: ${l.length}   |   Horas: ${formatHoursLabel(totalH)}   |   Total: ${formatCurrency(totalV)}`, 40, 62);
-                startY = 78;
-            }
-
-            const head = ['Data', 'Cliente', 'Horário'];
-            if (incHoras) head.push('Horas');
-            if (incValores) head.push('Total');
-            head.push('Estado');
-            if (incNotas) head.push('Notas');
-
-            const body = l.map((r) => {
-                const bd = computeShiftBreakdown(r);
-                const row = [r.data, r.cliente, `${r.inicio}–${r.fim}`];
-                if (incHoras) row.push(formatHoursLabel(bd.hours));
-                if (incValores) row.push(formatCurrency(bd.totalAmount));
-                row.push(parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber');
-                if (incNotas) row.push(r.notas || '');
-                return row;
-            });
-
-            doc.autoTable({ startY, head: [head], body });
-            doc.save(`relatorio-horas-${getTodayISO()}.pdf`);
+            if (incKpis) { doc.setFontSize(10); doc.text(`Registos: ${l.length}   |   Horas: ${formatHoursLabel(l.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0))}   |   Total: ${formatCurrency(l.reduce((a, r) => a + getRegistoTotal(r), 0))}`, 40, 62); startY = 78; }
+            const head = ['Data', 'Cliente', 'Horário']; if (incHoras) head.push('Horas'); if (incValores) head.push('Total'); head.push('Estado'); if (incNotas) head.push('Notas');
+            const body = l.map((r) => { const bd = computeShiftBreakdown(r), row = [r.data, r.cliente, `${r.inicio}–${r.fim}`]; if (incHoras) row.push(formatHoursLabel(bd.hours)); if (incValores) row.push(formatCurrency(bd.totalAmount)); row.push(parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber'); if (incNotas) row.push(r.notas || ''); return row; });
+            doc.autoTable({ startY, head: [head], body }); doc.save(`relatorio-horas-${getTodayISO()}.pdf`);
         }
         function exportCSV() {
             const lines = ['ID;Data;Cliente;Inicio;Fim;Horas;ValorHora;Total;Pago;Notas'];
             appData.registos.forEach((r) => { const bd = computeShiftBreakdown(r); lines.push([r.id, r.data, r.cliente, r.inicio, r.fim, bd.hours.toFixed(2), bd.rate.toFixed(2), bd.totalAmount.toFixed(2), parseBoolFlag(r.pago) ? 'Sim' : 'Nao', (r.notas || '').replace(/;/g, ',')].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')); });
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `registos-horas-${getTodayISO()}.csv`; a.click();
         }
-        function exportJSON() {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
-            a.download = `backup-gestao-horas-${getTodayISO()}.json`;
-            a.click();
-        }
-        function triggerImportJSON() {
-            document.getElementById('import-json-input')?.click();
-        }
+        function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' })); a.download = `backup-gestao-horas-${getTodayISO()}.json`; a.click(); }
+        function triggerImportJSON() { document.getElementById('import-json-input')?.click(); }
         function handleImportJSON(e) {
-            const file = e.target?.files?.[0];
-            if (!file) return;
+            const file = e.target?.files?.[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = () => {
                 try {
                     const parsed = JSON.parse(String(reader.result || '{}'));
-                    const regs = Array.isArray(parsed.registos) ? parsed.registos : [];
-                    const desps = Array.isArray(parsed.despesas) ? parsed.despesas : [];
-                    const ags = Array.isArray(parsed.agenda) ? parsed.agenda : [];
-                    showCustomConfirm(
-                        'Restaurar backup JSON',
-                        `Substituir dados locais por ${regs.length} registo(s), ${desps.length} despesa(s) e ${ags.length} evento(s)?`,
-                        () => {
-                            appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
-                            appData.despesas = desps;
-                            appData.agenda = ags;
-                            if (parsed.settings && typeof parsed.settings === 'object') {
-                                appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings });
-                            }
-                            saveToLocalStorage();
-                            applyTheme();
-                            refreshClientesUI(false);
-                            updateStatsAndBadge();
-                            renderCalendarCarousel();
-                            renderRegistos();
-                            populateExportFilters();
-                            if (currentTab === 'configuracoes') renderClienteRatesList();
-                            showToast('Backup JSON restaurado', 'success');
-                        },
-                        'Restaurar',
-                        true
-                    );
-                } catch (_) {
-                    showToast('Ficheiro JSON inválido', 'error');
-                } finally {
-                    e.target.value = '';
-                }
+                    const regs = Array.isArray(parsed.registos) ? parsed.registos : [], desps = Array.isArray(parsed.despesas) ? parsed.despesas : [], ags = Array.isArray(parsed.agenda) ? parsed.agenda : [];
+                    showCustomConfirm('Restaurar backup JSON', `Substituir dados locais por ${regs.length} registo(s), ${desps.length} despesa(s) e ${ags.length} evento(s)?`, () => {
+                        appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) })); appData.despesas = desps; appData.agenda = ags;
+                        if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings });
+                        saveToLocalStorage(); applyTheme(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); populateExportFilters(); if (currentTab === 'configuracoes') renderClienteRatesList(); showToast('Backup JSON restaurado', 'success');
+                    }, 'Restaurar', true);
+                } catch (_) { showToast('Ficheiro JSON inválido', 'error'); } finally { e.target.value = ''; }
             };
             reader.readAsText(file);
         }
 
         function renderClienteRatesList() {
-            const tbody = document.getElementById('cliente-rates-tbody');
-            if (!tbody) return;
-            const rates = appData.settings.clienteRates || {};
-            const entries = Object.entries(rates)
-                .filter(([k]) => String(k || '').trim() !== '')
-                .sort((a, b) => a[0].localeCompare(b[0], 'pt'));
-
-            if (!entries.length) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">Sem tarifas guardadas por cliente.</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = entries.map(([cliente, valor]) => {
-                const safeCliente = escapeHTML(cliente);
-                const jsCliente = JSON.stringify(cliente);
-                const numValor = Number(valor) || 0;
-                return `
-                    <tr>
-                        <td><strong>${safeCliente}</strong></td>
-                        <td>${formatCurrency(numValor)}</td>
-                        <td style="text-align:right;">
-                            <div class="action-btns" style="justify-content:flex-end;">
-                                <button type="button" class="icon-action-btn" title="Editar tarifa" onclick='editClienteRateInConfig(${jsCliente}, ${numValor})'>
-                                    <i class="fa-solid fa-pen"></i>
-                                </button>
-                                <button type="button" class="icon-action-btn delete-btn" title="Remover tarifa" onclick='deleteClienteRate(${jsCliente})'>
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            const tbody = document.getElementById('cliente-rates-tbody'); if (!tbody) return;
+            const entries = Object.entries(appData.settings.clienteRates || {}).filter(([k]) => String(k || '').trim() !== '').sort((a, b) => a[0].localeCompare(b[0], 'pt'));
+            if (!entries.length) { tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">Sem tarifas guardadas por cliente.</td></tr>'; return; }
+            tbody.innerHTML = entries.map(([c, v]) => `<tr><td><strong>${escapeHTML(c)}</strong></td><td>${formatCurrency(Number(v) || 0)}</td><td style="text-align:right;"><div class="action-btns" style="justify-content:flex-end;"><button type="button" class="icon-action-btn" onclick='editClienteRateInConfig(${JSON.stringify(c)}, ${Number(v) || 0})'><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick='deleteClienteRate(${JSON.stringify(c)})'><i class="fa-solid fa-trash"></i></button></div></td></tr>`).join('');
         }
-
-        function editClienteRateInConfig(cliente, valor) {
-            document.getElementById('cfg-rate-cliente').value = cliente;
-            document.getElementById('cfg-rate-valor').value = Number(valor) || 0;
-            document.getElementById('cfg-rate-valor').focus();
-        }
-
+        function editClienteRateInConfig(c, v) { document.getElementById('cfg-rate-cliente').value = c; document.getElementById('cfg-rate-valor').value = Number(v) || 0; document.getElementById('cfg-rate-valor').focus(); }
         function saveClienteRateFromConfig() {
-            const cliente = (document.getElementById('cfg-rate-cliente')?.value || '').trim();
-            const valor = Number(document.getElementById('cfg-rate-valor')?.value);
-            if (!cliente) return showToast('Indique o nome do cliente', 'warning');
-            if (isNaN(valor) || valor < 0) return showToast('Indique um valor/hora válido', 'warning');
-
-            if (!appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') {
-                appData.settings.clienteRates = {};
-            }
-            appData.settings.clienteRates[cliente] = valor;
-
-            document.getElementById('cfg-rate-cliente').value = '';
-            document.getElementById('cfg-rate-valor').value = '';
-
-            saveToLocalStorage();
-            renderClienteRatesList();
-            enqueueSync('saveSettings', appData.settings);
-            scheduleImmediateSync();
-            showToast('Tarifa guardada', 'success');
+            const c = (document.getElementById('cfg-rate-cliente')?.value || '').trim(), v = Number(document.getElementById('cfg-rate-valor')?.value);
+            if (!c) return showToast('Indique o nome do cliente', 'warning'); if (isNaN(v) || v < 0) return showToast('Indique um valor/hora válido', 'warning');
+            appData.settings.clienteRates[c] = v; document.getElementById('cfg-rate-cliente').value = ''; document.getElementById('cfg-rate-valor').value = '';
+            saveToLocalStorage(); renderClienteRatesList(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Tarifa guardada', 'success');
         }
-
-        function deleteClienteRate(cliente) {
-            showCustomConfirm(
-                'Remover tarifa',
-                `Remover a tarifa guardada para "${cliente}"?`,
-                () => {
-                    if (appData.settings.clienteRates) {
-                        delete appData.settings.clienteRates[cliente];
-                    }
-                    saveToLocalStorage();
-                    renderClienteRatesList();
-                    enqueueSync('saveSettings', appData.settings);
-                    scheduleImmediateSync();
-                    showToast('Tarifa removida', 'success');
-                },
-                'Remover',
-                true
-            );
+        function deleteClienteRate(c) {
+            showCustomConfirm('Remover tarifa', `Remover a tarifa guardada para "${c}"?`, () => {
+                if (appData.settings.clienteRates) delete appData.settings.clienteRates[c];
+                saveToLocalStorage(); renderClienteRatesList(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Tarifa removida', 'success');
+            }, 'Remover', true);
         }
 
         async function testConnectionGetAll() {
             const inputUrl = (document.getElementById('cfg-script-url')?.value || appData?.settings?.scriptUrl || '').trim();
-            const resultEl = document.getElementById('connection-test-result');
-            const btn = document.getElementById('btn-test-connection');
+            const resultEl = document.getElementById('connection-test-result'), btn = document.getElementById('btn-test-connection');
             if (!resultEl) return;
-
             resultEl.style.display = 'block';
-            if (!inputUrl) {
-                resultEl.className = 'conn-test-box warn';
-                resultEl.innerHTML = '<strong>URL em falta:</strong> preencha o URL da Web App (/exec) do Google Apps Script.';
-                return;
-            }
-
-            if (btn) btn.disabled = true;
-            resultEl.className = 'conn-test-box';
-            resultEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> A consultar <code>GET ?action=getAll</code>...';
-
+            if (!inputUrl) { resultEl.className = 'conn-test-box warn'; resultEl.innerHTML = '<strong>URL em falta:</strong> preencha o URL da Web App (/exec).'; return; }
+            if (btn) btn.disabled = true; resultEl.className = 'conn-test-box'; resultEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> A consultar <code>GET ?action=getAll</code>...';
             try {
                 const sep = inputUrl.includes('?') ? '&' : '?';
                 const res = await fetch(`${inputUrl}${sep}action=getAll&t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) {
-                    resultEl.className = 'conn-test-box err';
-                    resultEl.innerHTML = `<strong>Erro HTTP ${res.status}:</strong> não foi possível ler o endpoint.`;
-                    return;
-                }
-
+                if (!res.ok) { resultEl.className = 'conn-test-box err'; resultEl.innerHTML = `<strong>Erro HTTP ${res.status}</strong>`; return; }
                 const json = await res.json();
-                if (!json || json.ok !== true) {
-                    resultEl.className = 'conn-test-box err';
-                    resultEl.innerHTML = `<strong>Resposta inválida:</strong> ${escapeHTML(json?.error || 'ok !== true')}`;
-                    return;
-                }
-
-                const settings = json.settings || {};
-                const hasClienteRatesProp = Object.prototype.hasOwnProperty.call(settings, 'clienteRates');
-                const ratesObj = (hasClienteRatesProp && settings.clienteRates && typeof settings.clienteRates === 'object' && !Array.isArray(settings.clienteRates))
-                    ? settings.clienteRates
-                    : null;
-
+                if (!json || json.ok !== true) { resultEl.className = 'conn-test-box err'; resultEl.innerHTML = `<strong>Resposta inválida:</strong> ${escapeHTML(json?.error || 'ok !== true')}`; return; }
+                const ratesObj = (json.settings && typeof json.settings.clienteRates === 'object' && !Array.isArray(json.settings.clienteRates)) ? json.settings.clienteRates : null;
                 if (ratesObj) {
                     const keys = Object.keys(ratesObj).filter((k) => String(k || '').trim() !== '');
                     resultEl.className = 'conn-test-box ok';
-                    resultEl.innerHTML =
-                        `<strong>Ligação OK — clienteRates veio do Sheets</strong> (${keys.length} ${keys.length === 1 ? 'tarifa' : 'tarifas'})` +
-                        (keys.length ? `<br><span style="color:var(--text-main);">Clientes: ${escapeHTML(keys.join(', '))}</span>` : '');
+                    resultEl.innerHTML = `<strong>Ligação OK — clienteRates veio do Sheets</strong> (${keys.length} ${keys.length === 1 ? 'tarifa' : 'tarifas'})` + (keys.length ? `<br><span style="color:var(--text-main);">Clientes: ${escapeHTML(keys.join(', '))}</span>` : '');
                 } else {
                     resultEl.className = 'conn-test-box warn';
-                    resultEl.innerHTML =
-                        '<strong>Ligação OK, mas sem clienteRates no Sheets:</strong> <code>settings.clienteRates</code> não veio como objeto em <code>getAll</code>.';
+                    resultEl.innerHTML = '<strong>Ligação OK, mas sem clienteRates:</strong> confirme se atualizou o Código.gs e criou Nova versão.';
                 }
-            } catch (err) {
-                resultEl.className = 'conn-test-box err';
-                resultEl.innerHTML = `<strong>Falha no GET getAll:</strong> ${escapeHTML(err?.message || String(err))}`;
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+            } catch (err) { resultEl.className = 'conn-test-box err'; resultEl.innerHTML = `<strong>Falha no GET getAll:</strong> ${escapeHTML(err?.message || String(err))}`; }
+            finally { if (btn) btn.disabled = false; }
         }
 
         function populateSettingsForm() {
@@ -2443,8 +1280,7 @@
             renderClienteRatesList();
         }
         function saveGeneralSettings() {
-            const pin = document.getElementById('cfg-pin').value.trim();
-            if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning');
+            const pin = document.getElementById('cfg-pin').value.trim(); if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning');
             appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim(), apiToken: document.getElementById('cfg-api-token').value.trim() });
             saveToLocalStorage(); applyTheme(); updateStatsAndBadge(); renderRegistos(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Configurações guardadas', 'success');
         }
@@ -2455,17 +1291,13 @@
 
         function enqueueSync(action, payload) {
             const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-            if (action === 'saveSettings') {
-                appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings');
-            }
+            if (action === 'saveSettings') appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings');
             appData.syncQueue.push({ id, action, payload, queuedAt: new Date().toISOString() });
             saveToLocalStorage();
         }
-
         function scheduleImmediateSync() { if (!navigator.onLine) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncData(false), 350); }
         function updateSyncUI() {
-            const p = appData.syncQueue.length;
-            const dBtn = document.getElementById('btn-sync-desktop'), dTxt = document.getElementById('sync-status-text'), mPill = document.getElementById('mobile-sync-pill'), mLbl = document.getElementById('mobile-sync-label');
+            const p = appData.syncQueue.length, dBtn = document.getElementById('btn-sync-desktop'), dTxt = document.getElementById('sync-status-text'), mPill = document.getElementById('mobile-sync-pill'), mLbl = document.getElementById('mobile-sync-label');
             if (isSyncing) { if (dTxt) dTxt.textContent = 'A sincronizar...'; if (mLbl) mLbl.textContent = 'A sincronizar'; return; }
             if (p > 0) { if (dTxt) dTxt.textContent = `Pendentes (${p})`; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill error'; if (mLbl) mLbl.textContent = `${p} pendente${p > 1 ? 's' : ''}`; }
             else if (appData.lastSync) { if (dTxt) dTxt.textContent = 'Sincronizado'; dBtn?.classList.add('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill synced'; if (mLbl) mLbl.textContent = 'Sincronizado'; }
@@ -2473,21 +1305,9 @@
         }
 
         function mergeRemoteCollection(localList, remoteList, pendingIds = new Set()) {
-            const localById = new Map(localList.map((item) => [String(item.id), item]));
-            const remoteById = new Map(remoteList.map((item) => [String(item.id), item]));
-            const merged = remoteList.map((remote) => {
-                const local = localById.get(String(remote.id));
-                if (local && pendingIds.has(String(remote.id)) && Date.parse(local.updatedAt || 0) >= Date.parse(remote.updatedAt || 0)) {
-                    return local;
-                }
-                return remote;
-            });
-            localList.forEach((local) => {
-                const id = String(local.id);
-                if (!remoteById.has(id) && pendingIds.has(id)) {
-                    merged.push(local);
-                }
-            });
+            const localById = new Map(localList.map((item) => [String(item.id), item])), remoteById = new Map(remoteList.map((item) => [String(item.id), item]));
+            const merged = remoteList.map((remote) => { const local = localById.get(String(remote.id)); if (local && pendingIds.has(String(remote.id)) && Date.parse(local.updatedAt || 0) >= Date.parse(remote.updatedAt || 0)) return local; return remote; });
+            localList.forEach((local) => { const id = String(local.id); if (!remoteById.has(id) && pendingIds.has(id)) merged.push(local); });
             return merged;
         }
 
@@ -2496,190 +1316,98 @@
             const remObj = (remoteRates && typeof remoteRates === 'object' && !Array.isArray(remoteRates)) ? remoteRates : {};
             const expKeys = Object.keys(expObj).filter((k) => String(k || '').trim() !== '');
             if (expKeys.length === 0) return true;
-            return expKeys.every((k) => {
-                if (!Object.prototype.hasOwnProperty.call(remObj, k)) return false;
-                const expVal = Number(expObj[k]);
-                const remVal = Number(remObj[k]);
-                return !Number.isNaN(expVal) && !Number.isNaN(remVal) && Math.abs(expVal - remVal) < 0.0001;
-            });
+            const remNorm = new Map(Object.entries(remObj).filter(([k]) => String(k || '').trim() !== '').map(([k, v]) => [String(k).trim().toLowerCase(), Number(v)]));
+            return expKeys.every((k) => { const nk = String(k).trim().toLowerCase(); if (!remNorm.has(nk)) return false; const ev = Number(expObj[k]), rv = remNorm.get(nk); return Number.isFinite(ev) && Number.isFinite(rv) && Math.abs(ev - rv) < 0.0001; });
         }
 
         async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
-            isSyncing = true; updateSyncUI();
-            let hadPartialFailure = false;
+            isSyncing = true; updateSyncUI(); let hadPartialFailure = false;
             try {
                 if (appData.syncQueue.length) {
-                    const snap = [...appData.syncQueue];
-                    const confirmedSet = new Set();
-                    const opaqueSentItems = [];
-
+                    const snap = [...appData.syncQueue], confirmedSet = new Set(), opaqueSentItems = [];
                     for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
                         const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE);
-                        const payload = {
-                            action: 'batchSync',
-                            token: appData.settings.apiToken || '',
-                            items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload }))
-                        };
+                        const payload = { action: 'batchSync', token: appData.settings.apiToken || '', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload })) };
                         try {
-                            const postRes = await fetch(url, {
-                                method: 'POST',
-                                mode: 'no-cors',
-                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                body: JSON.stringify(payload)
-                            });
+                            const postRes = await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
                             if (postRes && postRes.type !== 'opaque') {
-                                if (postRes.ok) {
-                                    const postJson = await postRes.json().catch(() => null);
-                                    if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
-                                        postJson.syncedIds.forEach((id) => confirmedSet.add(String(id)));
-                                        if (confirmedSet.size < chunk.length) hadPartialFailure = true;
-                                    } else {
-                                        hadPartialFailure = true;
-                                    }
-                                } else {
-                                    hadPartialFailure = true;
-                                }
-                            } else {
-                                opaqueSentItems.push(...chunk);
-                            }
-                        } catch (_) {
-                            hadPartialFailure = true;
-                        }
+                                if (postRes.ok) { const postJson = await postRes.json().catch(() => null); if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) { postJson.syncedIds.forEach((id) => confirmedSet.add(String(id))); if (confirmedSet.size < chunk.length) hadPartialFailure = true; } else hadPartialFailure = true; }
+                                else hadPartialFailure = true;
+                            } else opaqueSentItems.push(...chunk);
+                        } catch (_) { hadPartialFailure = true; }
                     }
-
                     const sep = url.includes('?') ? '&' : '?';
                     const res = await fetch(`${url}${sep}action=getAll&t=${Date.now()}`, { cache: 'no-store' });
                     const json = await res.json().catch(() => null);
                     if (json && json.ok) {
                         if (opaqueSentItems.length > 0) {
-                            const remoteRegIds = new Set((json.registos || []).map((r) => String(r.id)));
-                            const remoteDespIds = new Set((json.despesas || []).map((d) => String(d.id)));
-                            const remoteAgIds = new Set((json.agenda || []).map((a) => String(a.id)));
-                            const remoteRates = (json.settings && json.settings.clienteRates && typeof json.settings.clienteRates === 'object')
-                                ? json.settings.clienteRates
-                                : {};
-
+                            const remoteRegIds = new Set((json.registos || []).map((r) => String(r.id))), remoteDespIds = new Set((json.despesas || []).map((d) => String(d.id))), remoteAgIds = new Set((json.agenda || []).map((a) => String(a.id)));
+                            const remoteRates = (json.settings && json.settings.clienteRates && typeof json.settings.clienteRates === 'object') ? json.settings.clienteRates : {};
                             opaqueSentItems.forEach((item) => {
                                 const pid = String(item.payload?.id || '');
-                                if (item.action === 'addRegisto' || item.action === 'updateRegisto') {
-                                    if (remoteRegIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
-                                } else if (item.action === 'deleteRegisto') {
-                                    if (!remoteRegIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
-                                } else if (item.action === 'addDespesa' || item.action === 'updateDespesa') {
-                                    if (remoteDespIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
-                                } else if (item.action === 'deleteDespesa') {
-                                    if (!remoteDespIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
-                                } else if (item.action === 'addAgenda' || item.action === 'updateAgenda') {
-                                    if (remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
-                                } else if (item.action === 'deleteAgenda') {
-                                    if (!remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true;
-                                } else if (item.action === 'saveSettings') {
+                                if (item.action === 'addRegisto' || item.action === 'updateRegisto') { if (remoteRegIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
+                                else if (item.action === 'deleteRegisto') { if (!remoteRegIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
+                                else if (item.action === 'addDespesa' || item.action === 'updateDespesa') { if (remoteDespIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
+                                else if (item.action === 'deleteDespesa') { if (!remoteDespIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
+                                else if (item.action === 'addAgenda' || item.action === 'updateAgenda') { if (remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
+                                else if (item.action === 'deleteAgenda') { if (!remoteAgIds.has(pid)) confirmedSet.add(String(item.id)); else hadPartialFailure = true; }
+                                else if (item.action === 'saveSettings') {
+                                    const hasRatesProp = Boolean(json.settings && Object.prototype.hasOwnProperty.call(json.settings, 'clienteRates'));
                                     const expectedRates = item.payload && item.payload.clienteRates;
-                                    if (verifyClienteRatesMatch(expectedRates, remoteRates)) {
-                                        confirmedSet.add(String(item.id));
-                                    } else {
-                                        hadPartialFailure = true;
-                                    }
+                                    if (!hasRatesProp) { hadPartialFailure = true; console.warn('[syncData] getAll sem settings.clienteRates.'); }
+                                    else if (verifyClienteRatesMatch(expectedRates, remoteRates)) confirmedSet.add(String(item.id));
+                                    else { hadPartialFailure = true; console.warn('[syncData] clienteRates divergente.', { expectedRates, remoteRates }); }
                                 }
                             });
                         }
-
-                        appData.syncQueue = appData.syncQueue.filter((item) => {
-                            if (!confirmedSet.has(String(item.id))) return true;
-                            const current = snap.find((s) => s.id === item.id);
-                            return current && current.queuedAt && item.queuedAt !== current.queuedAt;
-                        });
-
+                        appData.syncQueue = appData.syncQueue.filter((item) => { if (!confirmedSet.has(String(item.id))) return true; const cur = snap.find((s) => s.id === item.id); return cur && cur.queuedAt && item.queuedAt !== cur.queuedAt; });
                         applyRemoteSnapshot(json, url);
-                        if (!hadPartialFailure && appData.syncQueue.length === 0) {
-                            appData.lastSync = new Date().toISOString();
-                        }
-                        saveToLocalStorage();
-                        applyTheme();
-                        refreshClientesUI(false);
-                        updateStatsAndBadge();
-                        renderCalendarCarousel();
-                        renderRegistos();
+                        if (!hadPartialFailure && appData.syncQueue.length === 0) appData.lastSync = new Date().toISOString();
+                        saveToLocalStorage(); applyTheme(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
                         if (currentTab === 'configuracoes') renderClienteRatesList();
                         if (hadPartialFailure && showFeedback) showToast('Sheets não confirmou todas as alterações (verifique API_TOKEN e implementação /exec)', 'warning');
                         else if (!hadPartialFailure && showFeedback) showToast('Sincronização concluída', 'success');
-                    } else {
-                        saveToLocalStorage();
-                        if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning');
-                    }
+                    } else { saveToLocalStorage(); if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning'); }
                 } else {
                     const sep = url.includes('?') ? '&' : '?';
                     const res = await fetch(`${url}${sep}action=getAll&t=${Date.now()}`, { cache: 'no-store' });
                     const json = await res.json();
                     if (json && json.ok) {
-                        applyRemoteSnapshot(json, url);
-                        appData.lastSync = new Date().toISOString();
-                        saveToLocalStorage();
-                        applyTheme();
-                        refreshClientesUI(false);
-                        updateStatsAndBadge();
-                        renderCalendarCarousel();
-                        renderRegistos();
+                        applyRemoteSnapshot(json, url); appData.lastSync = new Date().toISOString(); saveToLocalStorage(); applyTheme(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
                         if (currentTab === 'configuracoes') renderClienteRatesList();
                         if (showFeedback) showToast('Sincronização concluída', 'success');
-                    } else if (showFeedback) {
-                        showToast('Falha na leitura após sincronizar', 'warning');
-                    }
+                    } else if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning');
                 }
-            } catch (_) {
-                if (showFeedback) showToast('Falha na sincronização', 'error');
-            } finally {
-                isSyncing = false;
-                updateSyncUI();
-            }
+            } catch (_) { if (showFeedback) showToast('Falha na sincronização', 'error'); }
+            finally { isSyncing = false; updateSyncUI(); }
         }
 
         function applyRemoteSnapshot(json, fallbackUrl) {
             const pendingIds = new Set(appData.syncQueue.map((q) => q.payload && q.payload.id).filter(Boolean).map(String));
-            if (Array.isArray(json.registos)) {
-                const remoteRegs = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
-                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs, pendingIds);
-            }
-            if (Array.isArray(json.despesas)) {
-                appData.despesas = mergeRemoteCollection(appData.despesas, json.despesas, pendingIds);
-            }
-            if (Array.isArray(json.agenda)) {
-                appData.agenda = mergeRemoteCollection(appData.agenda, json.agenda, pendingIds);
-            }
+            if (Array.isArray(json.registos)) appData.registos = mergeRemoteCollection(appData.registos, json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) })), pendingIds);
+            if (Array.isArray(json.despesas)) appData.despesas = mergeRemoteCollection(appData.despesas, json.despesas, pendingIds);
+            if (Array.isArray(json.agenda)) appData.agenda = mergeRemoteCollection(appData.agenda, json.agenda, pendingIds);
             if (json.settings && typeof json.settings === 'object') {
                 const hasPendingSettings = appData.syncQueue.some((q) => q.action === 'saveSettings');
-                appData.settings = normalizeSettings({
-                    ...json.settings,
-                    ...(hasPendingSettings ? { clienteRates: appData.settings.clienteRates, bonuses: appData.settings.bonuses } : {}),
-                    scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl,
-                    apiToken: appData.settings.apiToken || ''
-                });
+                appData.settings = normalizeSettings({ ...json.settings, ...(hasPendingSettings ? { clienteRates: appData.settings.clienteRates, bonuses: appData.settings.bonuses } : {}), scriptUrl: json.settings.scriptUrl || appData.settings.scriptUrl || fallbackUrl, apiToken: appData.settings.apiToken || '' });
             }
         }
 
         function updateNetworkBanner() { document.getElementById('offline-banner')?.classList.toggle('show', !navigator.onLine); }
         function initPullToRefresh() {
-            const ptr = document.getElementById('ptr-indicator'), txt = document.getElementById('ptr-text');
-            let startY = 0, pulling = false;
+            const ptr = document.getElementById('ptr-indicator'), txt = document.getElementById('ptr-text'); let startY = 0, pulling = false;
             window.addEventListener('touchstart', (e) => { if (window.scrollY <= 2 && currentTab === 'registos') { startY = e.touches[0].clientY; pulling = true; } }, { passive: true });
             window.addEventListener('touchmove', (e) => { if (!pulling) return; const dy = e.touches[0].clientY - startY; if (dy > 16 && window.scrollY <= 2) { ptr.style.height = `${Math.min(54, dy * 0.45)}px`; txt.textContent = dy > 75 ? 'Solte para sincronizar' : 'Puxe para sincronizar'; } }, { passive: true });
             window.addEventListener('touchend', async () => { if (!pulling) return; pulling = false; if (parseFloat(ptr.style.height || '0') >= 28) { ptr.style.height = '44px'; txt.textContent = 'A sincronizar...'; await syncData(true); } ptr.style.height = '0'; });
         }
 
         function initAppAfterAuth() { applyTheme(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
-
         window.addEventListener('scroll', () => document.getElementById('mobile-top-header')?.classList.toggle('is-scrolled', window.scrollY > 6), { passive: true });
         window.addEventListener('online', () => { updateNetworkBanner(); if (appData.settings.scriptUrl) syncData(false); });
         window.addEventListener('offline', updateNetworkBanner);
-        window.addEventListener('beforeunload', (e) => {
-            if (formIsDirty) {
-                e.preventDefault();
-                e.returnValue = '';
-            }
-        });
-
+        window.addEventListener('beforeunload', (e) => { if (formIsDirty) { e.preventDefault(); e.returnValue = ''; } });
         document.addEventListener('DOMContentLoaded', () => {
             loadFromLocalStorage(); applyTheme(); updateNetworkBanner(); initPullToRefresh();
             if (sessionStorage.getItem('gh_auth_ok') === '1') { document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; initAppAfterAuth(); }
