@@ -1163,6 +1163,38 @@
                     </div>
                     <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveSurchargeSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Acréscimos</button></div>
                 </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-building-user" style="color:var(--primary);"></i> Tarifas Guardadas por Cliente</h2>
+                    </div>
+                    <div class="registo-form-grid" style="margin-bottom:12px;">
+                        <div class="col-span-2">
+                            <label class="field-label" for="cfg-rate-cliente">Cliente / Local</label>
+                            <input type="text" id="cfg-rate-cliente" list="clientes-datalist" placeholder="Ex.: Hospital, Clínica..." />
+                        </div>
+                        <div>
+                            <label class="field-label" for="cfg-rate-valor">Valor / Hora (€)</label>
+                            <input type="number" id="cfg-rate-valor" step="0.01" min="0" placeholder="0.00" />
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="saveClienteRateFromConfig()">
+                            <i class="fa-solid fa-plus"></i> Guardar Tarifa
+                        </button>
+                    </div>
+                    <div class="table-responsive" style="display:block;margin-top:0;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Valor / Hora</th>
+                                    <th style="text-align:right;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cliente-rates-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </section>
         </div>
 
@@ -2216,12 +2248,95 @@
             reader.readAsText(file);
         }
 
+        function renderClienteRatesList() {
+            const tbody = document.getElementById('cliente-rates-tbody');
+            if (!tbody) return;
+            const rates = appData.settings.clienteRates || {};
+            const entries = Object.entries(rates)
+                .filter(([k]) => String(k || '').trim() !== '')
+                .sort((a, b) => a[0].localeCompare(b[0], 'pt'));
+
+            if (!entries.length) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">Sem tarifas guardadas por cliente.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = entries.map(([cliente, valor]) => {
+                const safeCliente = escapeHTML(cliente);
+                const jsCliente = JSON.stringify(cliente);
+                const numValor = Number(valor) || 0;
+                return `
+                    <tr>
+                        <td><strong>${safeCliente}</strong></td>
+                        <td>${formatCurrency(numValor)}</td>
+                        <td style="text-align:right;">
+                            <div class="action-btns" style="justify-content:flex-end;">
+                                <button type="button" class="icon-action-btn" title="Editar tarifa" onclick='editClienteRateInConfig(${jsCliente}, ${numValor})'>
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" class="icon-action-btn delete-btn" title="Remover tarifa" onclick='deleteClienteRate(${jsCliente})'>
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function editClienteRateInConfig(cliente, valor) {
+            document.getElementById('cfg-rate-cliente').value = cliente;
+            document.getElementById('cfg-rate-valor').value = Number(valor) || 0;
+            document.getElementById('cfg-rate-valor').focus();
+        }
+
+        function saveClienteRateFromConfig() {
+            const cliente = (document.getElementById('cfg-rate-cliente')?.value || '').trim();
+            const valor = Number(document.getElementById('cfg-rate-valor')?.value);
+            if (!cliente) return showToast('Indique o nome do cliente', 'warning');
+            if (isNaN(valor) || valor < 0) return showToast('Indique um valor/hora válido', 'warning');
+
+            if (!appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') {
+                appData.settings.clienteRates = {};
+            }
+            appData.settings.clienteRates[cliente] = valor;
+
+            document.getElementById('cfg-rate-cliente').value = '';
+            document.getElementById('cfg-rate-valor').value = '';
+
+            saveToLocalStorage();
+            renderClienteRatesList();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast('Tarifa guardada', 'success');
+        }
+
+        function deleteClienteRate(cliente) {
+            showCustomConfirm(
+                'Remover tarifa',
+                `Remover a tarifa guardada para "${cliente}"?`,
+                () => {
+                    if (appData.settings.clienteRates) {
+                        delete appData.settings.clienteRates[cliente];
+                    }
+                    saveToLocalStorage();
+                    renderClienteRatesList();
+                    enqueueSync('saveSettings', appData.settings);
+                    scheduleImmediateSync();
+                    showToast('Tarifa removida', 'success');
+                },
+                'Remover',
+                true
+            );
+        }
+
         function populateSettingsForm() {
             const s = normalizeSettings(appData.settings);
             document.getElementById('cfg-app-name').value = s.appName; document.getElementById('cfg-default-rate').value = s.defaultRate || ''; document.getElementById('cfg-monthly-goal').value = s.monthlyGoal; document.getElementById('cfg-page-size').value = String(s.pageSize); document.getElementById('cfg-theme-mode').value = s.themeMode; document.getElementById('cfg-tema-visual').value = s.temaVisual; document.getElementById('cfg-pin').value = s.pin; document.getElementById('cfg-script-url').value = s.scriptUrl; document.getElementById('cfg-api-token').value = s.apiToken;
             document.getElementById('cfg-bonus-noturno-ativo').checked = s.bonuses.noturno.enabled; document.getElementById('cfg-bonus-noturno-pct').value = s.bonuses.noturno.pct; document.getElementById('cfg-bonus-noturno-inicio').value = s.bonuses.noturno.start; document.getElementById('cfg-bonus-noturno-fim').value = s.bonuses.noturno.end;
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
             document.getElementById('cfg-bonus-feriado-ativo').checked = s.bonuses.feriado.enabled; document.getElementById('cfg-bonus-feriado-pct').value = s.bonuses.feriado.pct; document.getElementById('cfg-feriados-extra').value = s.bonuses.feriado.extraDates;
+            renderClienteRatesList();
         }
         function saveGeneralSettings() {
             const pin = document.getElementById('cfg-pin').value.trim();
