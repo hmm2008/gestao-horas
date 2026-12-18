@@ -456,6 +456,19 @@
         .btn-secondary { background: var(--secondary); border-color: var(--secondary); color: #fff; }
         .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 
+        .conn-test-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card-alt);
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+        .conn-test-box.ok { border-color: rgba(52, 199, 89, 0.45); color: var(--secondary); }
+        .conn-test-box.warn { border-color: rgba(255, 149, 0, 0.45); color: var(--warning); }
+        .conn-test-box.err { border-color: rgba(255, 59, 48, 0.45); color: var(--danger); }
+
         .mobile-form-toggle-header, .mobile-filters-toggle-header { display: none; }
         .filter-active-badge {
             display: inline-flex;
@@ -1121,7 +1134,13 @@
             <!-- SECÇÃO 6: CONFIGURAÇÕES -->
             <section id="sec-configuracoes" class="section-container">
                 <div class="card">
-                    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Preferências Gerais e Sincronização</h2></div>
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Preferências Gerais e Sincronização</h2>
+                        <button type="button" class="btn btn-sm" id="btn-test-connection" onclick="testConnectionGetAll()">
+                            <i class="fa-solid fa-plug-circle-check"></i>
+                            <span>Testar Ligação</span>
+                        </button>
+                    </div>
                     <div class="settings-grid">
                         <div><label class="field-label" for="cfg-app-name">Nome da Aplicação</label><input type="text" id="cfg-app-name" /></div>
                         <div><label class="field-label" for="cfg-default-rate">Valor / Hora Padrão (€)</label><input type="number" id="cfg-default-rate" step="0.01" min="0" /></div>
@@ -1133,6 +1152,7 @@
                         <div><label class="field-label" for="cfg-script-url">URL Google Apps Script</label><input type="url" id="cfg-script-url" /></div>
                         <div class="col-span-2"><label class="field-label" for="cfg-api-token">Token de Sincronização (opcional — API_TOKEN)</label><input type="password" id="cfg-api-token" placeholder="Deixe vazio se não usar token" /></div>
                     </div>
+                    <div id="connection-test-result" class="conn-test-box" style="display:none;"></div>
                     <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
                 </div>
                 <div class="card">
@@ -2354,6 +2374,64 @@
                 'Remover',
                 true
             );
+        }
+
+        async function testConnectionGetAll() {
+            const inputUrl = (document.getElementById('cfg-script-url')?.value || appData?.settings?.scriptUrl || '').trim();
+            const resultEl = document.getElementById('connection-test-result');
+            const btn = document.getElementById('btn-test-connection');
+            if (!resultEl) return;
+
+            resultEl.style.display = 'block';
+            if (!inputUrl) {
+                resultEl.className = 'conn-test-box warn';
+                resultEl.innerHTML = '<strong>URL em falta:</strong> preencha o URL da Web App (/exec) do Google Apps Script.';
+                return;
+            }
+
+            if (btn) btn.disabled = true;
+            resultEl.className = 'conn-test-box';
+            resultEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> A consultar <code>GET ?action=getAll</code>...';
+
+            try {
+                const sep = inputUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${inputUrl}${sep}action=getAll&t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) {
+                    resultEl.className = 'conn-test-box err';
+                    resultEl.innerHTML = `<strong>Erro HTTP ${res.status}:</strong> não foi possível ler o endpoint.`;
+                    return;
+                }
+
+                const json = await res.json();
+                if (!json || json.ok !== true) {
+                    resultEl.className = 'conn-test-box err';
+                    resultEl.innerHTML = `<strong>Resposta inválida:</strong> ${escapeHTML(json?.error || 'ok !== true')}`;
+                    return;
+                }
+
+                const settings = json.settings || {};
+                const hasClienteRatesProp = Object.prototype.hasOwnProperty.call(settings, 'clienteRates');
+                const ratesObj = (hasClienteRatesProp && settings.clienteRates && typeof settings.clienteRates === 'object' && !Array.isArray(settings.clienteRates))
+                    ? settings.clienteRates
+                    : null;
+
+                if (ratesObj) {
+                    const keys = Object.keys(ratesObj).filter((k) => String(k || '').trim() !== '');
+                    resultEl.className = 'conn-test-box ok';
+                    resultEl.innerHTML =
+                        `<strong>Ligação OK — clienteRates veio do Sheets</strong> (${keys.length} ${keys.length === 1 ? 'tarifa' : 'tarifas'})` +
+                        (keys.length ? `<br><span style="color:var(--text-main);">Clientes: ${escapeHTML(keys.join(', '))}</span>` : '');
+                } else {
+                    resultEl.className = 'conn-test-box warn';
+                    resultEl.innerHTML =
+                        '<strong>Ligação OK, mas sem clienteRates no Sheets:</strong> <code>settings.clienteRates</code> não veio como objeto em <code>getAll</code>.';
+                }
+            } catch (err) {
+                resultEl.className = 'conn-test-box err';
+                resultEl.innerHTML = `<strong>Falha no GET getAll:</strong> ${escapeHTML(err?.message || String(err))}`;
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         function populateSettingsForm() {
