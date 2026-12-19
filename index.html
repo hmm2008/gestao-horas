@@ -582,7 +582,7 @@
             <!-- SECÇÃO 5: EXPORTAR -->
             <section id="sec-exportar" class="section-container">
                 <div class="card">
-                    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF Personalizado</h2></div>
+                    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF / CSV Personalizado</h2></div>
                     <div class="export-grid">
                         <div><label class="field-label" for="pdf-filter-cliente">Cliente</label><select id="pdf-filter-cliente" onchange="updatePdfFilterPreview()"><option value="todos">Todos os clientes</option></select></div>
                         <div><label class="field-label" for="pdf-filter-mes">Mês</label><select id="pdf-filter-mes" onchange="updatePdfFilterPreview()"><option value="todos">Todos os meses</option></select></div>
@@ -592,6 +592,7 @@
                         <label><input type="checkbox" id="pdf-inc-kpis" checked /> Incluir resumo de totais</label>
                         <label><input type="checkbox" id="pdf-inc-horas" checked /> Coluna horas</label>
                         <label><input type="checkbox" id="pdf-inc-valores" checked /> Coluna valores</label>
+                        <label><input type="checkbox" id="pdf-inc-estado" checked /> Coluna estado (Recebido / Por receber)</label>
                         <label><input type="checkbox" id="pdf-inc-notas" checked /> Coluna notas</label>
                         <label style="margin-left:auto;">Orientação: <select id="pdf-orientacao" style="width:auto;min-height:34px;padding:4px 8px;"><option value="portrait">Vertical (A4)</option><option value="landscape">Horizontal (A4)</option></select></label>
                     </div>
@@ -1367,8 +1368,15 @@
 
         function buildReportData() {
             const list = [...getPdfFilteredRegistos()].sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')) || String(a.inicio || '').localeCompare(String(b.inicio || '')));
-            const incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false, incHoras = document.getElementById('pdf-inc-horas')?.checked !== false, incValores = document.getElementById('pdf-inc-valores')?.checked !== false, incNotas = document.getElementById('pdf-inc-notas')?.checked !== false;
-            const orientation = document.getElementById('pdf-orientacao')?.value || 'portrait', clienteSel = document.getElementById('pdf-filter-cliente')?.value || 'todos', mesSel = document.getElementById('pdf-filter-mes')?.value || 'todos', estadoSel = document.getElementById('pdf-filter-estado')?.value || 'todos';
+            const incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false;
+            const incHoras = document.getElementById('pdf-inc-horas')?.checked !== false;
+            const incValores = document.getElementById('pdf-inc-valores')?.checked !== false;
+            const incEstado = document.getElementById('pdf-inc-estado')?.checked !== false;
+            const incNotas = document.getElementById('pdf-inc-notas')?.checked !== false;
+            const orientation = document.getElementById('pdf-orientacao')?.value || 'portrait';
+            const clienteSel = document.getElementById('pdf-filter-cliente')?.value || 'todos';
+            const mesSel = document.getElementById('pdf-filter-mes')?.value || 'todos';
+            const estadoSel = document.getElementById('pdf-filter-estado')?.value || 'todos';
             let totalHours = 0, totalBase = 0, totalExtra = 0, totalGeral = 0, totalRecebido = 0, totalPorReceber = 0;
             const computedRows = list.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago);
@@ -1376,12 +1384,10 @@
                 if (isPaid) totalRecebido += bd.totalAmount; else totalPorReceber += bd.totalAmount;
                 return { r, bd, isPaid };
             });
-            return { list, computedRows, incKpis, incHoras, incValores, incNotas, orientation, clienteSel, mesSel, estadoSel, totalHours, totalBase, totalExtra, totalGeral, totalRecebido, totalPorReceber };
+            return { list, computedRows, incKpis, incHoras, incValores, incEstado, incNotas, orientation, clienteSel, mesSel, estadoSel, totalHours, totalBase, totalExtra, totalGeral, totalRecebido, totalPorReceber };
         }
 
-        function getJsPdfConstructor() {
-            return window.jspdf?.jsPDF || window.jsPDF || null;
-        }
+        function getJsPdfConstructor() { return window.jspdf?.jsPDF || window.jsPDF || null; }
 
         function buildPdfDocument(report) {
             const JsPDFCtor = getJsPdfConstructor();
@@ -1394,19 +1400,23 @@
             if (report.incKpis) {
                 doc.setFontSize(9.5);
                 doc.text(`Turnos: ${report.list.length}   |   Horas: ${formatHoursLabel(report.totalHours)}   |   Base: ${formatCurrency(report.totalBase)}   |   Acréscimos: ${formatCurrency(report.totalExtra)}   |   Total: ${formatCurrency(report.totalGeral)}`, 40, startY);
-                doc.text(`Recebido: ${formatCurrency(report.totalRecebido)}   |   Por receber: ${formatCurrency(report.totalPorReceber)}`, 40, startY + 14);
-                startY += 28;
+                if (report.incEstado) {
+                    doc.text(`Recebido: ${formatCurrency(report.totalRecebido)}   |   Por receber: ${formatCurrency(report.totalPorReceber)}`, 40, startY + 14);
+                    startY += 28;
+                } else {
+                    startY += 16;
+                }
             }
             const head = ['Data', 'Cliente', 'Horário'];
             if (report.incHoras) head.push('Horas');
             if (report.incValores) { head.push('Valor/h'); head.push('Acréscimo'); head.push('Total'); }
-            head.push('Estado');
+            if (report.incEstado) head.push('Estado');
             if (report.incNotas) head.push('Notas');
             const body = report.computedRows.map(({ r, bd, isPaid }) => {
                 const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
                 if (report.incHoras) row.push(formatHoursLabel(bd.hours));
                 if (report.incValores) { row.push(formatCurrency(bd.rate)); row.push(bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '0,00 €'); row.push(formatCurrency(bd.totalAmount)); }
-                row.push(isPaid ? 'Recebido' : 'Por receber');
+                if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
                 if (report.incNotas) row.push(`${bd.tags.length ? `[${bd.tags.join(', ')}] ` : ''}${r.notas || ''}`.trim());
                 return row;
             });
@@ -1431,12 +1441,45 @@
 
         function buildCsvContent(report) {
             const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-            const headers = ['ID','Data','Cliente','Início','Fim','Horas','ValorHora','Base','Acréscimo','Total','RegrasAcréscimo','Estado','Notas'];
+            const headers = ['ID', 'Data', 'Cliente', 'Início', 'Fim'];
+            if (report.incHoras) headers.push('Horas');
+            if (report.incValores) headers.push('ValorHora', 'Base', 'Acréscimo', 'Total');
+            headers.push('RegrasAcréscimo');
+            if (report.incEstado) headers.push('Estado');
+            if (report.incNotas) headers.push('Notas');
+
             const lines = [headers.map(escapeCsv).join(';')];
             report.computedRows.forEach(({ r, bd, isPaid }) => {
-                lines.push([r.id, r.data, r.cliente, r.inicio, r.fim, bd.hours.toFixed(2).replace('.', ','), bd.rate.toFixed(2).replace('.', ','), bd.baseAmount.toFixed(2).replace('.', ','), bd.extraAmount.toFixed(2).replace('.', ','), bd.totalAmount.toFixed(2).replace('.', ','), bd.tags.join(' | '), isPaid ? 'Recebido' : 'Por receber', r.notas || ''].map(escapeCsv).join(';'));
+                const row = [r.id, r.data, r.cliente, r.inicio, r.fim];
+                if (report.incHoras) row.push(bd.hours.toFixed(2).replace('.', ','));
+                if (report.incValores) {
+                    row.push(
+                        bd.rate.toFixed(2).replace('.', ','),
+                        bd.baseAmount.toFixed(2).replace('.', ','),
+                        bd.extraAmount.toFixed(2).replace('.', ','),
+                        bd.totalAmount.toFixed(2).replace('.', ',')
+                    );
+                }
+                row.push(bd.tags.join(' | '));
+                if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
+                if (report.incNotas) row.push(r.notas || '');
+                lines.push(row.map(escapeCsv).join(';'));
             });
-            lines.push(['', 'TOTAL', '', '', '', report.totalHours.toFixed(2).replace('.', ','), '', report.totalBase.toFixed(2).replace('.', ','), report.totalExtra.toFixed(2).replace('.', ','), report.totalGeral.toFixed(2).replace('.', ','), '', '', ''].map(escapeCsv).join(';'));
+
+            const totalRow = ['', 'TOTAL', '', '', ''];
+            if (report.incHoras) totalRow.push(report.totalHours.toFixed(2).replace('.', ','));
+            if (report.incValores) {
+                totalRow.push(
+                    '',
+                    report.totalBase.toFixed(2).replace('.', ','),
+                    report.totalExtra.toFixed(2).replace('.', ','),
+                    report.totalGeral.toFixed(2).replace('.', ',')
+                );
+            }
+            totalRow.push('');
+            if (report.incEstado) totalRow.push('');
+            if (report.incNotas) totalRow.push('');
+            lines.push(totalRow.map(escapeCsv).join(';'));
             return '\uFEFF' + lines.join('\r\n');
         }
 
@@ -1460,26 +1503,28 @@
             try {
                 const report = buildReportData();
                 const suffix = report.mesSel !== 'todos' ? report.mesSel : getTodayISO();
+                const colSuffix = report.incEstado ? '' : '-sem-estado';
                 const meta = `Cliente: ${report.clienteSel === 'todos' ? 'Todos' : report.clienteSel} • Período: ${report.mesSel === 'todos' ? 'Todos' : report.mesSel} • Estado: ${report.estadoSel === 'todos' ? 'Todos' : (report.estadoSel === 'pago' ? 'Recebido' : 'Por receber')} • Gerado em: ${getTodayISO()}`;
 
                 if (mode === 'pdf') {
-                    const filename = `relatorio-horas-${suffix}.pdf`;
+                    const filename = `relatorio-horas-${suffix}${colSuffix}.pdf`;
                     let doc = null;
                     try { doc = buildPdfDocument(report); } catch (pdfErr) { console.error('[PDF]', pdfErr); doc = null; }
                     const head = ['Data', 'Cliente', 'Horário'];
                     if (report.incHoras) head.push('Horas');
                     if (report.incValores) { head.push('Valor/h'); head.push('Acréscimo'); head.push('Total'); }
-                    head.push('Estado');
+                    if (report.incEstado) head.push('Estado');
                     if (report.incNotas) head.push('Notas');
                     const rows = report.computedRows.map(({ r, bd, isPaid }) => {
                         const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
                         if (report.incHoras) row.push(formatHoursLabel(bd.hours));
                         if (report.incValores) { row.push(formatCurrency(bd.rate)); row.push(bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '0,00 €'); row.push(formatCurrency(bd.totalAmount)); }
-                        row.push(isPaid ? 'Recebido' : 'Por receber');
+                        if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
                         if (report.incNotas) row.push(`${bd.tags.length ? `[${bd.tags.join(', ')}] ` : ''}${r.notas || ''}`.trim());
                         return row;
                     });
-                    const kpis = report.incKpis ? `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)} | Recebido: ${formatCurrency(report.totalRecebido)} | Por receber: ${formatCurrency(report.totalPorReceber)}` : '';
+                    const kpisBase = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
+                    const kpis = report.incKpis ? (report.incEstado ? `${kpisBase} | Recebido: ${formatCurrency(report.totalRecebido)} | Por receber: ${formatCurrency(report.totalPorReceber)}` : kpisBase) : '';
                     const previewHtml = buildPrintDocumentHtml(`${appData.settings.appName} — Relatório de Horas`, meta, kpis, head, rows, null, report.orientation);
                     exportPreviewState = { mode: 'pdf', filename, csvContent: '', pdfDoc: doc, orientation: report.orientation, printHtml: previewHtml };
                     titleEl.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Pré-visualização PDF';
@@ -1493,11 +1538,32 @@
                     }
                     if (!doc) showToast('jsPDF indisponível: pode imprimir a pré-visualização.', 'warning');
                 } else {
-                    const filename = `registos-horas-${suffix}.csv`;
+                    const filename = `registos-horas-${suffix}${colSuffix}.csv`;
                     const csvContent = buildCsvContent(report);
-                    const head = ['Data','Cliente','Horário','Horas','Valor/h','Base','Acréscimo','Total','Regras','Estado','Notas'];
-                    const rows = report.computedRows.map(({ r, bd, isPaid }) => [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`, formatHoursLabel(bd.hours), formatCurrency(bd.rate), formatCurrency(bd.baseAmount), formatCurrency(bd.extraAmount), formatCurrency(bd.totalAmount), bd.tags.join(' | '), isPaid ? 'Recebido' : 'Por receber', r.notas || '']);
-                    const totalRow = ['TOTAL', '', '', formatHoursLabel(report.totalHours), '', formatCurrency(report.totalBase), formatCurrency(report.totalExtra), formatCurrency(report.totalGeral), '', '', ''];
+                    const head = ['Data', 'Cliente', 'Horário'];
+                    if (report.incHoras) head.push('Horas');
+                    if (report.incValores) head.push('Valor/h', 'Base', 'Acréscimo', 'Total');
+                    head.push('Regras');
+                    if (report.incEstado) head.push('Estado');
+                    if (report.incNotas) head.push('Notas');
+
+                    const rows = report.computedRows.map(({ r, bd, isPaid }) => {
+                        const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
+                        if (report.incHoras) row.push(formatHoursLabel(bd.hours));
+                        if (report.incValores) row.push(formatCurrency(bd.rate), formatCurrency(bd.baseAmount), formatCurrency(bd.extraAmount), formatCurrency(bd.totalAmount));
+                        row.push(bd.tags.join(' | '));
+                        if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
+                        if (report.incNotas) row.push(r.notas || '');
+                        return row;
+                    });
+
+                    const totalRow = ['TOTAL', '', ''];
+                    if (report.incHoras) totalRow.push(formatHoursLabel(report.totalHours));
+                    if (report.incValores) totalRow.push('', formatCurrency(report.totalBase), formatCurrency(report.totalExtra), formatCurrency(report.totalGeral));
+                    totalRow.push('');
+                    if (report.incEstado) totalRow.push('');
+                    if (report.incNotas) totalRow.push('');
+
                     const kpis = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
                     const previewHtml = buildPrintDocumentHtml(`${appData.settings.appName} — Exportação CSV`, meta, kpis, head, rows, totalRow, 'landscape');
                     exportPreviewState = { mode: 'csv', filename, csvContent, pdfDoc: null, orientation: 'landscape', printHtml: previewHtml };
