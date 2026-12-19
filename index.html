@@ -215,7 +215,95 @@
         .tax-accordion.collapsed .tax-accordion-body { display: none; }
         .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
         .chart-box { height: 260px; position: relative; }
-        .export-checks { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 12px 0; font-size: 0.85rem; }
+
+        /* OPÇÃO C: SPLIT + LIVE PREVIEW EM EXPORTAR */
+        .export-split-layout { display: grid; grid-template-columns: minmax(290px, 1.05fr) minmax(320px, 1.25fr); gap: 16px; align-items: start; }
+        .export-controls-col { display: flex; flex-direction: column; gap: 12px; }
+        .export-filters-stack { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        .export-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 2px 0; }
+        .export-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card-alt);
+            color: var(--text-main);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .export-chip input[type="checkbox"] {
+            width: 13px;
+            height: 13px;
+            min-height: 13px;
+            margin: 0;
+            padding: 0;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .export-chip.is-active {
+            background: var(--primary-light);
+            border-color: rgba(0, 122, 255, 0.36);
+            color: var(--primary);
+        }
+        .export-format-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-light);
+            font-size: 0.82rem;
+        }
+        .export-live-panel {
+            background: var(--bg-card-alt);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+        .export-live-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        .export-live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .export-live-table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            background: var(--bg-card);
+        }
+        .export-live-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+        .export-live-table th { background: var(--bg-card-alt); color: var(--text-muted); font-weight: 700; padding: 7px 8px; border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
+        .export-live-table td { padding: 7px 8px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
+        .export-live-table tr:last-child td { border-bottom: none; }
+        .export-actions-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-light); }
 
         .modal-backdrop {
             display: none;
@@ -276,7 +364,7 @@
             .mobile-sync-pill.error { color: var(--danger); border-color: rgba(255, 59, 48, 0.35); }
             .ptr-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; height: 0; overflow: hidden; font-size: 0.8rem; color: var(--text-muted); }
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            .registo-form-grid, .settings-grid, .export-grid, .filters-bar { grid-template-columns: 1fr; }
+            .registo-form-grid, .settings-grid, .export-grid, .filters-bar, .export-split-layout { grid-template-columns: 1fr; }
             .col-span-2, .col-span-3 { grid-column: span 1; }
             .desktop-card-header { display: none; }
             .mobile-form-toggle-header, .mobile-filters-toggle-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
@@ -579,25 +667,61 @@
                 </div>
             </section>
 
-            <!-- SECÇÃO 5: EXPORTAR -->
+            <!-- SECÇÃO 5: EXPORTAR (OPÇÃO C: SPLIT + LIVE PREVIEW) -->
             <section id="sec-exportar" class="section-container">
                 <div class="card">
-                    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF / CSV Personalizado</h2></div>
-                    <div class="export-grid">
-                        <div><label class="field-label" for="pdf-filter-cliente">Cliente</label><select id="pdf-filter-cliente" onchange="updatePdfFilterPreview()"><option value="todos">Todos os clientes</option></select></div>
-                        <div><label class="field-label" for="pdf-filter-mes">Mês</label><select id="pdf-filter-mes" onchange="updatePdfFilterPreview()"><option value="todos">Todos os meses</option></select></div>
-                        <div><label class="field-label" for="pdf-filter-estado">Estado</label><select id="pdf-filter-estado" onchange="updatePdfFilterPreview()"><option value="todos">Todos os estados</option><option value="pago">Recebido</option><option value="pendente">Por receber</option></select></div>
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF / CSV Personalizado</h2>
+                        <span class="export-live-pill" id="export-estado-mode-badge"><i class="fa-solid fa-eye"></i> Com Estado</span>
                     </div>
-                    <div class="export-checks">
-                        <label><input type="checkbox" id="pdf-inc-kpis" checked /> Incluir resumo de totais</label>
-                        <label><input type="checkbox" id="pdf-inc-horas" checked /> Coluna horas</label>
-                        <label><input type="checkbox" id="pdf-inc-valores" checked /> Coluna valores</label>
-                        <label><input type="checkbox" id="pdf-inc-estado" checked /> Coluna estado (Recebido / Por receber)</label>
-                        <label><input type="checkbox" id="pdf-inc-notas" checked /> Coluna notas</label>
-                        <label style="margin-left:auto;">Orientação: <select id="pdf-orientacao" style="width:auto;min-height:34px;padding:4px 8px;"><option value="portrait">Vertical (A4)</option><option value="landscape">Horizontal (A4)</option></select></label>
+
+                    <div class="export-split-layout">
+                        <div class="export-controls-col">
+                            <div class="export-filters-stack">
+                                <div><label class="field-label" for="pdf-filter-cliente">Cliente</label><select id="pdf-filter-cliente" onchange="updatePdfFilterPreview()"><option value="todos">Todos os clientes</option></select></div>
+                                <div class="export-grid" style="grid-template-columns:1fr 1fr;">
+                                    <div><label class="field-label" for="pdf-filter-mes">Mês</label><select id="pdf-filter-mes" onchange="updatePdfFilterPreview()"><option value="todos">Todos os meses</option></select></div>
+                                    <div><label class="field-label" for="pdf-filter-estado">Estado</label><select id="pdf-filter-estado" onchange="updatePdfFilterPreview()"><option value="todos">Todos os estados</option><option value="pago">Recebido</option><option value="pendente">Por receber</option></select></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="field-label">Colunas e secções a incluir</label>
+                                <div class="export-chips" id="export-column-chips">
+                                    <label class="export-chip is-active" data-chip-for="pdf-inc-kpis"><input type="checkbox" id="pdf-inc-kpis" checked onchange="updateExportLivePreview()" /><span>Totais</span></label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-inc-horas"><input type="checkbox" id="pdf-inc-horas" checked onchange="updateExportLivePreview()" /><span>Horas</span></label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-inc-valores"><input type="checkbox" id="pdf-inc-valores" checked onchange="updateExportLivePreview()" /><span>Valores</span></label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-inc-estado"><input type="checkbox" id="pdf-inc-estado" checked onchange="updateExportLivePreview()" /><span>Estado</span></label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-inc-notas"><input type="checkbox" id="pdf-inc-notas" checked onchange="updateExportLivePreview()" /><span>Notas</span></label>
+                                </div>
+                            </div>
+
+                            <div class="export-format-row">
+                                <label for="pdf-orientacao" style="font-weight:600;color:var(--text-muted);">Orientação PDF</label>
+                                <select id="pdf-orientacao" onchange="updateExportLivePreview()" style="width:auto;min-height:34px;padding:4px 10px;">
+                                    <option value="portrait">Vertical (A4)</option>
+                                    <option value="landscape">Horizontal (A4)</option>
+                                </select>
+                            </div>
+
+                            <div id="pdf-filter-preview" style="padding:10px 12px;border-radius:10px;background:var(--bg-card-alt);border:1px solid var(--border-light);display:flex;gap:14px;flex-wrap:wrap;font-size:0.82rem;"></div>
+                        </div>
+
+                        <div class="export-live-panel">
+                            <div class="export-live-header">
+                                <span><i class="fa-solid fa-table-columns"></i> Pré-visualização de colunas ao vivo</span>
+                                <span id="export-live-preview-summary" style="font-weight:600;"></span>
+                            </div>
+                            <div class="export-live-table-wrap">
+                                <table class="export-live-table">
+                                    <thead><tr id="export-live-preview-head"></tr></thead>
+                                    <tbody id="export-live-preview-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <div id="pdf-filter-preview" style="padding:10px 12px;border-radius:10px;background:var(--bg-card-alt);border:1px solid var(--border-light);display:flex;gap:16px;flex-wrap:wrap;font-size:0.84rem;margin-bottom:14px;"></div>
-                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+
+                    <div class="export-actions-bar">
                         <button type="button" class="btn btn-primary" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> Pré-visualizar / Exportar PDF</button>
                         <button type="button" class="btn btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Pré-visualizar / Exportar CSV</button>
                         <button type="button" class="btn" onclick="exportJSON()"><i class="fa-solid fa-file-code"></i> Backup JSON</button>
@@ -1350,6 +1474,57 @@
             chartsInstance.e = new Chart(document.getElementById('chart-estado-pagamento'), { type: 'doughnut', data: { labels: ['Recebido', 'Por receber'], datasets: [{ data: [Number(paid.toFixed(2)), Number(unpaid.toFixed(2))], backgroundColor: ['#30D158', '#FF9F0A'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tickColor } } } } });
         }
 
+        function syncExportChipsVisual() {
+            document.querySelectorAll('#export-column-chips .export-chip').forEach((chip) => {
+                const cb = document.getElementById(chip.dataset.chipFor);
+                chip.classList.toggle('is-active', Boolean(cb && cb.checked));
+            });
+        }
+
+        function updateExportLivePreview() {
+            syncExportChipsVisual();
+            const report = buildReportData();
+            const badge = document.getElementById('export-estado-mode-badge');
+            if (badge) {
+                badge.innerHTML = report.incEstado
+                    ? '<i class="fa-solid fa-eye"></i> Com Estado'
+                    : '<i class="fa-solid fa-eye-slash"></i> Sem Estado';
+            }
+
+            const summaryEl = document.getElementById('export-live-preview-summary');
+            if (summaryEl) {
+                const orientLabel = report.orientation === 'landscape' ? 'Horizontal' : 'Vertical';
+                summaryEl.textContent = `${report.list.length} reg. · ${orientLabel}`;
+            }
+
+            const head = ['Data', 'Cliente'];
+            if (report.incHoras) head.push('Horas');
+            if (report.incValores) head.push('Total');
+            if (report.incEstado) head.push('Estado');
+            if (report.incNotas) head.push('Notas');
+
+            const headEl = document.getElementById('export-live-preview-head');
+            const bodyEl = document.getElementById('export-live-preview-body');
+            if (!headEl || !bodyEl) return;
+
+            headEl.innerHTML = head.map((h) => `<th>${escapeHTML(h)}</th>`).join('');
+
+            const sample = report.computedRows.slice(0, 4);
+            if (!sample.length) {
+                bodyEl.innerHTML = `<tr><td colspan="${head.length}" style="text-align:center;color:var(--text-muted);padding:14px;">Sem registos para os filtros selecionados.</td></tr>`;
+                return;
+            }
+
+            bodyEl.innerHTML = sample.map(({ r, bd, isPaid }) => {
+                const cells = [`<td>${escapeHTML(r.data || '-')}</td>`, `<td>${escapeHTML(r.cliente || '-')}</td>`];
+                if (report.incHoras) cells.push(`<td>${escapeHTML(formatHoursLabel(bd.hours))}</td>`);
+                if (report.incValores) cells.push(`<td><strong>${escapeHTML(formatCurrency(bd.totalAmount))}</strong></td>`);
+                if (report.incEstado) cells.push(`<td>${isPaid ? 'Recebido' : 'Por receber'}</td>`);
+                if (report.incNotas) cells.push(`<td>${escapeHTML(r.notas || '-')}</td>`);
+                return `<tr>${cells.join('')}</tr>`;
+            }).join('');
+        }
+
         function populateExportFilters() {
             const cli = Array.from(new Set(appData.registos.map((r) => r.cliente).filter(Boolean))).sort();
             const mes = Array.from(new Set(appData.registos.map((r) => (r.data || '').slice(0, 7)).filter((m) => m.length === 7))).sort().reverse();
@@ -1364,6 +1539,7 @@
         function updatePdfFilterPreview() {
             const l = getPdfFilteredRegistos();
             document.getElementById('pdf-filter-preview').innerHTML = `<span><strong>${l.length}</strong> registos</span><span><strong>${formatHoursLabel(l.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0))}</strong></span><span>Total: <strong>${formatCurrency(l.reduce((a, r) => a + getRegistoTotal(r), 0))}</strong></span>`;
+            updateExportLivePreview();
         }
 
         function buildReportData() {
@@ -1639,7 +1815,7 @@
             reader.readAsText(file);
         }
 
-        Object.assign(window, { openExportDialog, closeExportDialog, exportPDF, exportCSV, printExportPreview, downloadExportPreview, setCsvPreviewMode });
+        Object.assign(window, { openExportDialog, closeExportDialog, exportPDF, exportCSV, printExportPreview, downloadExportPreview, setCsvPreviewMode, updateExportLivePreview });
 
         function populateSettingsForm() {
             const s = normalizeSettings(appData.settings);
