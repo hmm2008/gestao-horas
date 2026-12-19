@@ -2121,47 +2121,202 @@
         }
         function exportPDF() {
             if (!window.jspdf?.jsPDF) return showToast('jsPDF indisponível', 'error');
-            const doc = new window.jspdf.jsPDF({ orientation: document.getElementById('pdf-orientacao')?.value || 'portrait', unit: 'pt', format: 'a4' });
-            const l = getPdfFilteredRegistos();
+
+            const orientation = document.getElementById('pdf-orientacao')?.value || 'portrait';
+            const doc = new window.jspdf.jsPDF({ orientation, unit: 'pt', format: 'a4' });
+
+            const list = [...getPdfFilteredRegistos()].sort((a, b) =>
+                String(a.data || '').localeCompare(String(b.data || '')) ||
+                String(a.inicio || '').localeCompare(String(b.inicio || ''))
+            );
+
             const incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false;
             const incHoras = document.getElementById('pdf-inc-horas')?.checked !== false;
             const incValores = document.getElementById('pdf-inc-valores')?.checked !== false;
             const incNotas = document.getElementById('pdf-inc-notas')?.checked !== false;
 
+            const clienteSel = document.getElementById('pdf-filter-cliente')?.value || 'todos';
+            const mesSel = document.getElementById('pdf-filter-mes')?.value || 'todos';
+            const estadoSel = document.getElementById('pdf-filter-estado')?.value || 'todos';
+
+            let totalHours = 0;
+            let totalBase = 0;
+            let totalExtra = 0;
+            let totalGeral = 0;
+            let totalRecebido = 0;
+            let totalPorReceber = 0;
+
+            const computedRows = list.map((r) => {
+                const bd = computeShiftBreakdown(r);
+                const isPaid = parseBoolFlag(r.pago);
+                totalHours += bd.hours;
+                totalBase += bd.baseAmount;
+                totalExtra += bd.extraAmount;
+                totalGeral += bd.totalAmount;
+                if (isPaid) totalRecebido += bd.totalAmount;
+                else totalPorReceber += bd.totalAmount;
+                return { r, bd, isPaid };
+            });
+
             doc.setFontSize(15);
-            doc.text(`${appData.settings.appName} — Relatório`, 40, 42);
-            let startY = 66;
+            doc.text(`${appData.settings.appName} — Relatório de Horas`, 40, 40);
+
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            const filterSummary = [
+                `Cliente: ${clienteSel === 'todos' ? 'Todos' : clienteSel}`,
+                `Período: ${mesSel === 'todos' ? 'Todos' : mesSel}`,
+                `Estado: ${estadoSel === 'todos' ? 'Todos' : (estadoSel === 'pago' ? 'Recebido' : 'Por receber')}`,
+                `Gerado em: ${getTodayISO()}`
+            ].join('   •   ');
+            doc.text(filterSummary, 40, 56);
+            doc.setTextColor(20);
+
+            let startY = 72;
             if (incKpis) {
-                const totalH = l.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0);
-                const totalV = l.reduce((a, r) => a + getRegistoTotal(r), 0);
-                doc.setFontSize(10);
-                doc.text(`Registos: ${l.length}   |   Horas: ${formatHoursLabel(totalH)}   |   Total: ${formatCurrency(totalV)}`, 40, 62);
-                startY = 78;
+                doc.setFontSize(9.5);
+                doc.text(
+                    `Turnos: ${list.length}   |   Horas: ${formatHoursLabel(totalHours)}   |   Base: ${formatCurrency(totalBase)}   |   Acréscimos: ${formatCurrency(totalExtra)}   |   Total: ${formatCurrency(totalGeral)}`,
+                    40,
+                    startY
+                );
+                doc.text(
+                    `Recebido: ${formatCurrency(totalRecebido)}   |   Por receber: ${formatCurrency(totalPorReceber)}`,
+                    40,
+                    startY + 14
+                );
+                startY += 28;
             }
 
             const head = ['Data', 'Cliente', 'Horário'];
             if (incHoras) head.push('Horas');
-            if (incValores) head.push('Total');
+            if (incValores) {
+                head.push('Valor/h');
+                head.push('Acréscimo');
+                head.push('Total');
+            }
             head.push('Estado');
             if (incNotas) head.push('Notas');
 
-            const body = l.map((r) => {
-                const bd = computeShiftBreakdown(r);
-                const row = [r.data, r.cliente, `${r.inicio}–${r.fim}`];
+            const body = computedRows.map(({ r, bd, isPaid }) => {
+                const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
                 if (incHoras) row.push(formatHoursLabel(bd.hours));
-                if (incValores) row.push(formatCurrency(bd.totalAmount));
-                row.push(parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber');
-                if (incNotas) row.push(r.notas || '');
+                if (incValores) {
+                    row.push(formatCurrency(bd.rate));
+                    row.push(bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '0,00 €');
+                    row.push(formatCurrency(bd.totalAmount));
+                }
+                row.push(isPaid ? 'Recebido' : 'Por receber');
+                if (incNotas) {
+                    const extraTag = bd.tags.length ? `[${bd.tags.join(', ')}] ` : '';
+                    row.push(`${extraTag}${r.notas || ''}`.trim());
+                }
                 return row;
             });
 
-            doc.autoTable({ startY, head: [head], body });
-            doc.save(`relatorio-horas-${getTodayISO()}.pdf`);
+            doc.autoTable({
+                startY,
+                head: [head],
+                body,
+                styles: { fontSize: 8, cellPadding: 4 },
+                headStyles: { fillColor: [28, 28, 30] },
+                didDrawPage: (data) => {
+                    const pageCount = doc.internal.getNumberOfPages();
+                    doc.setFontSize(8);
+                    doc.setTextColor(120);
+                    doc.text(
+                        `Página ${data.pageNumber} de ${pageCount}`,
+                        doc.internal.pageSize.getWidth() - 40,
+                        doc.internal.pageSize.getHeight() - 20,
+                        { align: 'right' }
+                    );
+                }
+            });
+
+            doc.save(`relatorio-horas-${mesSel !== 'todos' ? mesSel : getTodayISO()}.pdf`);
+            showToast('PDF exportado com sucesso', 'success');
         }
         function exportCSV() {
-            const lines = ['ID;Data;Cliente;Inicio;Fim;Horas;ValorHora;Total;Pago;Notas'];
-            appData.registos.forEach((r) => { const bd = computeShiftBreakdown(r); lines.push([r.id, r.data, r.cliente, r.inicio, r.fim, bd.hours.toFixed(2), bd.rate.toFixed(2), bd.totalAmount.toFixed(2), parseBoolFlag(r.pago) ? 'Sim' : 'Nao', (r.notas || '').replace(/;/g, ',')].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')); });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `registos-horas-${getTodayISO()}.csv`; a.click();
+            const list = [...getPdfFilteredRegistos()].sort((a, b) =>
+                String(a.data || '').localeCompare(String(b.data || '')) ||
+                String(a.inicio || '').localeCompare(String(b.inicio || ''))
+            );
+
+            const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+            const headers = [
+                'ID',
+                'Data',
+                'Cliente',
+                'Início',
+                'Fim',
+                'Horas',
+                'ValorHora',
+                'Base',
+                'Acréscimo',
+                'Total',
+                'RegrasAcréscimo',
+                'Estado',
+                'Notas'
+            ];
+
+            let sumHours = 0;
+            let sumBase = 0;
+            let sumExtra = 0;
+            let sumTotal = 0;
+
+            const lines = [headers.map(escapeCsv).join(';')];
+
+            list.forEach((r) => {
+                const bd = computeShiftBreakdown(r);
+                const isPaid = parseBoolFlag(r.pago);
+                sumHours += bd.hours;
+                sumBase += bd.baseAmount;
+                sumExtra += bd.extraAmount;
+                sumTotal += bd.totalAmount;
+
+                lines.push([
+                    r.id,
+                    r.data,
+                    r.cliente,
+                    r.inicio,
+                    r.fim,
+                    bd.hours.toFixed(2).replace('.', ','),
+                    bd.rate.toFixed(2).replace('.', ','),
+                    bd.baseAmount.toFixed(2).replace('.', ','),
+                    bd.extraAmount.toFixed(2).replace('.', ','),
+                    bd.totalAmount.toFixed(2).replace('.', ','),
+                    bd.tags.join(' | '),
+                    isPaid ? 'Recebido' : 'Por receber',
+                    r.notas || ''
+                ].map(escapeCsv).join(';'));
+            });
+
+            lines.push([
+                '',
+                'TOTAL',
+                '',
+                '',
+                '',
+                sumHours.toFixed(2).replace('.', ','),
+                '',
+                sumBase.toFixed(2).replace('.', ','),
+                sumExtra.toFixed(2).replace('.', ','),
+                sumTotal.toFixed(2).replace('.', ','),
+                '',
+                '',
+                ''
+            ].map(escapeCsv).join(';'));
+
+            const mesSel = document.getElementById('pdf-filter-mes')?.value || 'todos';
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `registos-horas-${mesSel !== 'todos' ? mesSel : getTodayISO()}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('CSV exportado com sucesso', 'success');
         }
         function exportJSON() {
             const a = document.createElement('a');
@@ -2301,6 +2456,13 @@
                                 body: JSON.stringify(batchPayload)
                             });
                             const postJson = await postRes.json().catch(() => null);
+
+                            if (postJson && Array.isArray(postJson.failed) && postJson.failed.length > 0) {
+                                console.warn('[batchSync] Itens falhados:', postJson.failed, {
+                                    ok: postJson.ok,
+                                    syncedIds: postJson.syncedIds
+                                });
+                            }
 
                             if (postRes.ok && postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
                                 postJson.syncedIds.forEach((id) => confirmedSet.add(String(id)));
