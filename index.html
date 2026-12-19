@@ -2253,16 +2253,21 @@
             else { if (dTxt) dTxt.textContent = 'Sincronizar'; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill'; if (mLbl) mLbl.textContent = 'Sincronizar'; }
         }
 
-        function mergeRemoteCollection(localList, remoteList) {
-            const pendingIds = new Set(appData.syncQueue.map((q) => q.payload && q.payload.id).filter(Boolean).map(String));
-            const localById = new Map(localList.map((item) => [String(item.id), item]));
-            return remoteList.map((remote) => {
-                const local = localById.get(String(remote.id));
+        function mergeRemoteCollection(localList, remoteList, pendingIds = new Set()) {
+            const remoteById = new Map(remoteList.map((item) => [String(item.id), item]));
+            const merged = remoteList.map((remote) => {
+                const local = localList.find((item) => String(item.id) === String(remote.id));
                 if (local && pendingIds.has(String(remote.id)) && Date.parse(local.updatedAt || 0) > Date.parse(remote.updatedAt || 0)) {
                     return local;
                 }
                 return remote;
             });
+            localList.forEach((local) => {
+                if (pendingIds.has(String(local.id)) && !remoteById.has(String(local.id))) {
+                    merged.unshift(local);
+                }
+            });
+            return merged;
         }
 
         async function syncData(showFeedback = false) {
@@ -2304,6 +2309,7 @@
                     if (confirmedSet.size > 0) {
                         appData.syncQueue = appData.syncQueue.filter((item) => !confirmedSet.has(String(item.id)));
                     } else if (postOk && opaqueChunkSent) {
+                        await new Promise((r) => setTimeout(r, 400));
                         const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
                         const json = await res.json();
                         if (json && json.ok) {
@@ -2340,12 +2346,13 @@
         }
 
         function applyRemoteSnapshot(json, fallbackUrl) {
+            const pendingIds = new Set(appData.syncQueue.map((q) => q.payload && q.payload.id).filter(Boolean).map(String));
             if (Array.isArray(json.registos)) {
                 const remoteRegs = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
-                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs);
+                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs, pendingIds);
             }
-            if (Array.isArray(json.despesas)) appData.despesas = json.despesas;
-            if (Array.isArray(json.agenda)) appData.agenda = json.agenda;
+            if (Array.isArray(json.despesas)) appData.despesas = mergeRemoteCollection(appData.despesas, json.despesas, pendingIds);
+            if (Array.isArray(json.agenda)) appData.agenda = mergeRemoteCollection(appData.agenda, json.agenda, pendingIds);
             if (json.settings && typeof json.settings === 'object') {
                 appData.settings = normalizeSettings({
                     ...appData.settings,
