@@ -574,7 +574,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.45);
+            background: rgba(0, 0, 0, 0.5);
             z-index: 900;
             align-items: center;
             justify-content: center;
@@ -589,6 +589,106 @@
             border-radius: 18px;
             padding: 18px;
             box-shadow: var(--shadow-card);
+        }
+
+        /* DIÁLOGO DE PRÉ-VISUALIZAÇÃO EXPORTAR */
+        .export-modal-box {
+            max-width: 860px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .export-preview-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .export-preview-scroll {
+            flex: 1;
+            min-height: 220px;
+            max-height: 58vh;
+            overflow: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--bg-card-alt);
+            padding: 14px;
+        }
+        .preview-paper {
+            background: #FFFFFF;
+            color: #1C1C1E;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin: 0 auto;
+        }
+        .preview-paper.landscape {
+            max-width: 100%;
+        }
+        .preview-paper.portrait {
+            max-width: 620px;
+        }
+        .preview-paper h4 {
+            margin: 0 0 4px;
+            font-size: 1.05rem;
+        }
+        .preview-meta {
+            font-size: 0.78rem;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .preview-kpis {
+            font-size: 0.8rem;
+            background: #F4F4F6;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 12px;
+            line-height: 1.45;
+        }
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.76rem;
+        }
+        .preview-table th {
+            background: #1C1C1E;
+            color: #FFFFFF;
+            padding: 6px 7px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .preview-table td {
+            border-bottom: 1px solid #E5E5EA;
+            padding: 6px 7px;
+            vertical-align: top;
+        }
+        .preview-table tr.total-row td {
+            font-weight: 700;
+            background: #F2F2F7;
+            border-top: 2px solid #1C1C1E;
+        }
+        .preview-raw-csv {
+            display: none;
+            margin: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.76rem;
+            white-space: pre;
+            overflow: auto;
+            color: var(--text-main);
+        }
+        .preview-raw-csv.active { display: block; }
+        .export-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-light);
         }
 
         #global-loader {
@@ -1109,8 +1209,8 @@
                     </div>
                     <div id="pdf-filter-preview" style="padding:10px 12px;border-radius:10px;background:var(--bg-card-alt);border:1px solid var(--border-light);display:flex;gap:16px;flex-wrap:wrap;font-size:0.84rem;margin-bottom:14px;"></div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-primary" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
-                        <button type="button" class="btn btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Exportar CSV</button>
+                        <button type="button" class="btn btn-primary" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> Pré-visualizar / Exportar PDF</button>
+                        <button type="button" class="btn btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Pré-visualizar / Exportar CSV</button>
                         <button type="button" class="btn" onclick="exportJSON()"><i class="fa-solid fa-file-code"></i> Backup JSON</button>
                         <button type="button" class="btn" onclick="triggerImportJSON()"><i class="fa-solid fa-upload"></i> Restaurar JSON</button>
                         <input type="file" id="import-json-input" accept="application/json" style="display:none;" onchange="handleImportJSON(event)" />
@@ -1175,6 +1275,32 @@
             <button type="button" class="m-tab-btn" data-tab="exportar" onclick="switchTab('exportar')"><i class="fa-solid fa-file-export"></i><span>Exportar</span></button>
             <button type="button" class="m-tab-btn" data-tab="configuracoes" onclick="switchTab('configuracoes')"><i class="fa-solid fa-sliders"></i><span>Config.</span></button>
         </nav>
+    </div>
+
+    <!-- DIÁLOGO PRÉ-VISUALIZAÇÃO PDF / CSV -->
+    <div class="modal-backdrop" id="export-preview-modal">
+        <div class="modal-box export-modal-box">
+            <div class="card-header" style="margin-bottom:0;">
+                <h3 class="card-title" id="export-modal-title"><i class="fa-solid fa-eye"></i> Pré-visualização</h3>
+                <button type="button" class="icon-action-btn" onclick="closeExportDialog()" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="export-preview-toolbar">
+                <span id="export-modal-filename" style="font-weight:600;"></span>
+                <div style="display:flex;gap:6px;" id="export-csv-view-toggle">
+                    <button type="button" class="btn btn-sm btn-primary" id="btn-csv-view-table" onclick="setCsvPreviewMode('table')">Tabela</button>
+                    <button type="button" class="btn btn-sm" id="btn-csv-view-raw" onclick="setCsvPreviewMode('raw')">Texto CSV</button>
+                </div>
+            </div>
+            <div class="export-preview-scroll">
+                <div id="export-preview-html"></div>
+                <pre class="preview-raw-csv" id="export-preview-raw-csv"></pre>
+            </div>
+            <div class="export-modal-footer">
+                <button type="button" class="btn" onclick="closeExportDialog()"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+                <button type="button" class="btn" onclick="printExportPreview()"><i class="fa-solid fa-print"></i> Imprimir</button>
+                <button type="button" class="btn btn-primary" id="btn-export-download" onclick="downloadExportPreview()"><i class="fa-solid fa-download"></i> Descarregar</button>
+            </div>
+        </div>
     </div>
 
     <div class="modal-backdrop" id="agenda-modal">
@@ -1260,6 +1386,7 @@
         let chartsInstance = {};
         let syncTimer = null;
         let isSyncing = false;
+        let exportPreviewState = { mode: 'pdf', filename: '', csvContent: '', pdfDoc: null, orientation: 'portrait', printHtml: '' };
 
         function escapeHTML(val) {
             return String(val ?? '')
@@ -2119,33 +2246,22 @@
             const l = getPdfFilteredRegistos();
             document.getElementById('pdf-filter-preview').innerHTML = `<span><strong>${l.length}</strong> registos</span><span><strong>${formatHoursLabel(l.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0))}</strong></span><span>Total: <strong>${formatCurrency(l.reduce((a, r) => a + getRegistoTotal(r), 0))}</strong></span>`;
         }
-        function exportPDF() {
-            if (!window.jspdf?.jsPDF) return showToast('jsPDF indisponível', 'error');
 
-            const orientation = document.getElementById('pdf-orientacao')?.value || 'portrait';
-            const doc = new window.jspdf.jsPDF({ orientation, unit: 'pt', format: 'a4' });
-
+        function buildReportData() {
             const list = [...getPdfFilteredRegistos()].sort((a, b) =>
                 String(a.data || '').localeCompare(String(b.data || '')) ||
                 String(a.inicio || '').localeCompare(String(b.inicio || ''))
             );
-
             const incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false;
             const incHoras = document.getElementById('pdf-inc-horas')?.checked !== false;
             const incValores = document.getElementById('pdf-inc-valores')?.checked !== false;
             const incNotas = document.getElementById('pdf-inc-notas')?.checked !== false;
-
+            const orientation = document.getElementById('pdf-orientacao')?.value || 'portrait';
             const clienteSel = document.getElementById('pdf-filter-cliente')?.value || 'todos';
             const mesSel = document.getElementById('pdf-filter-mes')?.value || 'todos';
             const estadoSel = document.getElementById('pdf-filter-estado')?.value || 'todos';
 
-            let totalHours = 0;
-            let totalBase = 0;
-            let totalExtra = 0;
-            let totalGeral = 0;
-            let totalRecebido = 0;
-            let totalPorReceber = 0;
-
+            let totalHours = 0, totalBase = 0, totalExtra = 0, totalGeral = 0, totalRecebido = 0, totalPorReceber = 0;
             const computedRows = list.map((r) => {
                 const bd = computeShiftBreakdown(r);
                 const isPaid = parseBoolFlag(r.pago);
@@ -2158,56 +2274,59 @@
                 return { r, bd, isPaid };
             });
 
-            doc.setFontSize(15);
-            doc.text(`${appData.settings.appName} — Relatório de Horas`, 40, 40);
+            return {
+                list, computedRows, incKpis, incHoras, incValores, incNotas,
+                orientation, clienteSel, mesSel, estadoSel,
+                totalHours, totalBase, totalExtra, totalGeral, totalRecebido, totalPorReceber
+            };
+        }
 
-            doc.setFontSize(9);
-            doc.setTextColor(100);
+        function buildPdfDocument(report) {
+            const doc = new window.jspdf.jsPDF({ orientation: report.orientation, unit: 'pt', format: 'a4' });
             const filterSummary = [
-                `Cliente: ${clienteSel === 'todos' ? 'Todos' : clienteSel}`,
-                `Período: ${mesSel === 'todos' ? 'Todos' : mesSel}`,
-                `Estado: ${estadoSel === 'todos' ? 'Todos' : (estadoSel === 'pago' ? 'Recebido' : 'Por receber')}`,
+                `Cliente: ${report.clienteSel === 'todos' ? 'Todos' : report.clienteSel}`,
+                `Período: ${report.mesSel === 'todos' ? 'Todos' : report.mesSel}`,
+                `Estado: ${report.estadoSel === 'todos' ? 'Todos' : (report.estadoSel === 'pago' ? 'Recebido' : 'Por receber')}`,
                 `Gerado em: ${getTodayISO()}`
             ].join('   •   ');
+
+            doc.setFontSize(15);
+            doc.text(`${appData.settings.appName} — Relatório de Horas`, 40, 40);
+            doc.setFontSize(9);
+            doc.setTextColor(100);
             doc.text(filterSummary, 40, 56);
             doc.setTextColor(20);
 
             let startY = 72;
-            if (incKpis) {
+            if (report.incKpis) {
                 doc.setFontSize(9.5);
                 doc.text(
-                    `Turnos: ${list.length}   |   Horas: ${formatHoursLabel(totalHours)}   |   Base: ${formatCurrency(totalBase)}   |   Acréscimos: ${formatCurrency(totalExtra)}   |   Total: ${formatCurrency(totalGeral)}`,
-                    40,
-                    startY
+                    `Turnos: ${report.list.length}   |   Horas: ${formatHoursLabel(report.totalHours)}   |   Base: ${formatCurrency(report.totalBase)}   |   Acréscimos: ${formatCurrency(report.totalExtra)}   |   Total: ${formatCurrency(report.totalGeral)}`,
+                    40, startY
                 );
                 doc.text(
-                    `Recebido: ${formatCurrency(totalRecebido)}   |   Por receber: ${formatCurrency(totalPorReceber)}`,
-                    40,
-                    startY + 14
+                    `Recebido: ${formatCurrency(report.totalRecebido)}   |   Por receber: ${formatCurrency(report.totalPorReceber)}`,
+                    40, startY + 14
                 );
                 startY += 28;
             }
 
             const head = ['Data', 'Cliente', 'Horário'];
-            if (incHoras) head.push('Horas');
-            if (incValores) {
-                head.push('Valor/h');
-                head.push('Acréscimo');
-                head.push('Total');
-            }
+            if (report.incHoras) head.push('Horas');
+            if (report.incValores) { head.push('Valor/h'); head.push('Acréscimo'); head.push('Total'); }
             head.push('Estado');
-            if (incNotas) head.push('Notas');
+            if (report.incNotas) head.push('Notas');
 
-            const body = computedRows.map(({ r, bd, isPaid }) => {
+            const body = report.computedRows.map(({ r, bd, isPaid }) => {
                 const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
-                if (incHoras) row.push(formatHoursLabel(bd.hours));
-                if (incValores) {
+                if (report.incHoras) row.push(formatHoursLabel(bd.hours));
+                if (report.incValores) {
                     row.push(formatCurrency(bd.rate));
                     row.push(bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '0,00 €');
                     row.push(formatCurrency(bd.totalAmount));
                 }
                 row.push(isPaid ? 'Recebido' : 'Por receber');
-                if (incNotas) {
+                if (report.incNotas) {
                     const extraTag = bd.tags.length ? `[${bd.tags.join(', ')}] ` : '';
                     row.push(`${extraTag}${r.notas || ''}`.trim());
                 }
@@ -2232,55 +2351,16 @@
                     );
                 }
             });
-
-            doc.save(`relatorio-horas-${mesSel !== 'todos' ? mesSel : getTodayISO()}.pdf`);
-            showToast('PDF exportado com sucesso', 'success');
+            return doc;
         }
-        function exportCSV() {
-            const list = [...getPdfFilteredRegistos()].sort((a, b) =>
-                String(a.data || '').localeCompare(String(b.data || '')) ||
-                String(a.inicio || '').localeCompare(String(b.inicio || ''))
-            );
 
+        function buildCsvContent(report) {
             const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-
-            const headers = [
-                'ID',
-                'Data',
-                'Cliente',
-                'Início',
-                'Fim',
-                'Horas',
-                'ValorHora',
-                'Base',
-                'Acréscimo',
-                'Total',
-                'RegrasAcréscimo',
-                'Estado',
-                'Notas'
-            ];
-
-            let sumHours = 0;
-            let sumBase = 0;
-            let sumExtra = 0;
-            let sumTotal = 0;
-
+            const headers = ['ID','Data','Cliente','Início','Fim','Horas','ValorHora','Base','Acréscimo','Total','RegrasAcréscimo','Estado','Notas'];
             const lines = [headers.map(escapeCsv).join(';')];
-
-            list.forEach((r) => {
-                const bd = computeShiftBreakdown(r);
-                const isPaid = parseBoolFlag(r.pago);
-                sumHours += bd.hours;
-                sumBase += bd.baseAmount;
-                sumExtra += bd.extraAmount;
-                sumTotal += bd.totalAmount;
-
+            report.computedRows.forEach(({ r, bd, isPaid }) => {
                 lines.push([
-                    r.id,
-                    r.data,
-                    r.cliente,
-                    r.inicio,
-                    r.fim,
+                    r.id, r.data, r.cliente, r.inicio, r.fim,
                     bd.hours.toFixed(2).replace('.', ','),
                     bd.rate.toFixed(2).replace('.', ','),
                     bd.baseAmount.toFixed(2).replace('.', ','),
@@ -2291,33 +2371,156 @@
                     r.notas || ''
                 ].map(escapeCsv).join(';'));
             });
-
             lines.push([
+                '', 'TOTAL', '', '', '',
+                report.totalHours.toFixed(2).replace('.', ','),
                 '',
-                'TOTAL',
-                '',
-                '',
-                '',
-                sumHours.toFixed(2).replace('.', ','),
-                '',
-                sumBase.toFixed(2).replace('.', ','),
-                sumExtra.toFixed(2).replace('.', ','),
-                sumTotal.toFixed(2).replace('.', ','),
-                '',
-                '',
-                ''
+                report.totalBase.toFixed(2).replace('.', ','),
+                report.totalExtra.toFixed(2).replace('.', ','),
+                report.totalGeral.toFixed(2).replace('.', ','),
+                '', '', ''
             ].map(escapeCsv).join(';'));
-
-            const mesSel = document.getElementById('pdf-filter-mes')?.value || 'todos';
-            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `registos-horas-${mesSel !== 'todos' ? mesSel : getTodayISO()}.csv`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('CSV exportado com sucesso', 'success');
+            return '\uFEFF' + lines.join('\r\n');
         }
+
+        function buildPrintDocumentHtml(title, meta, kpis, head, rows, totalRow, orientation = 'portrait') {
+            const thHtml = head.map((h) => `<th>${escapeHTML(h)}</th>`).join('');
+            const trHtml = rows.map((row) => `<tr>${row.map((c) => `<td>${escapeHTML(c)}</td>`).join('')}</tr>`).join('');
+            const totalHtml = totalRow ? `<tr class="total-row">${totalRow.map((c) => `<td>${escapeHTML(c)}</td>`).join('')}</tr>` : '';
+            return `
+                <div class="preview-paper ${orientation}">
+                    <h4>${escapeHTML(title)}</h4>
+                    <div class="preview-meta">${escapeHTML(meta)}</div>
+                    ${kpis ? `<div class="preview-kpis">${escapeHTML(kpis)}</div>` : ''}
+                    <table class="preview-table">
+                        <thead><tr>${thHtml}</tr></thead>
+                        <tbody>${trHtml}${totalHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function openExportDialog(mode) {
+            const report = buildReportData();
+            const modal = document.getElementById('export-preview-modal');
+            const titleEl = document.getElementById('export-modal-title');
+            const fileEl = document.getElementById('export-modal-filename');
+            const htmlEl = document.getElementById('export-preview-html');
+            const rawEl = document.getElementById('export-preview-raw-csv');
+            const toggleEl = document.getElementById('export-csv-view-toggle');
+
+            const suffix = report.mesSel !== 'todos' ? report.mesSel : getTodayISO();
+            const meta = `Cliente: ${report.clienteSel === 'todos' ? 'Todos' : report.clienteSel} • Período: ${report.mesSel === 'todos' ? 'Todos' : report.mesSel} • Estado: ${report.estadoSel === 'todos' ? 'Todos' : (report.estadoSel === 'pago' ? 'Recebido' : 'Por receber')} • Gerado em: ${getTodayISO()}`;
+
+            if (mode === 'pdf') {
+                if (!window.jspdf?.jsPDF) return showToast('jsPDF indisponível', 'error');
+                const filename = `relatorio-horas-${suffix}.pdf`;
+                const doc = buildPdfDocument(report);
+                const head = ['Data', 'Cliente', 'Horário'];
+                if (report.incHoras) head.push('Horas');
+                if (report.incValores) { head.push('Valor/h'); head.push('Acréscimo'); head.push('Total'); }
+                head.push('Estado');
+                if (report.incNotas) head.push('Notas');
+
+                const rows = report.computedRows.map(({ r, bd, isPaid }) => {
+                    const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
+                    if (report.incHoras) row.push(formatHoursLabel(bd.hours));
+                    if (report.incValores) {
+                        row.push(formatCurrency(bd.rate));
+                        row.push(bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '0,00 €');
+                        row.push(formatCurrency(bd.totalAmount));
+                    }
+                    row.push(isPaid ? 'Recebido' : 'Por receber');
+                    if (report.incNotas) {
+                        const extraTag = bd.tags.length ? `[${bd.tags.join(', ')}] ` : '';
+                        row.push(`${extraTag}${r.notas || ''}`.trim());
+                    }
+                    return row;
+                });
+
+                const kpis = report.incKpis
+                    ? `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)} | Recebido: ${formatCurrency(report.totalRecebido)} | Por receber: ${formatCurrency(report.totalPorReceber)}`
+                    : '';
+
+                const previewHtml = buildPrintDocumentHtml(`${appData.settings.appName} — Relatório de Horas`, meta, kpis, head, rows, null, report.orientation);
+                exportPreviewState = { mode: 'pdf', filename, csvContent: '', pdfDoc: doc, orientation: report.orientation, printHtml: previewHtml };
+                titleEl.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Pré-visualização PDF';
+                toggleEl.style.display = 'none';
+                rawEl.classList.remove('active');
+                htmlEl.style.display = 'block';
+                htmlEl.innerHTML = previewHtml;
+            } else {
+                const filename = `registos-horas-${suffix}.csv`;
+                const csvContent = buildCsvContent(report);
+                const head = ['Data','Cliente','Horário','Horas','Valor/h','Base','Acréscimo','Total','Regras','Estado','Notas'];
+                const rows = report.computedRows.map(({ r, bd, isPaid }) => [
+                    r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`,
+                    formatHoursLabel(bd.hours), formatCurrency(bd.rate), formatCurrency(bd.baseAmount),
+                    formatCurrency(bd.extraAmount), formatCurrency(bd.totalAmount),
+                    bd.tags.join(' | '), isPaid ? 'Recebido' : 'Por receber', r.notas || ''
+                ]);
+                const totalRow = ['TOTAL', '', '', formatHoursLabel(report.totalHours), '', formatCurrency(report.totalBase), formatCurrency(report.totalExtra), formatCurrency(report.totalGeral), '', '', ''];
+                const kpis = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
+                const previewHtml = buildPrintDocumentHtml(`${appData.settings.appName} — Exportação CSV`, meta, kpis, head, rows, totalRow, 'landscape');
+
+                exportPreviewState = { mode: 'csv', filename, csvContent, pdfDoc: null, orientation: 'landscape', printHtml: previewHtml };
+                titleEl.innerHTML = '<i class="fa-solid fa-file-csv" style="color:var(--secondary);"></i> Pré-visualização CSV';
+                toggleEl.style.display = 'flex';
+                htmlEl.innerHTML = previewHtml;
+                rawEl.textContent = csvContent.replace(/^\uFEFF/, '');
+                setCsvPreviewMode('table');
+            }
+
+            fileEl.textContent = filename;
+            modal.classList.add('show');
+        }
+
+        function setCsvPreviewMode(view) {
+            const htmlEl = document.getElementById('export-preview-html');
+            const rawEl = document.getElementById('export-preview-raw-csv');
+            const btnT = document.getElementById('btn-csv-view-table');
+            const btnR = document.getElementById('btn-csv-view-raw');
+            const isRaw = view === 'raw';
+            htmlEl.style.display = isRaw ? 'none' : 'block';
+            rawEl.classList.toggle('active', isRaw);
+            btnT.classList.toggle('btn-primary', !isRaw);
+            btnR.classList.toggle('btn-primary', isRaw);
+        }
+
+        function closeExportDialog() {
+            document.getElementById('export-preview-modal')?.classList.remove('show');
+        }
+
+        function printExportPreview() {
+            if (!exportPreviewState.printHtml) return;
+            const win = window.open('', '_blank', 'width=900,height=700');
+            if (!win) return showToast('Permita pop-ups para imprimir', 'warning');
+            const pageCss = exportPreviewState.orientation === 'landscape' ? '@page { size: A4 landscape; margin: 12mm; }' : '@page { size: A4 portrait; margin: 12mm; }';
+            win.document.write(`<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>${escapeHTML(exportPreviewState.filename)}</title><style>${pageCss} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1C1C1E;margin:0;} h4{margin:0 0 4px;} .preview-meta{font-size:12px;color:#555;margin-bottom:10px;} .preview-kpis{font-size:12px;background:#F4F4F6;padding:8px 10px;border-radius:6px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;font-size:11px;} th{background:#1C1C1E;color:#fff;padding:6px;text-align:left;} td{border-bottom:1px solid #DDD;padding:6px;} tr.total-row td{font-weight:700;background:#F2F2F7;border-top:2px solid #1C1C1E;}</style></head><body>${exportPreviewState.printHtml}</body></html>`);
+            win.document.close();
+            win.focus();
+            setTimeout(() => { win.print(); win.close(); }, 250);
+        }
+
+        function downloadExportPreview() {
+            if (exportPreviewState.mode === 'pdf' && exportPreviewState.pdfDoc) {
+                exportPreviewState.pdfDoc.save(exportPreviewState.filename);
+                showToast('PDF descarregado com sucesso', 'success');
+            } else if (exportPreviewState.mode === 'csv') {
+                const blob = new Blob([exportPreviewState.csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = exportPreviewState.filename;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('CSV descarregado com sucesso', 'success');
+            }
+            closeExportDialog();
+        }
+
+        function exportPDF() { openExportDialog('pdf'); }
+        function exportCSV() { openExportDialog('csv'); }
         function exportJSON() {
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
@@ -2435,7 +2638,6 @@
                     const snap = [...appData.syncQueue];
                     const confirmedSet = new Set();
 
-                    // 1. Tenta enviar em lote (batchSync) lendo a resposta real do Apps Script
                     for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
                         const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE);
                         const batchPayload = {
@@ -2468,11 +2670,8 @@
                                 postJson.syncedIds.forEach((id) => confirmedSet.add(String(id)));
                                 chunkHandled = true;
                             }
-                        } catch (_) {
-                            // Se falhar rede/CORS no lote, tenta envio individual abaixo
-                        }
+                        } catch (_) {}
 
-                        // 2. Fallback: se o código.gs ainda não suportar batchSync, envia item a item
                         if (!chunkHandled) {
                             for (const item of chunk) {
                                 try {
@@ -2480,17 +2679,11 @@
                                         method: 'POST',
                                         redirect: 'follow',
                                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                        body: JSON.stringify({
-                                            action: item.action,
-                                            data: item.payload
-                                        })
+                                        body: JSON.stringify({ action: item.action, data: item.payload })
                                     });
                                     const singleJson = await singleRes.json().catch(() => null);
-                                    if (singleRes.ok && singleJson && singleJson.ok) {
-                                        confirmedSet.add(String(item.id));
-                                    } else {
-                                        postOk = false;
-                                    }
+                                    if (singleRes.ok && singleJson && singleJson.ok) confirmedSet.add(String(item.id));
+                                    else postOk = false;
                                 } catch (_) {
                                     postOk = false;
                                 }
@@ -2504,7 +2697,6 @@
                     }
                 }
 
-                // 3. Só substitui pelos dados remotos preservando qualquer item que ainda esteja pendente
                 const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
                 const json = await res.json();
 
@@ -2521,11 +2713,8 @@
                     renderRegistos();
 
                     if (showFeedback) {
-                        if (appData.syncQueue.length === 0) {
-                            showToast('Sincronização concluída', 'success');
-                        } else {
-                            showToast(`${appData.syncQueue.length} alteração(ões) ainda pendente(s)`, 'warning');
-                        }
+                        if (appData.syncQueue.length === 0) showToast('Sincronização concluída', 'success');
+                        else showToast(`${appData.syncQueue.length} alteração(ões) ainda pendente(s)`, 'warning');
                     }
                 } else if (showFeedback) {
                     showToast('Falha na leitura após sincronizar', 'warning');
