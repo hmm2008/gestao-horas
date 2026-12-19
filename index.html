@@ -20,7 +20,7 @@
         :root {
             --bg-app: #F2F2F7;
             --bg-card: #FFFFFF;
-            --bg-card-alt: #F9F9FB;
+            --bg-card-alt: #F6F6F9;
             --text-main: #1C1C1E;
             --text-muted: #6C6C70;
             --border-light: rgba(60, 60, 67, 0.14);
@@ -31,6 +31,10 @@
             --danger: #FF3B30;
             --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.05);
             --radius-card: 16px;
+            --radius-control: 10px;
+            --gap-bento: 14px;
+            --pad-card: 16px;
+            --max-workspace: 1280px;
         }
 
         [data-theme="dark"] {
@@ -113,48 +117,74 @@
         .login-url-box { display: none; margin-top: 12px; text-align: left; }
         .login-url-box.open { display: block; }
 
-        /* LAYOUT PRINCIPAL */
-        #app-content { display: none; min-height: 100vh; }
-        .sidebar { width: 240px; flex-shrink: 0; background: var(--bg-card); border-right: 1px solid var(--border-light); padding: 20px 14px; display: flex; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; }
-        .sidebar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; margin-bottom: 20px; }
+        /* APP SHELL BENTO FLUIDO */
+        #app-content { display: none; min-height: 100vh; width: 100%; }
+        .sidebar {
+            width: 236px;
+            flex-shrink: 0;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-light);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+        .sidebar-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.04rem; margin-bottom: 20px; }
         .sidebar-brand-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--primary-light); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; }
         .nav-list { display: flex; flex-direction: column; gap: 4px; }
-        .tab-btn { width: 100%; border: none; background: transparent; color: var(--text-muted); padding: 10px 12px; border-radius: 11px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.92rem; cursor: pointer; text-align: left; }
+        .tab-btn { width: 100%; border: none; background: transparent; color: var(--text-muted); padding: 10px 12px; border-radius: var(--radius-control); display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; text-align: left; transition: background 0.15s ease, color 0.15s ease; }
         .tab-btn.active, .tab-btn:hover { background: var(--primary-light); color: var(--primary); }
         .sidebar-footer { display: flex; flex-direction: column; gap: 8px; }
-        .btn-sync-desktop { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+        .btn-sync-desktop { width: 100%; padding: 9px 12px; border-radius: var(--radius-control); border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
         .btn-sync-desktop.is-synced { border-color: rgba(52, 199, 89, 0.35); color: var(--secondary); }
+
         .main-workspace { flex: 1; min-width: 0; padding: 20px 24px 48px; }
+        .workspace-inner { max-width: var(--max-workspace); margin: 0 auto; width: 100%; }
         .offline-banner, .mobile-top-header, .ptr-indicator, .mobile-fab, .mobile-bottom-nav { display: none; }
-        .desktop-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-        .desktop-page-title { margin: 0; font-size: 1.5rem; font-weight: 700; }
+        .desktop-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: var(--gap-bento); }
+        .desktop-page-title { margin: 0; font-size: clamp(1.25rem, 1.8vw, 1.55rem); font-weight: 700; }
+
         .section-container { display: none; }
-        .section-container.active { display: block; }
-        .stats-grid, .fin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
-        .stat-card, .card, .progress-summary-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-        .stat-card { padding: 14px; display: flex; align-items: center; gap: 12px; }
-        .stat-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
-        .stat-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-        .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
-        .progress-summary-card { padding: 14px 16px; margin-bottom: 14px; }
-        .card { padding: 16px; margin-bottom: 14px; }
-        .progress-top-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; }
+        .section-container.active { display: flex; flex-direction: column; gap: var(--gap-bento); }
+
+        /* BENTO GRIDS FLUIDAS */
+        .stats-grid, .fin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: var(--gap-bento); }
+        .bento-row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--gap-bento); align-items: start; }
+
+        .stat-card, .card, .progress-summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+        }
+        .stat-card { padding: 14px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+        .stat-value { font-size: clamp(1rem, 1.35vw, 1.2rem); font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .progress-summary-card { padding: 14px var(--pad-card); }
+        .card { padding: var(--pad-card); min-width: 0; }
+
+        .progress-top-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.88rem; }
         .progress-bars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
         .progress-track { height: 8px; border-radius: 999px; background: var(--bg-card-alt); overflow: hidden; display: flex; margin-top: 5px; }
         .progress-fill-paid { background: var(--secondary); height: 100%; }
         .progress-fill-unpaid { background: var(--warning); height: 100%; }
         .progress-fill-meta { background: var(--primary); height: 100%; }
-        .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-        .card-title { margin: 0; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .card-title { margin: 0; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+
         .calendar-header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
         .cal-nav-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        .cal-nav-group-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
-        .calendar-month-title { font-weight: 700; text-transform: capitalize; min-width: 118px; text-align: center; }
-        .selected-day-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; margin-bottom: 10px; }
+        .cal-nav-group-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .calendar-month-title { font-weight: 700; text-transform: capitalize; min-width: 118px; text-align: center; font-size: 0.92rem; }
+        .selected-day-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.83rem; margin-bottom: 10px; }
         .selected-day-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
         .selected-day-badge.holiday { background: rgba(255, 59, 48, 0.14); color: var(--danger); }
         .calendar-carousel-shell { display: flex; align-items: center; gap: 6px; }
-        .carousel-arrow-btn { width: 32px; height: 58px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); cursor: pointer; flex-shrink: 0; }
+        .carousel-arrow-btn { width: 32px; height: 58px; border-radius: var(--radius-control); border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); cursor: pointer; flex-shrink: 0; }
         .calendar-carousel { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; flex: 1; }
         .calendar-carousel::-webkit-scrollbar { display: none; }
         .date-item { min-width: 54px; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card-alt); display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex-shrink: 0; }
@@ -162,35 +192,36 @@
         .date-item.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .date-item.active .day-number { color: #fff; }
         .day-name { font-size: 0.7rem; opacity: 0.8; }
-        .day-number { font-size: 0.95rem; font-weight: 700; }
+        .day-number { font-size: 0.94rem; font-weight: 700; }
         .day-dots { display: flex; gap: 3px; min-height: 6px; }
         .day-dot { width: 5px; height: 5px; border-radius: 50%; }
         .day-dot.paid { background: var(--secondary); }
         .day-dot.unpaid { background: var(--warning); }
+
         .shift-presets-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
         .preset-chip { border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); border-radius: 999px; padding: 5px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
-        .registo-form-grid, .settings-grid, .export-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .registo-form-grid, .settings-grid, .export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
         .col-span-2 { grid-column: span 2; }
         .col-span-3 { grid-column: 1 / -1; }
-        .field-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
-        input, select, textarea { width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-size: 0.9rem; font-family: inherit; }
+        .field-label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+        input, select, textarea { width: 100%; min-height: 38px; padding: 8px 10px; border-radius: var(--radius-control); border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-size: 0.88rem; font-family: inherit; }
         textarea { min-height: 72px; resize: vertical; }
-        .toggle-pill-btn { width: 100%; min-height: 40px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+        .toggle-pill-btn { width: 100%; min-height: 38px; border-radius: var(--radius-control); border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
         .toggle-pill-btn.is-paid { background: rgba(52, 199, 89, 0.16); border-color: rgba(52, 199, 89, 0.4); color: var(--secondary); }
         .toggle-pill-btn.is-active-bonus { background: rgba(255, 149, 0, 0.16); border-color: rgba(255, 149, 0, 0.4); color: var(--warning); }
-        .surcharge-preview-box { display: none; margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg-card-alt); border: 1px solid var(--border-light); justify-content: space-between; align-items: center; gap: 8px; }
+        .surcharge-preview-box { display: none; margin-top: 10px; padding: 8px 12px; border-radius: var(--radius-control); background: var(--bg-card-alt); border: 1px solid var(--border-light); justify-content: space-between; align-items: center; gap: 8px; }
         .surcharge-preview-box.visible { display: flex; }
-        .surcharge-tag-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255, 149, 0, 0.16); color: var(--warning); font-size: 0.75rem; font-weight: 700; }
+        .surcharge-tag-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255, 149, 0, 0.16); color: var(--warning); font-size: 0.74rem; font-weight: 700; }
         .surcharge-extra-val { font-weight: 700; color: var(--warning); font-size: 0.88rem; }
         .form-live-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-light); }
-        .btn { min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; font-size: 0.86rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
-        .btn-sm { min-height: 32px; padding: 0 10px; font-size: 0.8rem; }
+        .btn { min-height: 38px; padding: 0 14px; border-radius: var(--radius-control); border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+        .btn-sm { min-height: 32px; padding: 0 10px; font-size: 0.79rem; }
         .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
         .btn-secondary { background: var(--secondary); border-color: var(--secondary); color: #fff; }
         .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
         .mobile-form-toggle-header, .mobile-filters-toggle-header { display: none; }
         .filter-active-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--primary-light); color: var(--primary); font-size: 0.72rem; font-weight: 700; }
-        .filters-bar { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 8px; }
+        .filters-bar { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(4, minmax(130px, 1fr)); gap: 8px; }
         .multi-period-panel { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-card-alt); border: 1px solid var(--border-light); flex-direction: column; gap: 8px; }
         .multi-period-panel.open { display: flex; }
         .multi-period-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -199,9 +230,11 @@
         .period-chip-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
         .bulk-action-bar { display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--primary-light); }
         .bulk-action-bar.visible { display: flex; }
-        .table-responsive { overflow-x: auto; margin-top: 12px; }
-        .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-        .data-table th, .data-table td { padding: 10px 8px; border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
+        .table-responsive { overflow-x: auto; margin-top: 12px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card); }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .data-table th { background: var(--bg-card-alt); color: var(--text-muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.02em; }
+        .data-table th, .data-table td { padding: 10px 9px; border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
+        .data-table tr:last-child td { border-bottom: none; }
         .badge-pago { border: none; border-radius: 999px; padding: 4px 9px; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
         .badge-pago.pago { background: rgba(52, 199, 89, 0.16); color: var(--secondary); }
         .badge-pago.pendente { background: rgba(255, 149, 0, 0.16); color: var(--warning); }
@@ -209,122 +242,40 @@
         .icon-action-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); cursor: pointer; }
         .icon-action-btn.delete-btn { color: var(--danger); }
         .mobile-cards-list { display: none; }
-        .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 0.84rem; }
+        .pagination-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 0.83rem; }
         .page-btn { min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); cursor: pointer; }
         .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .tax-accordion.collapsed .tax-accordion-body { display: none; }
-        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--gap-bento); }
         .chart-box { height: 260px; position: relative; }
 
-        /* OPÇÃO C: SPLIT + LIVE PREVIEW EM EXPORTAR */
-        .export-split-layout { display: grid; grid-template-columns: minmax(290px, 1.05fr) minmax(320px, 1.25fr); gap: 16px; align-items: start; }
+        /* MÓDULO EXPORTAR: BENTO SPLIT + LIVE PREVIEW */
+        .export-split-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--gap-bento); align-items: start; }
         .export-controls-col { display: flex; flex-direction: column; gap: 12px; }
         .export-filters-stack { display: grid; grid-template-columns: 1fr; gap: 10px; }
         .export-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 2px 0; }
         .export-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
-            border-radius: 999px;
-            border: 1px solid var(--border-light);
-            background: var(--bg-card-alt);
-            color: var(--text-main);
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            user-select: none;
+            display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+            border-radius: 999px; border: 1px solid var(--border-light); background: var(--bg-card-alt);
+            color: var(--text-main); font-size: 0.78rem; font-weight: 600; cursor: pointer; user-select: none;
             transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
-        .export-chip input[type="checkbox"] {
-            width: 13px;
-            height: 13px;
-            min-height: 13px;
-            margin: 0;
-            padding: 0;
-            accent-color: var(--primary);
-            cursor: pointer;
-        }
-        .export-chip.is-active {
-            background: var(--primary-light);
-            border-color: rgba(0, 122, 255, 0.36);
-            color: var(--primary);
-        }
-        .export-format-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: var(--bg-card-alt);
-            border: 1px solid var(--border-light);
-            font-size: 0.82rem;
-        }
-        .export-live-panel {
-            background: var(--bg-card-alt);
-            border: 1px solid var(--border-light);
-            border-radius: 14px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            min-width: 0;
-        }
-        .export-live-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-        .export-live-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 3px 8px;
-            border-radius: 999px;
-            background: var(--primary-light);
-            color: var(--primary);
-            font-size: 0.72rem;
-            font-weight: 700;
-        }
-        .export-live-table-wrap {
-            overflow-x: auto;
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
-            background: var(--bg-card);
-        }
+        .export-chip input[type="checkbox"] { width: 13px; height: 13px; min-height: 13px; margin: 0; padding: 0; accent-color: var(--primary); cursor: pointer; }
+        .export-chip.is-active { background: var(--primary-light); border-color: rgba(0, 122, 255, 0.36); color: var(--primary); }
+        .export-format-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--bg-card-alt); border: 1px solid var(--border-light); font-size: 0.82rem; }
+        .export-live-panel { background: var(--bg-card-alt); border: 1px solid var(--border-light); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .export-live-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+        .export-live-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--primary-light); color: var(--primary); font-size: 0.72rem; font-weight: 700; }
+        .export-live-table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-card); }
         .export-live-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
         .export-live-table th { background: var(--bg-card-alt); color: var(--text-muted); font-weight: 700; padding: 7px 8px; border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
         .export-live-table td { padding: 7px 8px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
         .export-live-table tr:last-child td { border-bottom: none; }
         .export-actions-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-light); }
 
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 950;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 950; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.show { display: flex; }
-        .modal-box {
-            width: 100%;
-            max-width: 440px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-light);
-            border-radius: 18px;
-            padding: 18px;
-            box-shadow: var(--shadow-card);
-        }
+        .modal-box { width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-card); }
 
         /* DIÁLOGO DE PRÉ-VISUALIZAÇÃO EXPORTAR */
         .export-modal-box { max-width: 860px; max-height: 90vh; display: flex; flex-direction: column; gap: 12px; }
@@ -352,19 +303,29 @@
         #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1100; display: flex; flex-direction: column; gap: 8px; }
         .toast { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 8px; font-size: 0.86rem; }
 
+        /* ADAPTAÇÃO BENTO EM ECRÃS MÉDIOS (TABLET) */
+        @media (max-width: 1100px) and (min-width: 861px) {
+            .sidebar { width: 78px; padding: 18px 8px; align-items: center; }
+            .sidebar-brand span:last-child, .tab-btn span, .btn-sync-desktop span, .sidebar-footer .btn span { display: none; }
+            .tab-btn, .btn-sync-desktop, .sidebar-footer .btn { justify-content: center; padding: 10px; }
+            .main-workspace { padding: 18px 18px 40px; }
+            .filters-bar { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+        }
+
+        /* ADAPTAÇÃO BENTO EM MOBILE */
         @media (max-width: 860px) {
             .sidebar, .desktop-topbar { display: none; }
             .main-workspace { padding: 0 12px 86px; }
             .offline-banner.show { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.78rem; background: var(--warning); color: #111; border-radius: 10px; margin-top: 8px; }
             .mobile-top-header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; padding: 12px 2px; background: var(--bg-app); }
             .mobile-top-header.is-scrolled { border-bottom: 1px solid var(--border-light); }
-            .mobile-header-title { margin: 0; font-size: 1.25rem; }
+            .mobile-header-title { margin: 0; font-size: 1.22rem; }
             .mobile-sync-pill { border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-main); border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
             .mobile-sync-pill.synced { color: var(--secondary); border-color: rgba(52, 199, 89, 0.35); }
             .mobile-sync-pill.error { color: var(--danger); border-color: rgba(255, 59, 48, 0.35); }
             .ptr-indicator { display: flex; align-items: center; justify-content: center; gap: 8px; height: 0; overflow: hidden; font-size: 0.8rem; color: var(--text-muted); }
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
-            .registo-form-grid, .settings-grid, .export-grid, .filters-bar, .export-split-layout { grid-template-columns: 1fr; }
+            .registo-form-grid, .settings-grid, .export-grid, .filters-bar, .bento-row-2 { grid-template-columns: 1fr; }
             .col-span-2, .col-span-3 { grid-column: span 1; }
             .desktop-card-header { display: none; }
             .mobile-form-toggle-header, .mobile-filters-toggle-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
@@ -473,309 +434,315 @@
         </aside>
 
         <div class="main-workspace" id="main-workspace">
-            <div class="offline-banner" id="offline-banner">
-                <i class="fa-solid fa-wifi"></i>
-                <span>Sem ligação à internet — alterações guardadas localmente e sincronizadas automaticamente.</span>
-            </div>
-            <header class="mobile-top-header" id="mobile-top-header">
-                <h1 class="mobile-header-title" id="mobile-header-title">Registos</h1>
-                <button type="button" class="mobile-sync-pill" id="mobile-sync-pill" data-queue="0" onclick="syncData(true)">
-                    <i class="fa-solid fa-rotate"></i>
-                    <span id="mobile-sync-label">Sincronizar</span>
-                </button>
-            </header>
-            <div class="ptr-indicator" id="ptr-indicator">
-                <i class="fa-solid fa-arrow-down" id="ptr-icon"></i>
-                <span id="ptr-text">Puxe para sincronizar</span>
-            </div>
-            <div class="desktop-topbar">
-                <h1 class="desktop-page-title" id="app-title">Gestão de Horas</h1>
-                <div style="display:flex;gap:8px;align-items:center;">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="focusNewRegisto()">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Novo Registo</span>
+            <div class="workspace-inner">
+                <div class="offline-banner" id="offline-banner">
+                    <i class="fa-solid fa-wifi"></i>
+                    <span>Sem ligação à internet — alterações guardadas localmente e sincronizadas automaticamente.</span>
+                </div>
+                <header class="mobile-top-header" id="mobile-top-header">
+                    <h1 class="mobile-header-title" id="mobile-header-title">Registos</h1>
+                    <button type="button" class="mobile-sync-pill" id="mobile-sync-pill" data-queue="0" onclick="syncData(true)">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span id="mobile-sync-label">Sincronizar</span>
                     </button>
+                </header>
+                <div class="ptr-indicator" id="ptr-indicator">
+                    <i class="fa-solid fa-arrow-down" id="ptr-icon"></i>
+                    <span id="ptr-text">Puxe para sincronizar</span>
                 </div>
-            </div>
-
-            <!-- SECÇÃO 1: REGISTOS -->
-            <section id="sec-registos" class="section-container active">
-                <div class="stats-grid">
-                    <div class="stat-card"><div class="stat-icon" style="background:rgba(175,82,222,0.15);color:#AF52DE;"><i class="fa-solid fa-calendar-day"></i></div><div><div class="stat-label">Total Dias</div><div class="stat-value" id="stat-total-dias">0 dias</div></div></div>
-                    <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-regular fa-clock"></i></div><div><div class="stat-label">Total Horas</div><div class="stat-value" id="stat-total-horas">0h</div></div></div>
-                    <div class="stat-card"><div class="stat-icon" style="background:rgba(94,92,230,0.14);color:#5E5CE6;"><i class="fa-solid fa-euro-sign"></i></div><div><div class="stat-label">Valor Bruto</div><div class="stat-value" id="stat-valor-bruto">0,00 €</div></div></div>
-                    <div class="stat-card"><div class="stat-icon" style="background:rgba(255,149,0,0.15);color:var(--warning);"><i class="fa-solid fa-hourglass-half"></i></div><div><div class="stat-label">Por Receber</div><div class="stat-value" id="stat-por-receber">0,00 €</div></div></div>
-                    <div class="stat-card"><div class="stat-icon" style="background:rgba(52,199,89,0.15);color:var(--secondary);"><i class="fa-solid fa-circle-check"></i></div><div><div class="stat-label">Recebido</div><div class="stat-value" id="stat-recebido">0,00 €</div></div></div>
-                </div>
-
-                <div class="progress-summary-card">
-                    <div class="progress-top-row">
-                        <div><strong id="mes-corrente-label">Mês:</strong> <span id="mes-corrente-horas">0h</span> · <strong id="mes-corrente-valor">0,00 €</strong></div>
-                        <div style="display:flex;gap:12px;font-size:0.78rem;color:var(--text-muted);"><span id="prog-recebido-pct">0% recebido</span><span id="prog-meta-label">0h / 160h</span></div>
-                    </div>
-                    <div class="progress-bars-grid">
-                        <div><div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Liquidação (Recebido vs Por receber)</div><div class="progress-track"><div class="progress-fill-paid" id="prog-bar-paid" style="width:0%;"></div><div class="progress-fill-unpaid" id="prog-bar-unpaid" style="width:0%;"></div></div></div>
-                        <div><div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Meta mensal de horas</div><div class="progress-track"><div class="progress-fill-meta" id="prog-bar-meta" style="width:0%;"></div></div></div>
+                <div class="desktop-topbar">
+                    <h1 class="desktop-page-title" id="app-title">Gestão de Horas</h1>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="focusNewRegisto()">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Novo Registo</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="card">
-                    <div class="calendar-header-bar">
-                        <div class="cal-nav-group"><span class="cal-nav-group-label">Mês</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(-1)" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><span class="calendar-month-title" id="calendar-month-label">Mês Ano</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(1)" title="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
-                        <div class="cal-nav-group"><span class="cal-nav-group-label">Dia</span><button type="button" class="btn btn-sm" onclick="changeSelectedDay(-1)" title="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="btn btn-sm" onclick="goToTodayCalendar()" title="Ir para hoje"><i class="fa-solid fa-calendar-day"></i><span>Hoje</span></button><button type="button" class="btn btn-sm" onclick="changeSelectedDay(1)" title="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
+                <!-- SECÇÃO 1: REGISTOS -->
+                <section id="sec-registos" class="section-container active">
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-icon" style="background:rgba(175,82,222,0.15);color:#AF52DE;"><i class="fa-solid fa-calendar-day"></i></div><div><div class="stat-label">Total Dias</div><div class="stat-value" id="stat-total-dias">0 dias</div></div></div>
+                        <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-regular fa-clock"></i></div><div><div class="stat-label">Total Horas</div><div class="stat-value" id="stat-total-horas">0h</div></div></div>
+                        <div class="stat-card"><div class="stat-icon" style="background:rgba(94,92,230,0.14);color:#5E5CE6;"><i class="fa-solid fa-euro-sign"></i></div><div><div class="stat-label">Valor Bruto</div><div class="stat-value" id="stat-valor-bruto">0,00 €</div></div></div>
+                        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,149,0,0.15);color:var(--warning);"><i class="fa-solid fa-hourglass-half"></i></div><div><div class="stat-label">Por Receber</div><div class="stat-value" id="stat-por-receber">0,00 €</div></div></div>
+                        <div class="stat-card"><div class="stat-icon" style="background:rgba(52,199,89,0.15);color:var(--secondary);"><i class="fa-solid fa-circle-check"></i></div><div><div class="stat-label">Recebido</div><div class="stat-value" id="stat-recebido">0,00 €</div></div></div>
                     </div>
-                    <div class="selected-day-bar"><span class="selected-day-badge" id="selected-day-badge">Hoje</span><span id="selected-day-metrics" style="color:var(--text-muted);">0 turnos · 0h · 0,00 €</span></div>
-                    <div class="calendar-carousel-shell">
-                        <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(-1)" title="Dia anterior" aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
-                        <div class="calendar-carousel" id="calendar-carousel"></div>
-                        <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(1)" title="Dia seguinte" aria-label="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button>
-                    </div>
-                </div>
 
-                <div class="card mobile-collapsed" id="registo-form-card">
-                    <div class="mobile-form-toggle-header" onclick="toggleMobileRegistoForm()">
-                        <div><div class="card-title" id="mobile-form-header-title">Novo Registo</div><div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-form-header-sub">Toque para expandir ou recolher</div></div>
-                        <i class="fa-solid fa-chevron-down" id="mobile-form-chevron"></i>
-                    </div>
-                    <div class="card-header desktop-card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-plus-circle" style="color:var(--primary);"></i> Novo / Editar Registo</h2>
-                        <button type="button" class="btn btn-sm" id="btn-cancel-edit-reg" style="display:none;" onclick="cancelEditRegisto()"><i class="fa-solid fa-xmark"></i> Cancelar edição</button>
-                    </div>
-                    <div class="registo-form-body">
-                        <div class="shift-presets-bar">
-                            <span style="font-size:0.74rem;color:var(--text-muted);font-weight:600;margin-right:2px;">Atalhos:</span>
-                            <button type="button" class="preset-chip" onclick="applyShiftPreset('08:00', '16:00')">08:00–16:00</button>
-                            <button type="button" class="preset-chip" onclick="applyShiftPreset('09:00', '18:00')">09:00–18:00</button>
-                            <button type="button" class="preset-chip" onclick="applyShiftPreset('20:00', '08:00')">20:00–08:00</button>
-                            <button type="button" class="preset-chip" onclick="continueFromLastShift()"><i class="fa-solid fa-forward-step"></i> Continuar último</button>
-                            <button type="button" class="preset-chip" onclick="addMinutesToEnd(30)">+30m fim</button>
-                            <button type="button" class="preset-chip" onclick="addMinutesToEnd(60)">+1h fim</button>
+                    <div class="progress-summary-card">
+                        <div class="progress-top-row">
+                            <div><strong id="mes-corrente-label">Mês:</strong> <span id="mes-corrente-horas">0h</span> · <strong id="mes-corrente-valor">0,00 €</strong></div>
+                            <div style="display:flex;gap:12px;font-size:0.78rem;color:var(--text-muted);"><span id="prog-recebido-pct">0% recebido</span><span id="prog-meta-label">0h / 160h</span></div>
                         </div>
-                        <form id="registo-form" autocomplete="off" onsubmit="handleSaveRegisto(event)">
-                            <input type="hidden" id="reg-id" value="" />
-                            <div class="registo-form-grid">
-                                <div><label class="field-label" for="reg-data">Data</label><input type="date" id="reg-data" required onchange="onRegistoFormChange()" /></div>
-                                <div class="col-span-2"><label class="field-label" for="reg-cliente">Cliente / Local</label><input type="text" id="reg-cliente" list="clientes-datalist" autocomplete="off" placeholder="Ex.: Hospital, Clínica..." required oninput="onClienteInputChange()" /><datalist id="clientes-datalist"></datalist></div>
-                                <div><label class="field-label" for="reg-inicio">Início</label><input type="time" id="reg-inicio" required onchange="onRegistoFormChange()" /></div>
-                                <div><label class="field-label" for="reg-fim">Fim</label><input type="time" id="reg-fim" required onchange="onRegistoFormChange()" /></div>
-                                <div><label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label><input type="number" id="reg-valor-hora" step="0.01" min="0" placeholder="0.00" oninput="onRegistoFormChange()" /></div>
-                                <div><label class="field-label">Estado Pagamento</label><input type="checkbox" id="reg-pago" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()"><i class="fa-solid fa-circle-check"></i><span id="reg-pago-label">Por receber</span></button></div>
-                                <div><label class="field-label">Acréscimo Manual</label><input type="checkbox" id="reg-bonus-manual" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()"><i class="fa-solid fa-percent"></i><span id="reg-bonus-manual-label">Ativar manual</span></button></div>
-                                <div id="reg-bonus-pct-group" style="display:none;"><label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label><input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange()" /></div>
-                                <div class="col-span-3"><label class="field-label" for="reg-notas">Notas</label><input type="text" id="reg-notas" placeholder="Observações, bloco, serviço..." oninput="evaluateFormDirty()" /></div>
+                        <div class="progress-bars-grid">
+                            <div><div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Liquidação (Recebido vs Por receber)</div><div class="progress-track"><div class="progress-fill-paid" id="prog-bar-paid" style="width:0%;"></div><div class="progress-fill-unpaid" id="prog-bar-unpaid" style="width:0%;"></div></div></div>
+                            <div><div style="font-size:0.73rem;color:var(--text-muted);font-weight:600;">Meta mensal de horas</div><div class="progress-track"><div class="progress-fill-meta" id="prog-bar-meta" style="width:0%;"></div></div></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="calendar-header-bar">
+                            <div class="cal-nav-group"><span class="cal-nav-group-label">Mês</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(-1)" title="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button><span class="calendar-month-title" id="calendar-month-label">Mês Ano</span><button type="button" class="btn btn-sm" onclick="changeCalendarMonth(1)" title="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
+                            <div class="cal-nav-group"><span class="cal-nav-group-label">Dia</span><button type="button" class="btn btn-sm" onclick="changeSelectedDay(-1)" title="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="btn btn-sm" onclick="goToTodayCalendar()" title="Ir para hoje"><i class="fa-solid fa-calendar-day"></i><span>Hoje</span></button><button type="button" class="btn btn-sm" onclick="changeSelectedDay(1)" title="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
+                        </div>
+                        <div class="selected-day-bar"><span class="selected-day-badge" id="selected-day-badge">Hoje</span><span id="selected-day-metrics" style="color:var(--text-muted);">0 turnos · 0h · 0,00 €</span></div>
+                        <div class="calendar-carousel-shell">
+                            <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(-1)" title="Dia anterior" aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                            <div class="calendar-carousel" id="calendar-carousel"></div>
+                            <button type="button" class="carousel-arrow-btn" onclick="changeSelectedDay(1)" title="Dia seguinte" aria-label="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="card mobile-collapsed" id="registo-form-card" style="margin-bottom:0;">
+                        <div class="mobile-form-toggle-header" onclick="toggleMobileRegistoForm()">
+                            <div><div class="card-title" id="mobile-form-header-title">Novo Registo</div><div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-form-header-sub">Toque para expandir ou recolher</div></div>
+                            <i class="fa-solid fa-chevron-down" id="mobile-form-chevron"></i>
+                        </div>
+                        <div class="card-header desktop-card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-plus-circle" style="color:var(--primary);"></i> Novo / Editar Registo</h2>
+                            <button type="button" class="btn btn-sm" id="btn-cancel-edit-reg" style="display:none;" onclick="cancelEditRegisto()"><i class="fa-solid fa-xmark"></i> Cancelar edição</button>
+                        </div>
+                        <div class="registo-form-body">
+                            <div class="shift-presets-bar">
+                                <span style="font-size:0.74rem;color:var(--text-muted);font-weight:600;margin-right:2px;">Atalhos:</span>
+                                <button type="button" class="preset-chip" onclick="applyShiftPreset('08:00', '16:00')">08:00–16:00</button>
+                                <button type="button" class="preset-chip" onclick="applyShiftPreset('09:00', '18:00')">09:00–18:00</button>
+                                <button type="button" class="preset-chip" onclick="applyShiftPreset('20:00', '08:00')">20:00–08:00</button>
+                                <button type="button" class="preset-chip" onclick="continueFromLastShift()"><i class="fa-solid fa-forward-step"></i> Continuar último</button>
+                                <button type="button" class="preset-chip" onclick="addMinutesToEnd(30)">+30m fim</button>
+                                <button type="button" class="preset-chip" onclick="addMinutesToEnd(60)">+1h fim</button>
                             </div>
-                            <div class="surcharge-preview-box" id="surcharge-preview-box"><div id="surcharge-preview-tags"></div><div id="surcharge-preview-total"></div></div>
-                            <div class="form-live-bar">
-                                <div style="font-size:0.84rem;color:var(--text-muted);"><span id="form-live-summary">Duração: 0h · Valor base: 0,00 €</span> · <strong style="color:var(--text-main);" id="form-live-total">Total: 0,00 €</strong></div>
-                                <button type="submit" class="btn btn-primary" id="btn-save-registo"><i class="fa-solid fa-floppy-disk"></i><span id="btn-save-registo-text">Guardar Registo</span></button>
+                            <form id="registo-form" autocomplete="off" onsubmit="handleSaveRegisto(event)">
+                                <input type="hidden" id="reg-id" value="" />
+                                <div class="registo-form-grid">
+                                    <div><label class="field-label" for="reg-data">Data</label><input type="date" id="reg-data" required onchange="onRegistoFormChange()" /></div>
+                                    <div class="col-span-2"><label class="field-label" for="reg-cliente">Cliente / Local</label><input type="text" id="reg-cliente" list="clientes-datalist" autocomplete="off" placeholder="Ex.: Hospital, Clínica..." required oninput="onClienteInputChange()" /><datalist id="clientes-datalist"></datalist></div>
+                                    <div><label class="field-label" for="reg-inicio">Início</label><input type="time" id="reg-inicio" required onchange="onRegistoFormChange()" /></div>
+                                    <div><label class="field-label" for="reg-fim">Fim</label><input type="time" id="reg-fim" required onchange="onRegistoFormChange()" /></div>
+                                    <div><label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label><input type="number" id="reg-valor-hora" step="0.01" min="0" placeholder="0.00" oninput="onRegistoFormChange()" /></div>
+                                    <div><label class="field-label">Estado Pagamento</label><input type="checkbox" id="reg-pago" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-pago-wrapper" onclick="togglePagoPill()"><i class="fa-solid fa-circle-check"></i><span id="reg-pago-label">Por receber</span></button></div>
+                                    <div><label class="field-label">Acréscimo Manual</label><input type="checkbox" id="reg-bonus-manual" style="display:none;" /><button type="button" class="toggle-pill-btn" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()"><i class="fa-solid fa-percent"></i><span id="reg-bonus-manual-label">Ativar manual</span></button></div>
+                                    <div id="reg-bonus-pct-group" style="display:none;"><label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label><input type="number" id="reg-bonus-manual-pct" step="1" min="0" max="500" placeholder="Ex.: 25" oninput="onRegistoFormChange()" /></div>
+                                    <div class="col-span-3"><label class="field-label" for="reg-notas">Notas</label><input type="text" id="reg-notas" placeholder="Observações, bloco, serviço..." oninput="evaluateFormDirty()" /></div>
+                                </div>
+                                <div class="surcharge-preview-box" id="surcharge-preview-box"><div id="surcharge-preview-tags"></div><div id="surcharge-preview-total"></div></div>
+                                <div class="form-live-bar">
+                                    <div style="font-size:0.84rem;color:var(--text-muted);"><span id="form-live-summary">Duração: 0h · Valor base: 0,00 €</span> · <strong style="color:var(--text-main);" id="form-live-total">Total: 0,00 €</strong></div>
+                                    <button type="submit" class="btn btn-primary" id="btn-save-registo"><i class="fa-solid fa-floppy-disk"></i><span id="btn-save-registo-text">Guardar Registo</span></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card mobile-collapsed" id="filters-card" style="margin-bottom:0;">
+                        <div class="mobile-filters-toggle-header" onclick="toggleMobileFilters()">
+                            <div><div class="card-title"><i class="fa-solid fa-magnifying-glass" style="color:var(--primary);font-size:0.9rem;"></i><span>Pesquisar e Filtrar</span><span class="filter-active-badge" id="mobile-filters-badge" style="display:none;">0 ativos</span></div><div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-filters-sub">Toque para pesquisar por cliente, estado ou data</div></div>
+                            <i class="fa-solid fa-chevron-down" id="mobile-filters-chevron"></i>
+                        </div>
+                        <div class="filters-body">
+                            <div class="filters-bar" style="margin-top:10px;">
+                                <input type="search" id="filter-search" placeholder="Pesquisar cliente ou nota..." oninput="resetAndRenderRegistos()" />
+                                <select id="filter-cliente" onchange="resetAndRenderRegistos()"><option value="todos">Todos os clientes</option></select>
+                                <select id="filter-status" onchange="resetAndRenderRegistos()"><option value="todos">Todos os estados</option><option value="pendente">Por receber</option><option value="pago">Recebido</option></select>
+                                <select id="filter-period" onchange="onPeriodFilterModeChange()"><option value="todos">Todo o histórico</option><option value="anos_meses">Anos e meses (múltiplo)</option><option value="mes_selecionado">Mês do calendário</option><option value="hoje">Dia selecionado</option></select>
+                                <select id="filter-sort" onchange="resetAndRenderRegistos()"><option value="data_desc">Data (recente)</option><option value="data_asc">Data (antiga)</option><option value="valor_desc">Valor (maior)</option><option value="horas_desc">Horas (maior)</option></select>
                             </div>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="card mobile-collapsed" id="filters-card">
-                    <div class="mobile-filters-toggle-header" onclick="toggleMobileFilters()">
-                        <div><div class="card-title"><i class="fa-solid fa-magnifying-glass" style="color:var(--primary);font-size:0.9rem;"></i><span>Pesquisar e Filtrar</span><span class="filter-active-badge" id="mobile-filters-badge" style="display:none;">0 ativos</span></div><div style="font-size:0.75rem;color:var(--text-muted);" id="mobile-filters-sub">Toque para pesquisar por cliente, estado ou data</div></div>
-                        <i class="fa-solid fa-chevron-down" id="mobile-filters-chevron"></i>
-                    </div>
-                    <div class="filters-body">
-                        <div class="filters-bar" style="margin-top:10px;">
-                            <input type="search" id="filter-search" placeholder="Pesquisar cliente ou nota..." oninput="resetAndRenderRegistos()" />
-                            <select id="filter-cliente" onchange="resetAndRenderRegistos()"><option value="todos">Todos os clientes</option></select>
-                            <select id="filter-status" onchange="resetAndRenderRegistos()"><option value="todos">Todos os estados</option><option value="pendente">Por receber</option><option value="pago">Recebido</option></select>
-                            <select id="filter-period" onchange="onPeriodFilterModeChange()"><option value="todos">Todo o histórico</option><option value="anos_meses">Anos e meses (múltiplo)</option><option value="mes_selecionado">Mês do calendário</option><option value="hoje">Dia selecionado</option></select>
-                            <select id="filter-sort" onchange="resetAndRenderRegistos()"><option value="data_desc">Data (recente)</option><option value="data_asc">Data (antiga)</option><option value="valor_desc">Valor (maior)</option><option value="horas_desc">Horas (maior)</option></select>
+                            <div class="multi-period-panel" id="multi-period-panel">
+                                <div class="multi-period-row"><span class="multi-period-label">Anos:</span><div id="multi-year-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
+                                <div class="multi-period-row"><span class="multi-period-label">Meses:</span><div id="multi-month-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div><button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="clearMultiPeriodSelection()">Limpar anos/meses</button></div>
+                            </div>
                         </div>
-                        <div class="multi-period-panel" id="multi-period-panel">
-                            <div class="multi-period-row"><span class="multi-period-label">Anos:</span><div id="multi-year-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div></div>
-                            <div class="multi-period-row"><span class="multi-period-label">Meses:</span><div id="multi-month-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div><button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="clearMultiPeriodSelection()">Limpar anos/meses</button></div>
+                        <div class="bulk-action-bar" id="bulk-action-bar">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="toggleSelectAllFilteredRegistos()"><i class="fa-solid fa-check-double"></i><span id="bulk-select-all-label">Selecionar filtrados</span></button><span id="bulk-selected-count">0 selecionados</span></div>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" onclick="bulkMarkSelectedAsReceived()"><i class="fa-solid fa-circle-check"></i><span>Marcar como Recebido</span></button><button type="button" class="btn btn-sm" onclick="clearSelectedRegistos()">Limpar seleção</button></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead><tr><th style="width:34px;"><input type="checkbox" id="select-all-page-cb" class="row-select-cb" onchange="toggleSelectCurrentPage(this.checked)" /></th><th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Horas</th><th>Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th></tr></thead>
+                                <tbody id="registos-tbody"></tbody>
+                            </table>
+                        </div>
+                        <div class="mobile-cards-list" id="registos-mobile-list"></div>
+                        <div class="pagination-bar" id="registos-pagination"></div>
+                    </div>
+                </section>
+
+                <!-- SECÇÃO 2: FINANÇAS -->
+                <section id="sec-financas" class="section-container">
+                    <div class="fin-grid">
+                        <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="stat-label">Receita (Base)</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div></div>
+                        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,59,48,0.14);color:var(--danger);"><i class="fa-solid fa-receipt"></i></div><div><div class="stat-label">Despesas</div><div class="stat-value" id="fin-total-despesas">0,00 €</div></div></div>
+                        <div class="stat-card"><div class="stat-icon" style="background:rgba(255,149,0,0.15);color:var(--warning);"><i class="fa-solid fa-landmark"></i></div><div><div class="stat-label">Estimativa Impostos</div><div class="stat-value" id="fin-impostos">0,00 €</div></div></div>
+                        <div class="stat-card"><div class="stat-icon" style="background:rgba(52,199,89,0.15);color:var(--secondary);"><i class="fa-solid fa-coins"></i></div><div><div class="stat-label">Líquido Estimado</div><div class="stat-value" id="fin-liquido">0,00 €</div></div></div>
+                    </div>
+                    <div class="bento-row-2">
+                        <div class="card tax-accordion collapsed" id="tax-accordion" style="margin-bottom:0;">
+                            <div class="card-header" style="margin-bottom:0;cursor:pointer;" onclick="toggleTaxAccordion()">
+                                <h2 class="card-title"><i class="fa-solid fa-percent" style="color:var(--primary);"></i> Estimativa de Impostos (IRS / SS)</h2>
+                                <i class="fa-solid fa-chevron-right" id="tax-accordion-icon"></i>
+                            </div>
+                            <div class="tax-accordion-body" style="margin-top:14px;">
+                                <div class="settings-grid">
+                                    <div><label class="field-label" for="tax-base">Base de cálculo</label><select id="tax-base" onchange="updateFinancas()"><option value="bruto">Receita bruta total</option><option value="recebido">Apenas valor recebido</option><option value="mes">Mês do calendário</option></select></div>
+                                    <div><label class="field-label" for="tax-irs">Taxa IRS estimada (%)</label><input type="number" id="tax-irs" step="0.5" min="0" max="70" oninput="updateFinancas()" /></div>
+                                    <div><label class="field-label" for="tax-ss">Taxa Segurança Social (%)</label><input type="number" id="tax-ss" step="0.5" min="0" max="50" oninput="updateFinancas()" /></div>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="saveTaxSettings()"><i class="fa-solid fa-check"></i> Guardar Taxas</button>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-bottom:0;">
+                            <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-plus" style="color:var(--danger);"></i> Nova Despesa</h2></div>
+                            <form id="despesa-form" onsubmit="handleSaveDespesa(event)">
+                                <div class="registo-form-grid">
+                                    <div><label class="field-label" for="desp-data">Data</label><input type="date" id="desp-data" required /></div>
+                                    <div><label class="field-label" for="desp-categoria">Categoria</label><select id="desp-categoria"><option value="Transportes">Transportes</option><option value="Alimentação">Alimentação</option><option value="Material / Farda">Material / Farda</option><option value="Formação">Formação</option><option value="Outros">Outros</option></select></div>
+                                    <div><label class="field-label" for="desp-valor">Valor (€)</label><input type="number" id="desp-valor" step="0.01" min="0.01" required /></div>
+                                    <div class="col-span-3"><label class="field-label" for="desp-descricao">Descrição</label><input type="text" id="desp-descricao" /></div>
+                                </div>
+                                <div style="margin-top:12px;text-align:right;"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Adicionar Despesa</button></div>
+                            </form>
                         </div>
                     </div>
-                    <div class="bulk-action-bar" id="bulk-action-bar">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="toggleSelectAllFilteredRegistos()"><i class="fa-solid fa-check-double"></i><span id="bulk-select-all-label">Selecionar filtrados</span></button><span id="bulk-selected-count">0 selecionados</span></div>
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" onclick="bulkMarkSelectedAsReceived()"><i class="fa-solid fa-circle-check"></i><span>Marcar como Recebido</span></button><button type="button" class="btn btn-sm" onclick="clearSelectedRegistos()">Limpar seleção</button></div>
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="table-responsive" style="margin-top:0;"><table class="data-table"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="despesas-tbody"></tbody></table></div>
                     </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead><tr><th style="width:34px;"><input type="checkbox" id="select-all-page-cb" class="row-select-cb" onchange="toggleSelectCurrentPage(this.checked)" /></th><th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Horas</th><th>Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th></tr></thead>
-                            <tbody id="registos-tbody"></tbody>
-                        </table>
-                    </div>
-                    <div class="mobile-cards-list" id="registos-mobile-list"></div>
-                    <div class="pagination-bar" id="registos-pagination"></div>
-                </div>
-            </section>
+                </section>
 
-            <!-- SECÇÃO 2: FINANÇAS -->
-            <section id="sec-financas" class="section-container">
-                <div class="fin-grid">
-                    <div class="stat-card"><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="stat-label">Receita (Base)</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div></div>
-                    <div class="stat-card"><div class="stat-icon" style="background:rgba(255,59,48,0.14);color:var(--danger);"><i class="fa-solid fa-receipt"></i></div><div><div class="stat-label">Despesas</div><div class="stat-value" id="fin-total-despesas">0,00 €</div></div></div>
-                    <div class="stat-card"><div class="stat-icon" style="background:rgba(255,149,0,0.15);color:var(--warning);"><i class="fa-solid fa-landmark"></i></div><div><div class="stat-label">Estimativa Impostos</div><div class="stat-value" id="fin-impostos">0,00 €</div></div></div>
-                    <div class="stat-card"><div class="stat-icon" style="background:rgba(52,199,89,0.15);color:var(--secondary);"><i class="fa-solid fa-coins"></i></div><div><div class="stat-label">Líquido Estimado</div><div class="stat-value" id="fin-liquido">0,00 €</div></div></div>
-                </div>
-                <div class="card tax-accordion collapsed" id="tax-accordion">
-                    <div class="card-header" style="margin-bottom:0;cursor:pointer;" onclick="toggleTaxAccordion()">
-                        <h2 class="card-title"><i class="fa-solid fa-percent" style="color:var(--primary);"></i> Estimativa de Impostos (IRS / Segurança Social)</h2>
-                        <i class="fa-solid fa-chevron-right" id="tax-accordion-icon"></i>
+                <!-- SECÇÃO 3: AGENDA -->
+                <section id="sec-agenda" class="section-container">
+                    <div class="bento-row-2">
+                        <div class="card" style="margin-bottom:0;">
+                            <div class="calendar-header-bar">
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" onclick="changeAgendaMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button><span class="calendar-month-title" id="agenda-month-label">Mês Ano</span><button type="button" class="btn btn-sm" onclick="changeAgendaMonth(1)"><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="btn btn-sm" onclick="goToTodayAgenda()">Hoje</button></div>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="openAgendaModal()"><i class="fa-solid fa-plus"></i> Novo Evento</button>
+                            </div>
+                            <div id="agenda-calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;"></div>
+                        </div>
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h2 class="card-title" id="agenda-selected-day-label">Eventos do Dia</h2></div><div id="agenda-day-events-list" style="display:flex;flex-direction:column;gap:8px;"></div></div>
                     </div>
-                    <div class="tax-accordion-body" style="margin-top:14px;">
+                </section>
+
+                <!-- SECÇÃO 4: ESTATÍSTICAS -->
+                <section id="sec-estatisticas" class="section-container">
+                    <div class="charts-grid">
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h2 class="card-title">Horas por Mês</h2></div><div class="chart-box"><canvas id="chart-horas-mes"></canvas></div></div>
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h2 class="card-title">Faturação por Mês (€)</h2></div><div class="chart-box"><canvas id="chart-valor-mes"></canvas></div></div>
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h2 class="card-title">Faturação por Cliente</h2></div><div class="chart-box"><canvas id="chart-clientes"></canvas></div></div>
+                        <div class="card" style="margin-bottom:0;"><div class="card-header"><h2 class="card-title">Recebido vs Por Receber</h2></div><div class="chart-box"><canvas id="chart-estado-pagamento"></canvas></div></div>
+                    </div>
+                </section>
+
+                <!-- SECÇÃO 5: EXPORTAR (BENTO SPLIT + LIVE PREVIEW) -->
+                <section id="sec-exportar" class="section-container">
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF / CSV Personalizado</h2>
+                            <span class="export-live-pill" id="export-estado-mode-badge"><i class="fa-solid fa-eye"></i> Com Estado</span>
+                        </div>
+
+                        <div class="export-split-layout">
+                            <div class="export-controls-col">
+                                <div class="export-filters-stack">
+                                    <div><label class="field-label" for="pdf-filter-cliente">Cliente</label><select id="pdf-filter-cliente" onchange="updatePdfFilterPreview()"><option value="todos">Todos os clientes</option></select></div>
+                                    <div class="export-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));">
+                                        <div><label class="field-label" for="pdf-filter-mes">Mês</label><select id="pdf-filter-mes" onchange="updatePdfFilterPreview()"><option value="todos">Todos os meses</option></select></div>
+                                        <div><label class="field-label" for="pdf-filter-estado">Estado</label><select id="pdf-filter-estado" onchange="updatePdfFilterPreview()"><option value="todos">Todos os estados</option><option value="pago">Recebido</option><option value="pendente">Por receber</option></select></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="field-label">Colunas e secções a incluir</label>
+                                    <div class="export-chips" id="export-column-chips">
+                                        <label class="export-chip is-active" data-chip-for="pdf-inc-kpis"><input type="checkbox" id="pdf-inc-kpis" checked onchange="updateExportLivePreview()" /><span>Totais</span></label>
+                                        <label class="export-chip is-active" data-chip-for="pdf-inc-horas"><input type="checkbox" id="pdf-inc-horas" checked onchange="updateExportLivePreview()" /><span>Horas</span></label>
+                                        <label class="export-chip is-active" data-chip-for="pdf-inc-valores"><input type="checkbox" id="pdf-inc-valores" checked onchange="updateExportLivePreview()" /><span>Valores</span></label>
+                                        <label class="export-chip is-active" data-chip-for="pdf-inc-estado"><input type="checkbox" id="pdf-inc-estado" checked onchange="updateExportLivePreview()" /><span>Estado</span></label>
+                                        <label class="export-chip is-active" data-chip-for="pdf-inc-notas"><input type="checkbox" id="pdf-inc-notas" checked onchange="updateExportLivePreview()" /><span>Notas</span></label>
+                                    </div>
+                                </div>
+
+                                <div class="export-format-row">
+                                    <label for="pdf-orientacao" style="font-weight:600;color:var(--text-muted);">Orientação PDF</label>
+                                    <select id="pdf-orientacao" onchange="updateExportLivePreview()" style="width:auto;min-height:34px;padding:4px 10px;">
+                                        <option value="portrait">Vertical (A4)</option>
+                                        <option value="landscape">Horizontal (A4)</option>
+                                    </select>
+                                </div>
+
+                                <div id="pdf-filter-preview" style="padding:10px 12px;border-radius:10px;background:var(--bg-card-alt);border:1px solid var(--border-light);display:flex;gap:14px;flex-wrap:wrap;font-size:0.82rem;"></div>
+                            </div>
+
+                            <div class="export-live-panel">
+                                <div class="export-live-header">
+                                    <span><i class="fa-solid fa-table-columns"></i> Pré-visualização de colunas ao vivo</span>
+                                    <span id="export-live-preview-summary" style="font-weight:600;"></span>
+                                </div>
+                                <div class="export-live-table-wrap">
+                                    <table class="export-live-table">
+                                        <thead><tr id="export-live-preview-head"></tr></thead>
+                                        <tbody id="export-live-preview-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="export-actions-bar">
+                            <button type="button" class="btn btn-primary" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> Pré-visualizar / Exportar PDF</button>
+                            <button type="button" class="btn btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Pré-visualizar / Exportar CSV</button>
+                            <button type="button" class="btn" onclick="exportJSON()"><i class="fa-solid fa-file-code"></i> Backup JSON</button>
+                            <button type="button" class="btn" onclick="triggerImportJSON()"><i class="fa-solid fa-upload"></i> Restaurar JSON</button>
+                            <input type="file" id="import-json-input" accept="application/json" style="display:none;" onchange="handleImportJSON(event)" />
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECÇÃO 6: CONFIGURAÇÕES -->
+                <section id="sec-configuracoes" class="section-container">
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Preferências Gerais e Sincronização</h2></div>
                         <div class="settings-grid">
-                            <div><label class="field-label" for="tax-base">Base de cálculo</label><select id="tax-base" onchange="updateFinancas()"><option value="bruto">Receita bruta total</option><option value="recebido">Apenas valor recebido</option><option value="mes">Mês do calendário</option></select></div>
-                            <div><label class="field-label" for="tax-irs">Taxa IRS estimada (%)</label><input type="number" id="tax-irs" step="0.5" min="0" max="70" oninput="updateFinancas()" /></div>
-                            <div><label class="field-label" for="tax-ss">Taxa Segurança Social (%)</label><input type="number" id="tax-ss" step="0.5" min="0" max="50" oninput="updateFinancas()" /></div>
+                            <div><label class="field-label" for="cfg-app-name">Nome da Aplicação</label><input type="text" id="cfg-app-name" /></div>
+                            <div><label class="field-label" for="cfg-default-rate">Valor / Hora Padrão (€)</label><input type="number" id="cfg-default-rate" step="0.01" min="0" /></div>
+                            <div><label class="field-label" for="cfg-monthly-goal">Meta Mensal de Horas</label><input type="number" id="cfg-monthly-goal" step="1" min="1" /></div>
+                            <div><label class="field-label" for="cfg-page-size">Registos por Página</label><select id="cfg-page-size"><option value="10">10 registos</option><option value="20">20 registos</option><option value="50">50 registos</option><option value="100">100 registos</option></select></div>
+                            <div><label class="field-label" for="cfg-theme-mode">Modo de Cor</label><select id="cfg-theme-mode" onchange="applyThemePreview()"><option value="auto">Automático (Sistema)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
+                            <div><label class="field-label" for="cfg-tema-visual">Tema Visual</label><select id="cfg-tema-visual" onchange="applyThemePreview()"><option value="tema-macos">macOS Clássico</option><option value="tema-minimal">Minimalista</option><option value="tema-rustico">Rústico</option><option value="tema-vibrante">Vibrante</option></select></div>
+                            <div><label class="field-label" for="cfg-pin">PIN de Acesso (4 dígitos)</label><input type="password" id="cfg-pin" maxlength="4" inputmode="numeric" /></div>
+                            <div class="col-span-2"><label class="field-label" for="cfg-script-url">URL Google Apps Script</label><input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec" /></div>
                         </div>
-                        <button type="button" class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="saveTaxSettings()"><i class="fa-solid fa-check"></i> Guardar Taxas</button>
+                        <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
                     </div>
-                </div>
-                <div class="card">
-                    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-plus" style="color:var(--danger);"></i> Nova Despesa</h2></div>
-                    <form id="despesa-form" onsubmit="handleSaveDespesa(event)">
-                        <div class="registo-form-grid">
-                            <div><label class="field-label" for="desp-data">Data</label><input type="date" id="desp-data" required /></div>
-                            <div><label class="field-label" for="desp-categoria">Categoria</label><select id="desp-categoria"><option value="Transportes">Transportes</option><option value="Alimentação">Alimentação</option><option value="Material / Farda">Material / Farda</option><option value="Formação">Formação</option><option value="Outros">Outros</option></select></div>
-                            <div><label class="field-label" for="desp-valor">Valor (€)</label><input type="number" id="desp-valor" step="0.01" min="0.01" required /></div>
-                            <div class="col-span-3"><label class="field-label" for="desp-descricao">Descrição</label><input type="text" id="desp-descricao" /></div>
-                        </div>
-                        <div style="margin-top:12px;text-align:right;"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Adicionar Despesa</button></div>
-                    </form>
-                </div>
-                <div class="card">
-                    <div class="table-responsive"><table class="data-table"><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th style="text-align:right;">Ações</th></tr></thead><tbody id="despesas-tbody"></tbody></table></div>
-                </div>
-            </section>
-
-            <!-- SECÇÃO 3: AGENDA -->
-            <section id="sec-agenda" class="section-container">
-                <div class="card">
-                    <div class="calendar-header-bar">
-                        <div style="display:flex;align-items:center;gap:8px;"><button type="button" class="btn btn-sm" onclick="changeAgendaMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button><span class="calendar-month-title" id="agenda-month-label">Mês Ano</span><button type="button" class="btn btn-sm" onclick="changeAgendaMonth(1)"><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="btn btn-sm" onclick="goToTodayAgenda()">Hoje</button></div>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="openAgendaModal()"><i class="fa-solid fa-plus"></i> Novo Evento</button>
-                    </div>
-                    <div id="agenda-calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;"></div>
-                </div>
-                <div class="card"><div class="card-header"><h2 class="card-title" id="agenda-selected-day-label">Eventos do Dia</h2></div><div id="agenda-day-events-list" style="display:flex;flex-direction:column;gap:8px;"></div></div>
-            </section>
-
-            <!-- SECÇÃO 4: ESTATÍSTICAS -->
-            <section id="sec-estatisticas" class="section-container">
-                <div class="charts-grid">
-                    <div class="card"><div class="card-header"><h2 class="card-title">Horas por Mês</h2></div><div class="chart-box"><canvas id="chart-horas-mes"></canvas></div></div>
-                    <div class="card"><div class="card-header"><h2 class="card-title">Faturação por Mês (€)</h2></div><div class="chart-box"><canvas id="chart-valor-mes"></canvas></div></div>
-                    <div class="card"><div class="card-header"><h2 class="card-title">Faturação por Cliente</h2></div><div class="chart-box"><canvas id="chart-clientes"></canvas></div></div>
-                    <div class="card"><div class="card-header"><h2 class="card-title">Recebido vs Por Receber</h2></div><div class="chart-box"><canvas id="chart-estado-pagamento"></canvas></div></div>
-                </div>
-            </section>
-
-            <!-- SECÇÃO 5: EXPORTAR (OPÇÃO C: SPLIT + LIVE PREVIEW) -->
-            <section id="sec-exportar" class="section-container">
-                <div class="card">
-                    <div class="card-header">
-                        <h2 class="card-title"><i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Relatório PDF / CSV Personalizado</h2>
-                        <span class="export-live-pill" id="export-estado-mode-badge"><i class="fa-solid fa-eye"></i> Com Estado</span>
-                    </div>
-
-                    <div class="export-split-layout">
-                        <div class="export-controls-col">
-                            <div class="export-filters-stack">
-                                <div><label class="field-label" for="pdf-filter-cliente">Cliente</label><select id="pdf-filter-cliente" onchange="updatePdfFilterPreview()"><option value="todos">Todos os clientes</option></select></div>
-                                <div class="export-grid" style="grid-template-columns:1fr 1fr;">
-                                    <div><label class="field-label" for="pdf-filter-mes">Mês</label><select id="pdf-filter-mes" onchange="updatePdfFilterPreview()"><option value="todos">Todos os meses</option></select></div>
-                                    <div><label class="field-label" for="pdf-filter-estado">Estado</label><select id="pdf-filter-estado" onchange="updatePdfFilterPreview()"><option value="todos">Todos os estados</option><option value="pago">Recebido</option><option value="pendente">Por receber</option></select></div>
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-bolt" style="color:var(--warning);"></i> Regras de Acréscimos Automáticos</h2></div>
+                        <div class="settings-grid">
+                            <div style="padding:12px;border-radius:12px;border:1px solid var(--border-light);background:var(--bg-card-alt);">
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;"><input type="checkbox" id="cfg-bonus-noturno-ativo" style="width:auto;min-height:auto;" /><span>Trabalho Noturno</span></label>
+                                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                                    <div><label class="field-label" for="cfg-bonus-noturno-pct">%</label><input type="number" id="cfg-bonus-noturno-pct" min="0" max="500" /></div>
+                                    <div><label class="field-label" for="cfg-bonus-noturno-inicio">Início</label><input type="time" id="cfg-bonus-noturno-inicio" /></div>
+                                    <div><label class="field-label" for="cfg-bonus-noturno-fim">Fim</label><input type="time" id="cfg-bonus-noturno-fim" /></div>
                                 </div>
                             </div>
-
-                            <div>
-                                <label class="field-label">Colunas e secções a incluir</label>
-                                <div class="export-chips" id="export-column-chips">
-                                    <label class="export-chip is-active" data-chip-for="pdf-inc-kpis"><input type="checkbox" id="pdf-inc-kpis" checked onchange="updateExportLivePreview()" /><span>Totais</span></label>
-                                    <label class="export-chip is-active" data-chip-for="pdf-inc-horas"><input type="checkbox" id="pdf-inc-horas" checked onchange="updateExportLivePreview()" /><span>Horas</span></label>
-                                    <label class="export-chip is-active" data-chip-for="pdf-inc-valores"><input type="checkbox" id="pdf-inc-valores" checked onchange="updateExportLivePreview()" /><span>Valores</span></label>
-                                    <label class="export-chip is-active" data-chip-for="pdf-inc-estado"><input type="checkbox" id="pdf-inc-estado" checked onchange="updateExportLivePreview()" /><span>Estado</span></label>
-                                    <label class="export-chip is-active" data-chip-for="pdf-inc-notas"><input type="checkbox" id="pdf-inc-notas" checked onchange="updateExportLivePreview()" /><span>Notas</span></label>
+                            <div style="padding:12px;border-radius:12px;border:1px solid var(--border-light);background:var(--bg-card-alt);">
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;"><input type="checkbox" id="cfg-bonus-fds-ativo" style="width:auto;min-height:auto;" /><span>Fim de Semana</span></label>
+                                <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;">
+                                    <div><label class="field-label" for="cfg-bonus-fds-pct">%</label><input type="number" id="cfg-bonus-fds-pct" min="0" max="500" /></div>
+                                    <div><label class="field-label" for="cfg-bonus-fds-dias">Regra</label><select id="cfg-bonus-fds-dias"><option value="sab_dom">Sábado e Domingo</option><option value="dom_apenas">Apenas Domingo</option><option value="sex_noite_dom">Sex (20h+) a Dom</option></select></div>
                                 </div>
                             </div>
-
-                            <div class="export-format-row">
-                                <label for="pdf-orientacao" style="font-weight:600;color:var(--text-muted);">Orientação PDF</label>
-                                <select id="pdf-orientacao" onchange="updateExportLivePreview()" style="width:auto;min-height:34px;padding:4px 10px;">
-                                    <option value="portrait">Vertical (A4)</option>
-                                    <option value="landscape">Horizontal (A4)</option>
-                                </select>
-                            </div>
-
-                            <div id="pdf-filter-preview" style="padding:10px 12px;border-radius:10px;background:var(--bg-card-alt);border:1px solid var(--border-light);display:flex;gap:14px;flex-wrap:wrap;font-size:0.82rem;"></div>
-                        </div>
-
-                        <div class="export-live-panel">
-                            <div class="export-live-header">
-                                <span><i class="fa-solid fa-table-columns"></i> Pré-visualização de colunas ao vivo</span>
-                                <span id="export-live-preview-summary" style="font-weight:600;"></span>
-                            </div>
-                            <div class="export-live-table-wrap">
-                                <table class="export-live-table">
-                                    <thead><tr id="export-live-preview-head"></tr></thead>
-                                    <tbody id="export-live-preview-body"></tbody>
-                                </table>
+                            <div class="col-span-2" style="padding:12px;border-radius:12px;border:1px solid var(--border-light);background:var(--bg-card-alt);">
+                                <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;"><input type="checkbox" id="cfg-bonus-feriado-ativo" style="width:auto;min-height:auto;" /><span>Feriados Nacionais (Portugal) e Datas Extra</span></label>
+                                <div style="display:grid;grid-template-columns:1fr 2.5fr;gap:10px;">
+                                    <div><label class="field-label" for="cfg-bonus-feriado-pct">%</label><input type="number" id="cfg-bonus-feriado-pct" min="0" max="500" /></div>
+                                    <div><label class="field-label" for="cfg-feriados-extra">Extras (AAAA-MM-DD)</label><input type="text" id="cfg-feriados-extra" /></div>
+                                </div>
                             </div>
                         </div>
+                        <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveSurchargeSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Acréscimos</button></div>
                     </div>
-
-                    <div class="export-actions-bar">
-                        <button type="button" class="btn btn-primary" onclick="exportPDF()"><i class="fa-solid fa-file-pdf"></i> Pré-visualizar / Exportar PDF</button>
-                        <button type="button" class="btn btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Pré-visualizar / Exportar CSV</button>
-                        <button type="button" class="btn" onclick="exportJSON()"><i class="fa-solid fa-file-code"></i> Backup JSON</button>
-                        <button type="button" class="btn" onclick="triggerImportJSON()"><i class="fa-solid fa-upload"></i> Restaurar JSON</button>
-                        <input type="file" id="import-json-input" accept="application/json" style="display:none;" onchange="handleImportJSON(event)" />
-                    </div>
-                </div>
-            </section>
-
-            <!-- SECÇÃO 6: CONFIGURAÇÕES -->
-            <section id="sec-configuracoes" class="section-container">
-                <div class="card">
-                    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Preferências Gerais e Sincronização</h2></div>
-                    <div class="settings-grid">
-                        <div><label class="field-label" for="cfg-app-name">Nome da Aplicação</label><input type="text" id="cfg-app-name" /></div>
-                        <div><label class="field-label" for="cfg-default-rate">Valor / Hora Padrão (€)</label><input type="number" id="cfg-default-rate" step="0.01" min="0" /></div>
-                        <div><label class="field-label" for="cfg-monthly-goal">Meta Mensal de Horas</label><input type="number" id="cfg-monthly-goal" step="1" min="1" /></div>
-                        <div><label class="field-label" for="cfg-page-size">Registos por Página</label><select id="cfg-page-size"><option value="10">10 registos</option><option value="20">20 registos</option><option value="50">50 registos</option><option value="100">100 registos</option></select></div>
-                        <div><label class="field-label" for="cfg-theme-mode">Modo de Cor</label><select id="cfg-theme-mode" onchange="applyThemePreview()"><option value="auto">Automático (Sistema)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
-                        <div><label class="field-label" for="cfg-tema-visual">Tema Visual</label><select id="cfg-tema-visual" onchange="applyThemePreview()"><option value="tema-macos">macOS Clássico</option><option value="tema-minimal">Minimalista</option><option value="tema-rustico">Rústico</option><option value="tema-vibrante">Vibrante</option></select></div>
-                        <div><label class="field-label" for="cfg-pin">PIN de Acesso (4 dígitos)</label><input type="password" id="cfg-pin" maxlength="4" inputmode="numeric" /></div>
-                        <div class="col-span-2"><label class="field-label" for="cfg-script-url">URL Google Apps Script</label><input type="url" id="cfg-script-url" placeholder="https://script.google.com/macros/s/.../exec" /></div>
-                    </div>
-                    <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
-                </div>
-                <div class="card">
-                    <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-bolt" style="color:var(--warning);"></i> Regras de Acréscimos Automáticos</h2></div>
-                    <div class="settings-grid">
-                        <div style="padding:12px;border-radius:12px;border:1px solid var(--border-light);background:var(--bg-card-alt);">
-                            <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;"><input type="checkbox" id="cfg-bonus-noturno-ativo" style="width:auto;min-height:auto;" /><span>Trabalho Noturno</span></label>
-                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-                                <div><label class="field-label" for="cfg-bonus-noturno-pct">%</label><input type="number" id="cfg-bonus-noturno-pct" min="0" max="500" /></div>
-                                <div><label class="field-label" for="cfg-bonus-noturno-inicio">Início</label><input type="time" id="cfg-bonus-noturno-inicio" /></div>
-                                <div><label class="field-label" for="cfg-bonus-noturno-fim">Fim</label><input type="time" id="cfg-bonus-noturno-fim" /></div>
-                            </div>
-                        </div>
-                        <div style="padding:12px;border-radius:12px;border:1px solid var(--border-light);background:var(--bg-card-alt);">
-                            <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;"><input type="checkbox" id="cfg-bonus-fds-ativo" style="width:auto;min-height:auto;" /><span>Fim de Semana</span></label>
-                            <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;">
-                                <div><label class="field-label" for="cfg-bonus-fds-pct">%</label><input type="number" id="cfg-bonus-fds-pct" min="0" max="500" /></div>
-                                <div><label class="field-label" for="cfg-bonus-fds-dias">Regra</label><select id="cfg-bonus-fds-dias"><option value="sab_dom">Sábado e Domingo</option><option value="dom_apenas">Apenas Domingo</option><option value="sex_noite_dom">Sex (20h+) a Dom</option></select></div>
-                            </div>
-                        </div>
-                        <div class="col-span-2" style="padding:12px;border-radius:12px;border:1px solid var(--border-light);background:var(--bg-card-alt);">
-                            <label style="display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:10px;"><input type="checkbox" id="cfg-bonus-feriado-ativo" style="width:auto;min-height:auto;" /><span>Feriados Nacionais (Portugal) e Datas Extra</span></label>
-                            <div style="display:grid;grid-template-columns:1fr 2.5fr;gap:10px;">
-                                <div><label class="field-label" for="cfg-bonus-feriado-pct">%</label><input type="number" id="cfg-bonus-feriado-pct" min="0" max="500" /></div>
-                                <div><label class="field-label" for="cfg-feriados-extra">Extras (AAAA-MM-DD)</label><input type="text" id="cfg-feriados-extra" /></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveSurchargeSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Acréscimos</button></div>
-                </div>
-            </section>
+                </section>
+            </div>
         </div>
 
         <button type="button" class="mobile-fab" id="mobile-fab" onclick="focusNewRegisto()" title="Novo Registo" aria-label="Novo Registo"><i class="fa-solid fa-plus"></i></button>
