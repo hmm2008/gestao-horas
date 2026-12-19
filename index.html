@@ -2273,72 +2273,108 @@
         async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
-            isSyncing = true; updateSyncUI();
+            isSyncing = true;
+            updateSyncUI();
+
             let postOk = true;
+
             try {
                 if (appData.syncQueue.length) {
                     const snap = [...appData.syncQueue];
                     const confirmedSet = new Set();
-                    let opaqueChunkSent = false;
 
+                    // 1. Tenta enviar em lote (batchSync) lendo a resposta real do Apps Script
                     for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
                         const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE);
-                        const payload = {
+                        const batchPayload = {
                             action: 'batchSync',
                             token: appData.settings.apiToken || '',
-                            items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload }))
+                            items: chunk.map((item) => ({
+                                id: item.id,
+                                action: item.action,
+                                data: item.payload
+                            }))
                         };
-                        const postRes = await fetch(url, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (postRes && postRes.type !== 'opaque' && postRes.ok) {
+
+                        let chunkHandled = false;
+                        try {
+                            const postRes = await fetch(url, {
+                                method: 'POST',
+                                redirect: 'follow',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify(batchPayload)
+                            });
                             const postJson = await postRes.json().catch(() => null);
-                            if (postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
+
+                            if (postRes.ok && postJson && postJson.ok && Array.isArray(postJson.syncedIds)) {
                                 postJson.syncedIds.forEach((id) => confirmedSet.add(String(id)));
-                            } else {
-                                postOk = false;
+                                chunkHandled = true;
                             }
-                        } else {
-                            opaqueChunkSent = true;
+                        } catch (_) {
+                            // Se falhar rede/CORS no lote, tenta envio individual abaixo
+                        }
+
+                        // 2. Fallback: se o código.gs ainda não suportar batchSync, envia item a item
+                        if (!chunkHandled) {
+                            for (const item of chunk) {
+                                try {
+                                    const singleRes = await fetch(url, {
+                                        method: 'POST',
+                                        redirect: 'follow',
+                                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                        body: JSON.stringify({
+                                            action: item.action,
+                                            token: appData.settings.apiToken || '',
+                                            data: item.payload
+                                        })
+                                    });
+                                    const singleJson = await singleRes.json().catch(() => null);
+                                    if (singleRes.ok && singleJson && singleJson.ok) {
+                                        confirmedSet.add(String(item.id));
+                                    } else {
+                                        postOk = false;
+                                    }
+                                } catch (_) {
+                                    postOk = false;
+                                }
+                            }
                         }
                     }
 
                     if (confirmedSet.size > 0) {
                         appData.syncQueue = appData.syncQueue.filter((item) => !confirmedSet.has(String(item.id)));
-                    } else if (postOk && opaqueChunkSent) {
-                        await new Promise((r) => setTimeout(r, 400));
-                        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
-                        const json = await res.json();
-                        if (json && json.ok) {
-                            applyRemoteSnapshot(json, url);
-                            const sentIds = new Set(snap.map((item) => String(item.id)));
-                            appData.syncQueue = appData.syncQueue.filter((item) => !sentIds.has(String(item.id)));
-                        } else {
-                            postOk = false;
-                        }
+                        saveToLocalStorage();
                     }
-                    saveToLocalStorage();
                 }
 
-                if (postOk) {
-                    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
-                    const json = await res.json();
-                    if (json && json.ok) {
-                        applyRemoteSnapshot(json, url);
+                // 3. Só substitui pelos dados remotos preservando qualquer item que ainda esteja pendente
+                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`);
+                const json = await res.json();
+
+                if (json && json.ok) {
+                    applyRemoteSnapshot(json, url);
+                    if (postOk && appData.syncQueue.length === 0) {
                         appData.lastSync = new Date().toISOString();
-                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
-                        if (showFeedback) showToast('Sincronização concluída', 'success');
-                    } else if (showFeedback) {
-                        showToast('Falha na leitura após sincronizar', 'warning');
+                    }
+                    saveToLocalStorage();
+                    applyTheme();
+                    refreshClientesUI(true);
+                    updateStatsAndBadge();
+                    renderCalendarCarousel();
+                    renderRegistos();
+
+                    if (showFeedback) {
+                        if (appData.syncQueue.length === 0) {
+                            showToast('Sincronização concluída', 'success');
+                        } else {
+                            showToast(`${appData.syncQueue.length} alteração(ões) ainda pendente(s)`, 'warning');
+                        }
                     }
                 } else if (showFeedback) {
-                    showToast('Algumas alterações ficaram pendentes', 'warning');
+                    showToast('Falha na leitura após sincronizar', 'warning');
                 }
-            } catch (_) {
-                if (showFeedback) showToast('Falha na sincronização', 'error');
+            } catch (err) {
+                if (showFeedback) showToast('Falha na sincronização: ' + err.message, 'error');
             } finally {
                 isSyncing = false;
                 updateSyncUI();
