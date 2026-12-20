@@ -63,6 +63,39 @@
         body.tema-vibrante { --bg-body: #EEF2FF; --primary: #5856D6; --primary-hover: #4341B5; }
         [data-theme="dark"].tema-vibrante, body.tema-vibrante[data-theme="dark"] { --bg-body: #090A14; --primary: #7A78FF; }
 
+        /* LAYOUT CUSTOMIZÁVEL VIA DATA ATTRIBUTES */
+        body[data-card-radius="suave"] { --radius-card: 12px; --radius-btn: 9px; }
+        body[data-card-radius="macos"] { --radius-card: 18px; --radius-btn: 12px; }
+        body[data-card-radius="generoso"] { --radius-card: 24px; --radius-btn: 15px; }
+
+        body[data-density="compacto"] .card { padding: 13px 15px; margin-bottom: 11px; }
+        body[data-density="compacto"] th, body[data-density="compacto"] td { padding: 7px 9px; }
+        body[data-density="compacto"] .stat-card { padding: 11px 13px; }
+        body[data-density="espacado"] .card { padding: 24px 26px; margin-bottom: 20px; }
+        body[data-density="espacado"] th, body[data-density="espacado"] td { padding: 13px 14px; }
+        body[data-density="espacado"] .stat-card { padding: 18px 20px; }
+
+        body[data-kpi-style="solido"] .stats-grid .stat-card { background: var(--bg-card-alt); }
+        body[data-kpi-style="contorno"] .stats-grid .stat-card { background: transparent; border-width: 1.5px; box-shadow: none; }
+        body[data-kpi-style="vidro"] .stats-grid .stat-card { background: rgba(255, 255, 255, 0.35); backdrop-filter: blur(28px); }
+        [data-theme="dark"] body[data-kpi-style="vidro"] .stats-grid .stat-card { background: rgba(28, 28, 30, 0.42); }
+
+        body[data-tabular-nums="0"] .stat-value,
+        body[data-tabular-nums="0"] #registos-tbody td.ledger-date-cell,
+        body[data-tabular-nums="0"] #registos-tbody td.ledger-total-cell { font-variant-numeric: normal; }
+
+        body[data-hide-progress="1"] .progress-card { display: none; }
+        body[data-hide-calendar="1"] .calendar-strip-card { display: none; }
+        body[data-hide-surcharge-preview="1"] .surcharge-preview-box.visible { display: none; }
+
+        body[data-fab-pos="esquerda"] .mobile-fab { right: auto; left: 16px; }
+        body[data-fab-pos="oculto"] .mobile-fab { display: none !important; }
+
+        /* COLUNAS OPCIONAIS DA TABELA */
+        body[data-col-horario="0"] .col-horario { display: none; }
+        body[data-col-valor-hora="0"] .col-valor-hora { display: none; }
+        body[data-col-notas="0"] .note-tooltip-badge { display: none; }
+
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         html, body {
@@ -137,8 +170,15 @@
             width: 100%; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-main);
             border-radius: 11px; padding: 10px 12px; font-size: 0.92rem; font-family: inherit; outline: none;
         }
+        input[type="color"] { padding: 4px; height: 42px; cursor: pointer; }
         input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,0.14); }
         textarea { min-height: 70px; resize: vertical; }
+
+        .checkbox-row {
+            display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 11px;
+            border: 1px solid var(--border-light); background: var(--bg-card-alt); font-size: 0.85rem; font-weight: 600; cursor: pointer;
+        }
+        .checkbox-row input[type="checkbox"] { width: auto; min-height: auto; accent-color: var(--primary); cursor: pointer; }
 
         /* CHECKBOX CUSTOMIZADO (.row-select-cb) */
         .row-select-cb {
@@ -200,59 +240,24 @@
         .stat-card.is-paid-kpi { border-color: rgba(52, 199, 89, 0.34); box-shadow: var(--shadow-card), var(--shadow-paid-soft); }
         .stat-card.is-pending-kpi { border-color: rgba(255, 149, 0, 0.34); box-shadow: var(--shadow-card), var(--shadow-pending-soft); }
         .stat-label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-        .stat-value { font-size: 1.22rem; font-weight: 800; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stat-value { font-size: 1.22rem; font-weight: 800; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 
         .stats-grid.kpi-gradiente-suave .stat-card {
-            position: relative;
-            overflow: hidden;
-            backdrop-filter: var(--glass-blur);
+            position: relative; overflow: hidden; backdrop-filter: var(--glass-blur);
             transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
         }
-        .stats-grid.kpi-gradiente-suave .stat-card:hover {
-            transform: translateY(-2px);
-        }
-        .stats-grid.kpi-gradiente-suave .stat-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .stats-grid.kpi-gradiente-suave .stat-label i {
-            color: var(--kpi-color);
-            font-size: 0.85rem;
-        }
-        .stats-grid.kpi-gradiente-suave .stat-value {
-            color: var(--kpi-color);
-        }
-        .stats-grid .kpi-dias {
-            --kpi-color: #5856D6;
-            --kpi-glow: rgba(88, 86, 214, 0.22);
-            --kpi-border: rgba(88, 86, 214, 0.36);
-        }
-        .stats-grid .kpi-horas {
-            --kpi-color: #007AFF;
-            --kpi-glow: rgba(0, 122, 255, 0.22);
-            --kpi-border: rgba(0, 122, 255, 0.36);
-        }
-        .stats-grid .kpi-bruto {
-            --kpi-color: #AF52DE;
-            --kpi-glow: rgba(175, 82, 222, 0.22);
-            --kpi-border: rgba(175, 82, 222, 0.36);
-        }
-        .stats-grid .kpi-pendente {
-            --kpi-color: #FF9500;
-            --kpi-glow: rgba(255, 149, 0, 0.28);
-            --kpi-border: rgba(255, 149, 0, 0.48);
-        }
-        .stats-grid .kpi-recebido {
-            --kpi-color: #34C759;
-            --kpi-glow: rgba(52, 199, 89, 0.28);
-            --kpi-border: rgba(52, 199, 89, 0.48);
-        }
+        .stats-grid.kpi-gradiente-suave .stat-card:hover { transform: translateY(-2px); }
+        .stats-grid.kpi-gradiente-suave .stat-label { display: flex; align-items: center; gap: 6px; }
+        .stats-grid.kpi-gradiente-suave .stat-label i { color: var(--kpi-color); font-size: 0.85rem; }
+        .stats-grid.kpi-gradiente-suave .stat-value { color: var(--kpi-color); }
+        .stats-grid .kpi-dias { --kpi-color: #5856D6; --kpi-glow: rgba(88, 86, 214, 0.22); --kpi-border: rgba(88, 86, 214, 0.36); }
+        .stats-grid .kpi-horas { --kpi-color: #007AFF; --kpi-glow: rgba(0, 122, 255, 0.22); --kpi-border: rgba(0, 122, 255, 0.36); }
+        .stats-grid .kpi-bruto { --kpi-color: #AF52DE; --kpi-glow: rgba(175, 82, 222, 0.22); --kpi-border: rgba(175, 82, 222, 0.36); }
+        .stats-grid .kpi-pendente { --kpi-color: #FF9500; --kpi-glow: rgba(255, 149, 0, 0.28); --kpi-border: rgba(255, 149, 0, 0.48); }
+        .stats-grid .kpi-recebido { --kpi-color: #34C759; --kpi-glow: rgba(52, 199, 89, 0.28); --kpi-border: rgba(52, 199, 89, 0.48); }
         .stats-grid.kpi-gradiente-suave .stat-card[class*="kpi-"] {
             border-color: var(--kpi-border);
-            background:
-                radial-gradient(120% 110% at 100% 0%, var(--kpi-glow) 0%, transparent 58%),
-                linear-gradient(135deg, var(--bg-card) 35%, var(--bg-card-alt) 100%);
+            background: radial-gradient(120% 110% at 100% 0%, var(--kpi-glow) 0%, transparent 58%), linear-gradient(135deg, var(--bg-card) 35%, var(--bg-card-alt) 100%);
             box-shadow: var(--shadow-card), 0 8px 22px -12px var(--kpi-glow);
         }
         [data-theme="dark"] .stats-grid .kpi-dias { --kpi-color: #7A78FF; --kpi-glow: rgba(122, 120, 255, 0.28); }
@@ -261,13 +266,13 @@
         [data-theme="dark"] .stats-grid .kpi-pendente { --kpi-color: #FF9F0A; --kpi-glow: rgba(255, 159, 10, 0.30); }
         [data-theme="dark"] .stats-grid .kpi-recebido { --kpi-color: #30D158; --kpi-glow: rgba(48, 209, 88, 0.30); }
 
-        .progress-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; }
+        .progress-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 14px 18px; margin-bottom: 16px; }
         .progress-track { height: 10px; border-radius: 999px; background: var(--bg-card-alt); overflow: hidden; display: flex; }
         .progress-fill-paid { background: var(--secondary); height: 100%; transition: width 0.3s ease; }
         .progress-fill-unpaid { background: var(--warning); height: 100%; transition: width 0.3s ease; }
 
         /* CALENDAR CAROUSEL */
-        .calendar-strip-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+        .calendar-strip-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
         .calendar-strip-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
         .calendar-month-label { font-weight: 700; font-size: 0.98rem; text-transform: capitalize; }
         .calendar-carousel { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
@@ -481,9 +486,7 @@
             .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .stats-grid .stat-card:last-child { grid-column: span 2; }
             .stats-grid.kpi-gradiente-suave .stat-card:last-child {
-                background:
-                    radial-gradient(140% 140% at 90% 50%, var(--kpi-glow) 0%, transparent 62%),
-                    linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-alt) 100%);
+                background: radial-gradient(140% 140% at 90% 50%, var(--kpi-glow) 0%, transparent 62%), linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-alt) 100%);
             }
             .form-grid > div { grid-column: span 12 !important; }
             .filters-grid { grid-template-columns: 1fr; }
@@ -713,7 +716,7 @@
                             <thead>
                                 <tr>
                                     <th style="width:38px;"><input type="checkbox" id="select-all-page-cb" class="row-select-cb" aria-label="Selecionar todos da página" onchange="toggleSelectCurrentPage(this.checked)" /></th>
-                                    <th>Data</th><th>Cliente</th><th>Início</th><th>Fim</th><th>Horas</th><th>Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th>
+                                    <th>Data</th><th>Cliente</th><th class="col-horario">Início</th><th class="col-horario">Fim</th><th>Horas</th><th class="col-valor-hora">Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="registos-tbody"></tbody>
@@ -895,6 +898,38 @@
                     </div>
                     <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
                 </div>
+
+                <!-- NOVO CARTÃO: LAYOUT E INTERFACE -->
+                <div class="card" id="layout-settings-card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-table-columns" style="color:var(--primary);"></i> Layout e Interface</h2>
+                        <button type="button" class="btn btn-sm" onclick="resetLayoutSettings()"><i class="fa-solid fa-rotate-left"></i> Repor padrão</button>
+                    </div>
+                    <div class="settings-grid">
+                        <div><label class="field-label" for="cfg-layout-kpi-style">Estilo dos KPIs</label><select id="cfg-layout-kpi-style" onchange="previewLayoutFromForm()"><option value="gradiente-suave">Gradiente suave</option><option value="solido">Sólido</option><option value="contorno">Contorno</option><option value="vidro">Vidro</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-density">Densidade</label><select id="cfg-layout-density" onchange="previewLayoutFromForm()"><option value="confortavel">Confortável</option><option value="compacto">Compacto</option><option value="espacado">Espaçado</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-card-radius">Raio dos Cartões</label><select id="cfg-layout-card-radius" onchange="previewLayoutFromForm()"><option value="suave">Suave (12px)</option><option value="macos">macOS (18px)</option><option value="generoso">Generoso (24px)</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-font-scale">Escala Tipográfica</label><select id="cfg-layout-font-scale" onchange="previewLayoutFromForm()"><option value="pequena">Pequena (0.94×)</option><option value="normal">Normal (1×)</option><option value="grande">Grande (1.08×)</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-accent">Cor de Destaque (vazio = tema)</label><div style="display:flex;gap:8px;align-items:center;"><input type="color" id="cfg-layout-accent" value="#007AFF" onchange="previewLayoutFromForm()" style="width:56px;" /><button type="button" class="btn btn-sm" onclick="clearCustomAccent()">Usar tema</button></div></div>
+                        <div><label class="field-label" for="cfg-layout-default-tab">Aba Inicial</label><select id="cfg-layout-default-tab"><option value="registos">Registos</option><option value="financas">Finanças</option><option value="agenda">Agenda</option><option value="estatisticas">Estatísticas</option><option value="exportar">Exportar</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-fab-pos">Posição do Botão (+)</label><select id="cfg-layout-fab-pos" onchange="previewLayoutFromForm()"><option value="direita">Direita</option><option value="esquerda">Esquerda</option><option value="oculto">Oculto</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-mobile-form">Formulário no Mobile</label><select id="cfg-layout-mobile-form"><option value="colapsado">Colapsado</option><option value="expandido">Expandido</option></select></div>
+                        <div class="col-span-2">
+                            <label class="field-label">Blocos e Colunas Visíveis</label>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-show-progress" onchange="previewLayoutFromForm()" /> Barra de progresso</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-show-calendar" onchange="previewLayoutFromForm()" /> Tira de calendário</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-show-surcharge" onchange="previewLayoutFromForm()" /> Prévia de acréscimos</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-tabular-nums" onchange="previewLayoutFromForm()" /> Números tabulares</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-horario" onchange="previewLayoutFromForm()" /> Coluna Horário</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-valor-hora" onchange="previewLayoutFromForm()" /> Coluna Valor/h</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-notas" onchange="previewLayoutFromForm()" /> Ícone de Notas</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveLayoutSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Layout</button></div>
+                </div>
+
                 <div class="card" style="margin-bottom:0;">
                     <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-bolt" style="color:var(--warning);"></i> Regras de Acréscimos Automáticos</h2></div>
                     <div class="settings-grid">
@@ -1008,6 +1043,24 @@
             feriado: { enabled: false, pct: 100, extraDates: '' }
         };
 
+        const DEFAULT_LAYOUT = {
+            kpiStyle: 'gradiente-suave',
+            density: 'confortavel',
+            cardRadius: 'macos',
+            fontScale: 'normal',
+            accentColor: '',
+            defaultTab: 'registos',
+            fabPos: 'direita',
+            mobileFormExpanded: false,
+            showProgress: true,
+            showCalendar: true,
+            showSurchargePreview: true,
+            tabularNums: true,
+            colHorario: true,
+            colValorHora: true,
+            colNotas: true
+        };
+
         const DEFAULT_SETTINGS = {
             appName: 'Gestão de Horas',
             defaultRate: 0,
@@ -1020,7 +1073,8 @@
             irsRate: 0,
             ssRate: 0,
             clienteRates: {},
-            bonuses: JSON.parse(JSON.stringify(DEFAULT_BONUSES))
+            bonuses: JSON.parse(JSON.stringify(DEFAULT_BONUSES)),
+            layout: JSON.parse(JSON.stringify(DEFAULT_LAYOUT))
         };
 
         let appData = {
@@ -1141,6 +1195,34 @@
             };
         }
 
+        function normalizeLayout(raw) {
+            const l = raw && typeof raw === 'object' ? raw : {};
+            const kpiStyle = ['gradiente-suave', 'solido', 'contorno', 'vidro'].includes(l.kpiStyle) ? l.kpiStyle : DEFAULT_LAYOUT.kpiStyle;
+            const density = ['confortavel', 'compacto', 'espacado'].includes(l.density) ? l.density : DEFAULT_LAYOUT.density;
+            const cardRadius = ['suave', 'macos', 'generoso'].includes(l.cardRadius) ? l.cardRadius : DEFAULT_LAYOUT.cardRadius;
+            const fontScale = ['pequena', 'normal', 'grande'].includes(l.fontScale) ? l.fontScale : DEFAULT_LAYOUT.fontScale;
+            const defaultTab = ['registos', 'financas', 'agenda', 'estatisticas', 'exportar'].includes(l.defaultTab) ? l.defaultTab : DEFAULT_LAYOUT.defaultTab;
+            const fabPos = ['direita', 'esquerda', 'oculto'].includes(l.fabPos) ? l.fabPos : DEFAULT_LAYOUT.fabPos;
+            const accent = String(l.accentColor || '').trim();
+            return {
+                kpiStyle,
+                density,
+                cardRadius,
+                fontScale,
+                accentColor: /^#[0-9A-Fa-f]{6}$/.test(accent) ? accent : '',
+                defaultTab,
+                fabPos,
+                mobileFormExpanded: parseBoolFlag(l.mobileFormExpanded),
+                showProgress: l.showProgress === undefined ? true : parseBoolFlag(l.showProgress),
+                showCalendar: l.showCalendar === undefined ? true : parseBoolFlag(l.showCalendar),
+                showSurchargePreview: l.showSurchargePreview === undefined ? true : parseBoolFlag(l.showSurchargePreview),
+                tabularNums: l.tabularNums === undefined ? true : parseBoolFlag(l.tabularNums),
+                colHorario: l.colHorario === undefined ? true : parseBoolFlag(l.colHorario),
+                colValorHora: l.colValorHora === undefined ? true : parseBoolFlag(l.colValorHora),
+                colNotas: l.colNotas === undefined ? true : parseBoolFlag(l.colNotas)
+            };
+        }
+
         function normalizeSettings(raw) {
             const s = raw && typeof raw === 'object' ? raw : {};
             const pinRaw = String(s.pin || DEFAULT_PIN).trim();
@@ -1160,7 +1242,8 @@
                 irsRate: Number(s.irsRate) || 0,
                 ssRate: Number(s.ssRate) || 0,
                 clienteRates: (s.clienteRates && typeof s.clienteRates === 'object') ? { ...s.clienteRates } : {},
-                bonuses: normalizeBonuses(s.bonuses)
+                bonuses: normalizeBonuses(s.bonuses),
+                layout: normalizeLayout(s.layout)
             };
         }
 
@@ -1178,12 +1261,42 @@
             } catch (_) {}
         }
 
+        function applyLayoutAttributes(layout) {
+            const l = normalizeLayout(layout);
+            document.body.dataset.kpiStyle = l.kpiStyle;
+            document.body.dataset.density = l.density;
+            document.body.dataset.cardRadius = l.cardRadius;
+            document.body.dataset.fabPos = l.fabPos;
+            document.body.dataset.tabularNums = l.tabularNums ? '1' : '0';
+            document.body.dataset.hideProgress = l.showProgress ? '0' : '1';
+            document.body.dataset.hideCalendar = l.showCalendar ? '0' : '1';
+            document.body.dataset.hideSurchargePreview = l.showSurchargePreview ? '0' : '1';
+            document.body.dataset.colHorario = l.colHorario ? '1' : '0';
+            document.body.dataset.colValorHora = l.colValorHora ? '1' : '0';
+            document.body.dataset.colNotas = l.colNotas ? '1' : '0';
+
+            const scaleMap = { pequena: '94%', normal: '100%', grande: '108%' };
+            document.documentElement.style.fontSize = scaleMap[l.fontScale] || '100%';
+
+            const statsGrid = document.querySelector('#sec-registos .stats-grid');
+            if (statsGrid) statsGrid.classList.toggle('kpi-gradiente-suave', l.kpiStyle === 'gradiente-suave');
+
+            if (l.accentColor) {
+                document.body.style.setProperty('--primary', l.accentColor);
+                document.body.style.setProperty('--primary-hover', l.accentColor);
+            } else {
+                document.body.style.removeProperty('--primary');
+                document.body.style.removeProperty('--primary-hover');
+            }
+        }
+
         function applyTheme() {
             const mode = appData.settings.themeMode || 'auto';
             const isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
             document.body.classList.remove('tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante');
             document.body.classList.add(appData.settings.temaVisual || 'tema-macos');
+            applyLayoutAttributes(appData.settings.layout);
             const name = appData.settings.appName || 'Gestão de Horas';
             const themeColor = isDark ? '#000000' : '#F2F2F7';
             document.title = name;
@@ -1203,6 +1316,57 @@
             document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
             document.body.classList.remove('tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante');
             document.body.classList.add(visual);
+        }
+
+        function readLayoutFromForm() {
+            const accentInput = document.getElementById('cfg-layout-accent');
+            const accentVal = accentInput && accentInput.dataset.custom === '1' ? accentInput.value : '';
+            return normalizeLayout({
+                kpiStyle: document.getElementById('cfg-layout-kpi-style')?.value,
+                density: document.getElementById('cfg-layout-density')?.value,
+                cardRadius: document.getElementById('cfg-layout-card-radius')?.value,
+                fontScale: document.getElementById('cfg-layout-font-scale')?.value,
+                accentColor: accentVal,
+                defaultTab: document.getElementById('cfg-layout-default-tab')?.value,
+                fabPos: document.getElementById('cfg-layout-fab-pos')?.value,
+                mobileFormExpanded: document.getElementById('cfg-layout-mobile-form')?.value === 'expandido',
+                showProgress: document.getElementById('cfg-layout-show-progress')?.checked,
+                showCalendar: document.getElementById('cfg-layout-show-calendar')?.checked,
+                showSurchargePreview: document.getElementById('cfg-layout-show-surcharge')?.checked,
+                tabularNums: document.getElementById('cfg-layout-tabular-nums')?.checked,
+                colHorario: document.getElementById('cfg-layout-col-horario')?.checked,
+                colValorHora: document.getElementById('cfg-layout-col-valor-hora')?.checked,
+                colNotas: document.getElementById('cfg-layout-col-notas')?.checked
+            });
+        }
+
+        function previewLayoutFromForm() { applyLayoutAttributes(readLayoutFromForm()); }
+
+        function clearCustomAccent() {
+            const inp = document.getElementById('cfg-layout-accent');
+            if (inp) { inp.dataset.custom = '0'; inp.value = '#007AFF'; }
+            previewLayoutFromForm();
+        }
+
+        function saveLayoutSettings() {
+            appData.settings.layout = readLayoutFromForm();
+            saveToLocalStorage();
+            applyTheme();
+            setMobileRegistoFormExpanded(appData.settings.layout.mobileFormExpanded);
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast('Layout guardado', 'success');
+        }
+
+        function resetLayoutSettings() {
+            appData.settings.layout = normalizeLayout(DEFAULT_LAYOUT);
+            populateSettingsForm();
+            saveToLocalStorage();
+            applyTheme();
+            setMobileRegistoFormExpanded(appData.settings.layout.mobileFormExpanded);
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast('Layout reposto para o padrão', 'info');
         }
 
         function pressPin(d) { if (pinBuffer.length < 4) { pinBuffer += d; triggerHaptic(10); updatePinDots(); if (pinBuffer.length === 4) setTimeout(submitPin, 120); } }
@@ -1572,7 +1736,7 @@
                     isPaid ? 'status-paid-row' : 'status-pending-row',
                     isChecked ? 'is-selected' : ''
                 ].filter(Boolean).join(' ');
-                return `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td>${escapeHTML(r.inicio || '-')}</td><td>${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td>${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+                return `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
             }).join('');
             mobileList.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
@@ -2076,6 +2240,24 @@
         function populateSettingsForm() {
             const s = normalizeSettings(appData.settings);
             document.getElementById('cfg-app-name').value = s.appName; document.getElementById('cfg-default-rate').value = s.defaultRate || ''; document.getElementById('cfg-monthly-goal').value = s.monthlyGoal; document.getElementById('cfg-page-size').value = String(s.pageSize); document.getElementById('cfg-theme-mode').value = s.themeMode; document.getElementById('cfg-tema-visual').value = s.temaVisual; document.getElementById('cfg-pin').value = s.pin; document.getElementById('cfg-script-url').value = s.scriptUrl;
+            const l = normalizeLayout(s.layout);
+            document.getElementById('cfg-layout-kpi-style').value = l.kpiStyle;
+            document.getElementById('cfg-layout-density').value = l.density;
+            document.getElementById('cfg-layout-card-radius').value = l.cardRadius;
+            document.getElementById('cfg-layout-font-scale').value = l.fontScale;
+            const accentInp = document.getElementById('cfg-layout-accent');
+            accentInp.value = l.accentColor || '#007AFF';
+            accentInp.dataset.custom = l.accentColor ? '1' : '0';
+            document.getElementById('cfg-layout-default-tab').value = l.defaultTab;
+            document.getElementById('cfg-layout-fab-pos').value = l.fabPos;
+            document.getElementById('cfg-layout-mobile-form').value = l.mobileFormExpanded ? 'expandido' : 'colapsado';
+            document.getElementById('cfg-layout-show-progress').checked = l.showProgress;
+            document.getElementById('cfg-layout-show-calendar').checked = l.showCalendar;
+            document.getElementById('cfg-layout-show-surcharge').checked = l.showSurchargePreview;
+            document.getElementById('cfg-layout-tabular-nums').checked = l.tabularNums;
+            document.getElementById('cfg-layout-col-horario').checked = l.colHorario;
+            document.getElementById('cfg-layout-col-valor-hora').checked = l.colValorHora;
+            document.getElementById('cfg-layout-col-notas').checked = l.colNotas;
             document.getElementById('cfg-bonus-noturno-ativo').checked = s.bonuses.noturno.enabled; document.getElementById('cfg-bonus-noturno-pct').value = s.bonuses.noturno.pct; document.getElementById('cfg-bonus-noturno-inicio').value = s.bonuses.noturno.start; document.getElementById('cfg-bonus-noturno-fim').value = s.bonuses.noturno.end;
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
             document.getElementById('cfg-bonus-feriado-ativo').checked = s.bonuses.feriado.enabled; document.getElementById('cfg-bonus-feriado-pct').value = s.bonuses.feriado.pct; document.getElementById('cfg-feriados-extra').value = s.bonuses.feriado.extraDates;
@@ -2212,10 +2394,13 @@
             refreshClientesUI();
             renderCalendarCarousel();
             resetRegistoForm(selectedCalendarDate);
+            setMobileRegistoFormExpanded(Boolean(appData.settings.layout?.mobileFormExpanded));
             const despData = document.getElementById('desp-data');
             if (despData && !despData.value) despData.value = selectedCalendarDate || getTodayISO();
             renderRegistos();
             updateSyncUI();
+            const defTab = appData.settings.layout?.defaultTab;
+            if (defTab && defTab !== 'registos') switchTab(defTab);
             if (navigator.onLine && appData.settings.scriptUrl) syncData(false);
         }
 
@@ -2268,6 +2453,7 @@
         window.addEventListener('beforeunload', (e) => { if (formIsDirty) { e.preventDefault(); e.returnValue = ''; } });
 
         document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('cfg-layout-accent')?.addEventListener('input', function () { this.dataset.custom = '1'; previewLayoutFromForm(); });
             loadFromLocalStorage(); applyTheme(); updateNetworkBanner(); initPullToRefresh();
             if (sessionStorage.getItem('gh_auth_ok') === '1') { document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; initAppAfterAuth(); }
             else { document.getElementById('login-screen').style.display = 'flex'; document.getElementById('app-content').style.display = 'none'; }
