@@ -1291,17 +1291,17 @@
             if (isEdit) { appData.registos = appData.registos.map((r) => (String(r.id) === idInput ? regObj : r)); enqueueSync('updateRegisto', regObj); showToast('Registo atualizado', 'success'); }
             else { appData.registos.unshift(regObj); enqueueSync('addRegisto', regObj); showToast('Registo guardado', 'success'); }
             selectedCalendarDate = dataVal; const [y, m] = dataVal.split('-').map(Number); calendarYearMonth = new Date(y, m - 1, 1);
-            saveToLocalStorage(); refreshClientesUI(false); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal); scheduleImmediateSync();
+            saveToLocalStorage(); refreshClientesUI(false); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal); scheduleImmediateSync();
         }
         function togglePagoStatus(id) {
             const idx = appData.registos.findIndex((r) => String(r.id) === String(id)); if (idx === -1) return;
             appData.registos[idx] = { ...appData.registos[idx], pago: !parseBoolFlag(appData.registos[idx].pago), updatedAt: new Date().toISOString() };
-            saveToLocalStorage(); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); enqueueSync('updateRegisto', appData.registos[idx]); scheduleImmediateSync();
+            saveToLocalStorage(); renderCalendarCarousel(); renderRegistos(); enqueueSync('updateRegisto', appData.registos[idx]); scheduleImmediateSync();
         }
         function deleteRegisto(id) {
             showCustomConfirm('Eliminar registo', 'Tem a certeza de que pretende eliminar este registo de horas?', () => {
                 appData.registos = appData.registos.filter((r) => String(r.id) !== String(id)); selectedRegistoIds.delete(String(id));
-                saveToLocalStorage(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
+                saveToLocalStorage(); refreshClientesUI(true); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
             }, 'Eliminar', true);
         }
 
@@ -1344,7 +1344,7 @@
             list.sort((a, b) => sort === 'data_asc' ? String(a.data || '').localeCompare(String(b.data || '')) : sort === 'valor_desc' ? getRegistoTotal(b) - getRegistoTotal(a) : sort === 'horas_desc' ? calculateDurationHours(b.inicio, b.fim) - calculateDurationHours(a.inicio, a.fim) : String(b.data || '').localeCompare(String(a.data || '')));
             return list;
         }
-        function resetAndRenderRegistos() { currentPage = 1; updateMobileFiltersBadge(); updateStatsAndBadge(); renderRegistos(); }
+        function resetAndRenderRegistos() { currentPage = 1; updateMobileFiltersBadge(); renderRegistos(); }
 
         function toggleSelectRegistoRow(id, checked) { checked ? selectedRegistoIds.add(String(id)) : selectedRegistoIds.delete(String(id)); updateBulkActionBar(); }
         function toggleSelectCurrentPage(checked) { const pageSize = Number(appData.settings.pageSize) || 10; getFilteredRegistos().slice((currentPage - 1) * pageSize, currentPage * pageSize).forEach((r) => checked ? selectedRegistoIds.add(String(r.id)) : selectedRegistoIds.delete(String(r.id))); renderRegistos(); }
@@ -1361,7 +1361,7 @@
             showCustomConfirm('Marcar como Recebido', `Marcar ${ids.length} registo(s) como Recebido?`, () => {
                 const nowISO = new Date().toISOString(); let count = 0;
                 appData.registos = appData.registos.map((r) => { if (ids.includes(String(r.id)) && !parseBoolFlag(r.pago)) { count++; const u = { ...r, pago: true, updatedAt: nowISO }; enqueueSync('updateRegisto', u); return u; } return r; });
-                selectedRegistoIds.clear(); saveToLocalStorage(); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
+                selectedRegistoIds.clear(); saveToLocalStorage(); renderCalendarCarousel(); renderRegistos();
                 if (count > 0) { scheduleImmediateSync(); showToast(`${count} registo(s) marcado(s) como Recebido`, 'success'); }
             }, 'Marcar Recebido');
         }
@@ -1369,6 +1369,7 @@
         function renderRegistos() {
             const tbody = document.getElementById('registos-tbody'), mobileList = document.getElementById('registos-mobile-list'), pagEl = document.getElementById('registos-pagination');
             const filtered = getFilteredRegistos(), pageSize = Number(appData.settings.pageSize) || 10, totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            updateStatsAndBadge(filtered);
             if (currentPage > totalPages) currentPage = totalPages;
             const start = (currentPage - 1) * pageSize, pageItems = filtered.slice(start, start + pageSize);
             document.getElementById('select-all-page-cb').checked = pageItems.length > 0 && pageItems.every((r) => selectedRegistoIds.has(String(r.id)));
@@ -1400,21 +1401,50 @@
             });
         }
 
-        function updateStatsAndBadge() {
-            let totalHours = 0, bruto = 0, recebido = 0, porReceber = 0, mesHours = 0, mesBruto = 0;
-            const curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
-            appData.registos.forEach((r) => {
-                const bd = computeShiftBreakdown(r); totalHours += bd.hours; bruto += bd.totalAmount;
-                if (parseBoolFlag(r.pago)) recebido += bd.totalAmount; else porReceber += bd.totalAmount;
-                if (String(r.data || '').startsWith(curPrefix)) { mesHours += bd.hours; mesBruto += bd.totalAmount; }
+        function updateStatsAndBadge(filteredList = null) {
+            const sourceRegs = Array.isArray(filteredList) ? filteredList : getFilteredRegistos();
+            let totalHours = 0, bruto = 0, recebido = 0, porReceber = 0;
+            const uniqueDays = new Set();
+
+            sourceRegs.forEach((r) => {
+                const bd = computeShiftBreakdown(r);
+                totalHours += bd.hours;
+                bruto += bd.totalAmount;
+                if (parseBoolFlag(r.pago)) recebido += bd.totalAmount;
+                else porReceber += bd.totalAmount;
+                const d = String(r.data || '').trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(d)) uniqueDays.add(d);
             });
-            const uniqueDays = new Set(getFilteredRegistos().map((r) => String(r.data || '').trim()).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
-            const diasEl = document.getElementById('stat-total-dias'); if (diasEl) diasEl.textContent = `${uniqueDays.size} ${uniqueDays.size === 1 ? 'dia' : 'dias'}`;
-            document.getElementById('stat-total-horas').textContent = formatHoursLabel(totalHours); document.getElementById('stat-valor-bruto').textContent = formatCurrency(bruto); document.getElementById('stat-por-receber').textContent = formatCurrency(porReceber); document.getElementById('stat-recebido').textContent = formatCurrency(recebido);
-            document.getElementById('mes-corrente-label').textContent = `Mês (${calendarYearMonth.toLocaleDateString('pt-PT', { month: 'long' })}):`; document.getElementById('mes-corrente-horas').textContent = formatHoursLabel(mesHours); document.getElementById('mes-corrente-valor').textContent = formatCurrency(mesBruto);
+
+            const curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
+            let mesHours = 0, mesBruto = 0;
+            appData.registos.forEach((r) => {
+                if (String(r.data || '').startsWith(curPrefix)) {
+                    const bd = computeShiftBreakdown(r);
+                    mesHours += bd.hours;
+                    mesBruto += bd.totalAmount;
+                }
+            });
+
+            const diasEl = document.getElementById('stat-total-dias');
+            if (diasEl) diasEl.textContent = `${uniqueDays.size} ${uniqueDays.size === 1 ? 'dia' : 'dias'}`;
+            document.getElementById('stat-total-horas').textContent = formatHoursLabel(totalHours);
+            document.getElementById('stat-valor-bruto').textContent = formatCurrency(bruto);
+            document.getElementById('stat-por-receber').textContent = formatCurrency(porReceber);
+            document.getElementById('stat-recebido').textContent = formatCurrency(recebido);
+
+            document.getElementById('mes-corrente-label').textContent = `Mês (${calendarYearMonth.toLocaleDateString('pt-PT', { month: 'long' })}):`;
+            document.getElementById('mes-corrente-horas').textContent = formatHoursLabel(mesHours);
+            document.getElementById('mes-corrente-valor').textContent = formatCurrency(mesBruto);
+
             const paidPct = bruto > 0 ? Math.min(100, (recebido / bruto) * 100) : 0;
-            document.getElementById('prog-bar-paid').style.width = `${paidPct}%`; document.getElementById('prog-bar-unpaid').style.width = `${bruto > 0 ? Math.min(100 - paidPct, (porReceber / bruto) * 100) : 0}%`; document.getElementById('prog-recebido-pct').textContent = `${Math.round(paidPct)}% recebido`;
-            const goal = Number(appData.settings.monthlyGoal) || 160; document.getElementById('prog-bar-meta').style.width = `${Math.min(100, (mesHours / goal) * 100)}%`; document.getElementById('prog-meta-label').textContent = `${formatHoursLabel(mesHours)} / ${goal}h`;
+            document.getElementById('prog-bar-paid').style.width = `${paidPct}%`;
+            document.getElementById('prog-bar-unpaid').style.width = `${bruto > 0 ? Math.min(100 - paidPct, (porReceber / bruto) * 100) : 0}%`;
+            document.getElementById('prog-recebido-pct').textContent = `${Math.round(paidPct)}% recebido`;
+
+            const goal = Number(appData.settings.monthlyGoal) || 160;
+            document.getElementById('prog-bar-meta').style.width = `${Math.min(100, (mesHours / goal) * 100)}%`;
+            document.getElementById('prog-meta-label').textContent = `${formatHoursLabel(mesHours)} / ${goal}h`;
         }
 
         function toggleTaxAccordion() { document.getElementById('tax-accordion').classList.toggle('collapsed'); }
@@ -1709,7 +1739,7 @@
                     const csvContent = buildCsvContent(report);
                     const head = ['Data', 'Cliente', 'Horário'];
                     if (report.incHoras) head.push('Horas');
-                    if (report.incValores) head.push('Valor/h', 'Base', 'Acréscimo', 'Total');
+                    if (report.incValores) { head.push('Valor/h', 'Base', 'Acréscimo', 'Total'); }
                     head.push('Regras');
                     if (report.incEstado) head.push('Estado');
                     if (report.incNotas) head.push('Notas');
@@ -1786,7 +1816,14 @@
 
         function exportPDF() { openExportDialog('pdf'); }
         function exportCSV() { openExportDialog('csv'); }
-        function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' })); a.download = `backup-gestao-horas-${getTodayISO()}.json`; a.click(); }
+        function exportJSON() {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-gestao-horas-${getTodayISO()}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
         function triggerImportJSON() { document.getElementById('import-json-input')?.click(); }
         function handleImportJSON(e) {
             const file = e.target?.files?.[0]; if (!file) return;
@@ -1799,7 +1836,7 @@
                         appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
                         appData.despesas = desps; appData.agenda = ags;
                         if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings });
-                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); populateExportFilters(); showToast('Backup JSON restaurado', 'success');
+                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); renderRegistos(); populateExportFilters(); showToast('Backup JSON restaurado', 'success');
                     }, 'Restaurar', true);
                 } catch (_) { showToast('Ficheiro JSON inválido', 'error'); } finally { e.target.value = ''; }
             };
@@ -1815,8 +1852,8 @@
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
             document.getElementById('cfg-bonus-feriado-ativo').checked = s.bonuses.feriado.enabled; document.getElementById('cfg-bonus-feriado-pct').value = s.bonuses.feriado.pct; document.getElementById('cfg-feriados-extra').value = s.bonuses.feriado.extraDates;
         }
-        function saveGeneralSettings() { const pin = document.getElementById('cfg-pin').value.trim(); if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning'); appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim() }); saveToLocalStorage(); applyTheme(); updateStatsAndBadge(); renderRegistos(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Configurações guardadas', 'success'); }
-        function saveSurchargeSettings() { appData.settings.bonuses = normalizeBonuses({ noturno: { enabled: document.getElementById('cfg-bonus-noturno-ativo').checked, pct: Number(document.getElementById('cfg-bonus-noturno-pct').value) || 0, start: document.getElementById('cfg-bonus-noturno-inicio').value || '20:00', end: document.getElementById('cfg-bonus-noturno-fim').value || '07:00' }, fds: { enabled: document.getElementById('cfg-bonus-fds-ativo').checked, pct: Number(document.getElementById('cfg-bonus-fds-pct').value) || 0, daysMode: document.getElementById('cfg-bonus-fds-dias').value }, feriado: { enabled: document.getElementById('cfg-bonus-feriado-ativo').checked, pct: Number(document.getElementById('cfg-bonus-feriado-pct').value) || 0, extraDates: document.getElementById('cfg-feriados-extra').value.trim() } }); saveToLocalStorage(); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos(); onRegistoFormChange(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Acréscimos guardados', 'success'); }
+        function saveGeneralSettings() { const pin = document.getElementById('cfg-pin').value.trim(); if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning'); appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim() }); saveToLocalStorage(); applyTheme(); renderRegistos(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Configurações guardadas', 'success'); }
+        function saveSurchargeSettings() { appData.settings.bonuses = normalizeBonuses({ noturno: { enabled: document.getElementById('cfg-bonus-noturno-ativo').checked, pct: Number(document.getElementById('cfg-bonus-noturno-pct').value) || 0, start: document.getElementById('cfg-bonus-noturno-inicio').value || '20:00', end: document.getElementById('cfg-bonus-noturno-fim').value || '07:00' }, fds: { enabled: document.getElementById('cfg-bonus-fds-ativo').checked, pct: Number(document.getElementById('cfg-bonus-fds-pct').value) || 0, daysMode: document.getElementById('cfg-bonus-fds-dias').value }, feriado: { enabled: document.getElementById('cfg-bonus-feriado-ativo').checked, pct: Number(document.getElementById('cfg-bonus-feriado-pct').value) || 0, extraDates: document.getElementById('cfg-feriados-extra').value.trim() } }); saveToLocalStorage(); renderCalendarCarousel(); renderRegistos(); onRegistoFormChange(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Acréscimos guardados', 'success'); }
 
         function enqueueSync(action, payload) { const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); if (action === 'saveSettings') appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings'); appData.syncQueue.push({ id, action, payload }); saveToLocalStorage(); }
         function scheduleImmediateSync() { if (!navigator.onLine) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncData(false), 350); }
@@ -1873,7 +1910,7 @@
                 if (json && json.ok) {
                     applyRemoteSnapshot(json, url);
                     if (postOk && appData.syncQueue.length === 0) appData.lastSync = new Date().toISOString();
-                    saveToLocalStorage(); applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); renderRegistos();
+                    saveToLocalStorage(); applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); renderRegistos();
                     if (showFeedback) showToast(appData.syncQueue.length === 0 ? 'Sincronização concluída' : `${appData.syncQueue.length} alteração(ões) ainda pendente(s)`, appData.syncQueue.length === 0 ? 'success' : 'warning');
                 } else if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning');
             } catch (err) { if (showFeedback) showToast('Falha na sincronização: ' + err.message, 'error'); }
@@ -1924,7 +1961,7 @@
             window.addEventListener('touchend', async () => { if (!pulling) return; pulling = false; if (parseFloat(ptr.style.height || '0') >= 28) { ptr.style.height = '44px'; txt.textContent = 'A sincronizar...'; await syncData(true); } ptr.style.height = '0'; });
         }
 
-        function initAppAfterAuth() { applyTheme(); refreshClientesUI(true); updateStatsAndBadge(); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
+        function initAppAfterAuth() { applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
 
         window.addEventListener('scroll', () => document.getElementById('mobile-top-header')?.classList.toggle('is-scrolled', window.scrollY > 6), { passive: true });
         window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeExportDialog(); });
