@@ -142,71 +142,25 @@
 
         /* CHECKBOX CUSTOMIZADO (.row-select-cb) */
         .row-select-cb {
-            position: relative;
-            appearance: none;
-            -webkit-appearance: none;
-            width: 19px;
-            height: 19px;
-            min-width: 19px;
-            min-height: 19px;
-            padding: 0;
-            margin: 0;
-            border-radius: 6px;
-            border: 1.8px solid rgba(120, 120, 128, 0.52);
-            background: var(--bg-input);
-            cursor: pointer;
-            display: inline-grid;
-            place-items: center;
-            vertical-align: middle;
+            position: relative; appearance: none; -webkit-appearance: none; width: 19px; height: 19px; min-width: 19px; min-height: 19px;
+            padding: 0; margin: 0; border-radius: 6px; border: 1.8px solid rgba(120, 120, 128, 0.52); background: var(--bg-input);
+            cursor: pointer; display: inline-grid; place-items: center; vertical-align: middle;
             transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
         }
-        .row-select-cb:hover {
-            border-color: var(--primary);
-        }
-        .row-select-cb:active {
-            transform: scale(0.92);
-        }
-        .row-select-cb:focus-visible {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.28);
-        }
-        .row-select-cb:checked,
-        .row-select-cb:indeterminate {
-            background: var(--primary);
-            border-color: var(--primary);
-        }
+        .row-select-cb:hover { border-color: var(--primary); }
+        .row-select-cb:active { transform: scale(0.92); }
+        .row-select-cb:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.28); }
+        .row-select-cb:checked, .row-select-cb:indeterminate { background: var(--primary); border-color: var(--primary); }
         .row-select-cb:checked::before {
-            content: "";
-            width: 5px;
-            height: 10px;
-            border: solid #FFFFFF;
-            border-width: 0 2.2px 2.2px 0;
+            content: ""; width: 5px; height: 10px; border: solid #FFFFFF; border-width: 0 2.2px 2.2px 0;
             transform: rotate(45deg) translate(-0.5px, -0.5px);
         }
-        .row-select-cb:indeterminate::before {
-            content: "";
-            width: 10px;
-            height: 2.2px;
-            border-radius: 2px;
-            background: #FFFFFF;
-        }
-        @media (hover: none) and (pointer: coarse) {
-            .row-select-cb::after {
-                content: "";
-                position: absolute;
-                inset: -10px;
-            }
-        }
+        .row-select-cb:indeterminate::before { content: ""; width: 10px; height: 2.2px; border-radius: 2px; background: #FFFFFF; }
+        @media (hover: none) and (pointer: coarse) { .row-select-cb::after { content: ""; position: absolute; inset: -10px; } }
 
         /* DESTAQUE SUBTIL DE SELEÇÃO */
-        #registos-tbody tr.is-selected {
-            background: rgba(0, 122, 255, 0.08) !important;
-            box-shadow: inset 3px 0 0 var(--primary);
-        }
-        [data-theme="dark"] #registos-tbody tr.is-selected {
-            background: rgba(10, 132, 255, 0.16) !important;
-        }
+        #registos-tbody tr.is-selected { background: rgba(0, 122, 255, 0.08) !important; box-shadow: inset 3px 0 0 var(--primary); }
+        [data-theme="dark"] #registos-tbody tr.is-selected { background: rgba(10, 132, 255, 0.16) !important; }
         .m-reg-card.is-selected {
             border-color: rgba(0, 122, 255, 0.55) !important;
             background: linear-gradient(180deg, rgba(0, 122, 255, 0.08), var(--bg-card));
@@ -243,14 +197,8 @@
             background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px;
             padding: 14px 16px; box-shadow: var(--shadow-card); min-width: 0;
         }
-        .stat-card.is-paid-kpi {
-            border-color: rgba(52, 199, 89, 0.34);
-            box-shadow: var(--shadow-card), var(--shadow-paid-soft);
-        }
-        .stat-card.is-pending-kpi {
-            border-color: rgba(255, 149, 0, 0.34);
-            box-shadow: var(--shadow-card), var(--shadow-pending-soft);
-        }
+        .stat-card.is-paid-kpi { border-color: rgba(52, 199, 89, 0.34); box-shadow: var(--shadow-card), var(--shadow-paid-soft); }
+        .stat-card.is-pending-kpi { border-color: rgba(255, 149, 0, 0.34); box-shadow: var(--shadow-card), var(--shadow-pending-soft); }
         .stat-label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
         .stat-value { font-size: 1.22rem; font-weight: 800; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -333,21 +281,12 @@
         table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
         th, td { padding: 10px 11px; border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
         th { background: var(--bg-card-alt); font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; position: sticky; top: 0; z-index: 1; }
-        #registos-tbody tr.status-paid-row {
-            background: rgba(52, 199, 89, 0.045);
-            box-shadow: inset 3px 0 0 rgba(52, 199, 89, 0.55);
-        }
-        #registos-tbody tr.status-pending-row {
-            background: rgba(255, 149, 0, 0.045);
-            box-shadow: inset 3px 0 0 rgba(255, 149, 0, 0.55);
-        }
+        #registos-tbody tr.status-paid-row { background: rgba(52, 199, 89, 0.045); box-shadow: inset 3px 0 0 rgba(52, 199, 89, 0.55); }
+        #registos-tbody tr.status-pending-row { background: rgba(255, 149, 0, 0.045); box-shadow: inset 3px 0 0 rgba(255, 149, 0, 0.55); }
         #registos-tbody tr.ledger-day-group-start td { border-top: 2px solid rgba(120, 120, 128, 0.28); }
         #registos-tbody td.ledger-date-cell { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-muted); }
         #registos-tbody td.ledger-total-cell { font-variant-numeric: tabular-nums; font-weight: 700; }
-        .note-tooltip-badge {
-            display: inline-flex; align-items: center; justify-content: center;
-            margin-left: 6px; color: var(--text-muted); font-size: 0.78rem; cursor: help; vertical-align: middle;
-        }
+        .note-tooltip-badge { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; color: var(--text-muted); font-size: 0.78rem; cursor: help; vertical-align: middle; }
         .note-tooltip-badge:hover { color: var(--primary); }
         .badge-pago { border: none; border-radius: 999px; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
         .badge-pago.pago { background: rgba(52,199,89,0.16); color: var(--secondary); }
@@ -360,10 +299,7 @@
         /* MOBILE CARDS & SWIPE */
         .mobile-registos-list { display: none; }
         .swipe-card-wrapper { position: relative; overflow: hidden; border-radius: 16px; margin-bottom: 10px; }
-        .swipe-bg-left {
-            position: absolute; inset: 0; background: var(--secondary); color: #fff; display: flex; align-items: center; gap: 8px;
-            padding-left: 18px; font-weight: 700; opacity: 0; transition: opacity 0.15s ease;
-        }
+        .swipe-bg-left { position: absolute; inset: 0; background: var(--secondary); color: #fff; display: flex; align-items: center; gap: 8px; padding-left: 18px; font-weight: 700; opacity: 0; transition: opacity 0.15s ease; }
         .swipe-bg-left.is-unpay { background: var(--warning); }
         .swipe-bg-right { position: absolute; inset: 0 0 0 auto; display: flex; }
         .swipe-action-btn { border: none; color: #fff; width: 64px; font-weight: 700; font-size: 0.76rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
@@ -373,14 +309,8 @@
             position: relative; z-index: 2; background: var(--bg-card); border: 1px solid var(--border-light);
             border-radius: 16px; padding: 13px 14px; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; touch-action: pan-y;
         }
-        .m-reg-card.is-paid {
-            border-color: rgba(52, 199, 89, 0.34);
-            box-shadow: var(--shadow-card), var(--shadow-paid-soft);
-        }
-        .m-reg-card.is-pending {
-            border-color: rgba(255, 149, 0, 0.34);
-            box-shadow: var(--shadow-card), var(--shadow-pending-soft);
-        }
+        .m-reg-card.is-paid { border-color: rgba(52, 199, 89, 0.34); box-shadow: var(--shadow-card), var(--shadow-paid-soft); }
+        .m-reg-card.is-pending { border-color: rgba(255, 149, 0, 0.34); box-shadow: var(--shadow-card), var(--shadow-pending-soft); }
         .m-reg-card.dragging { transition: none; }
         .m-reg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
         .m-reg-client { font-weight: 700; font-size: 0.95rem; }
@@ -414,10 +344,7 @@
         .export-format-card:hover { transform: translateY(-2px); border-color: rgba(0, 122, 255, 0.35); }
         .export-format-card.is-primary-format { border-color: rgba(0, 122, 255, 0.35); }
         .export-format-head { display: flex; align-items: flex-start; gap: 12px; }
-        .export-format-icon {
-            width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
-            display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem;
-        }
+        .export-format-icon { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; }
         .export-format-icon.pdf { background: rgba(255, 59, 48, 0.14); color: var(--danger); }
         .export-format-icon.csv { background: rgba(52, 199, 89, 0.14); color: var(--secondary); }
         .export-format-icon.json { background: rgba(0, 122, 255, 0.14); color: var(--primary); }
@@ -435,20 +362,11 @@
             cursor: pointer; user-select: none; transition: all 0.16s ease;
         }
         .export-chip input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
-        .export-chip.is-active {
-            background: rgba(0, 122, 255, 0.12); border-color: var(--primary); color: var(--primary);
-            box-shadow: 0 2px 8px rgba(0, 122, 255, 0.12);
-        }
+        .export-chip.is-active { background: rgba(0, 122, 255, 0.12); border-color: var(--primary); color: var(--primary); box-shadow: 0 2px 8px rgba(0, 122, 255, 0.12); }
         .export-chip.is-active i { color: var(--primary); }
-        .export-live-preview-card {
-            border: 1px solid var(--border-light); border-radius: 16px; background: var(--bg-card-alt);
-            padding: 14px; display: flex; flex-direction: column; gap: 10px;
-        }
+        .export-live-preview-card { border: 1px solid var(--border-light); border-radius: 16px; background: var(--bg-card-alt); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
         .export-live-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .export-mode-pill {
-            display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-            font-size: 0.74rem; font-weight: 700; background: var(--bg-input); border: 1px solid var(--border-light); color: var(--text-main);
-        }
+        .export-mode-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--bg-input); border: 1px solid var(--border-light); color: var(--text-main); }
         .export-mini-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border-light); background: var(--bg-input); }
         .export-mini-table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
         .export-mini-table th, .export-mini-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
@@ -1233,7 +1151,11 @@
             document.querySelectorAll('.section-container').forEach((s) => s.classList.toggle('active', s.id === `sec-${currentTab}`));
             document.getElementById('mobile-header-title').textContent = TAB_TITLES[currentTab];
             document.getElementById('mobile-fab')?.classList.toggle('hidden-fab', currentTab !== 'registos');
-            if (currentTab === 'financas') updateFinancas();
+            if (currentTab === 'financas') {
+                const despData = document.getElementById('desp-data');
+                if (despData && !despData.value) despData.value = selectedCalendarDate || getTodayISO();
+                updateFinancas();
+            }
             if (currentTab === 'agenda') renderAgenda();
             if (currentTab === 'estatisticas') renderCharts();
             if (currentTab === 'exportar') populateExportFilters();
@@ -1468,7 +1390,7 @@
             if (isEdit) { appData.registos = appData.registos.map((r) => (String(r.id) === idInput ? regObj : r)); enqueueSync('updateRegisto', regObj); showToast('Registo atualizado', 'success'); }
             else { appData.registos.unshift(regObj); enqueueSync('addRegisto', regObj); showToast('Registo guardado', 'success'); }
             selectedCalendarDate = dataVal; const [y, m] = dataVal.split('-').map(Number); calendarYearMonth = new Date(y, m - 1, 1);
-            saveToLocalStorage(); refreshClientesUI(false); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal); scheduleImmediateSync();
+            saveToLocalStorage(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal); scheduleImmediateSync();
         }
         function togglePagoStatus(id) {
             closeActiveSwipeCard();
@@ -1480,13 +1402,12 @@
             closeActiveSwipeCard();
             showCustomConfirm('Eliminar registo', 'Tem a certeza de que pretende eliminar este registo de horas?', () => {
                 appData.registos = appData.registos.filter((r) => String(r.id) !== String(id)); selectedRegistoIds.delete(String(id));
-                saveToLocalStorage(); refreshClientesUI(true); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
+                saveToLocalStorage(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
             }, 'Eliminar', true);
         }
 
         function pruneOrphanClienteRates() { const active = new Set(appData.registos.map((r) => String(r.cliente || '').trim().toLowerCase()).filter(Boolean)); Object.keys(appData.settings.clienteRates || {}).forEach((k) => { if (!active.has(k.trim().toLowerCase())) delete appData.settings.clienteRates[k]; }); }
-        function refreshClientesUI(prune = true) {
-            if (prune) pruneOrphanClienteRates();
+        function refreshClientesUI() {
             const map = new Map(); appData.registos.forEach((r) => { const c = String(r.cliente || '').trim(); if (c && !map.has(c.toLowerCase())) map.set(c.toLowerCase(), c); });
             const clientes = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt'));
             document.getElementById('clientes-datalist').innerHTML = clientes.map((c) => `<option value="${escapeHTML(c)}"></option>`).join('');
@@ -2064,7 +1985,7 @@
                         appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
                         appData.despesas = desps; appData.agenda = ags;
                         if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings });
-                        saveToLocalStorage(); applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); renderRegistos(); populateExportFilters(); showToast('Backup JSON restaurado', 'success');
+                        saveToLocalStorage(); applyTheme(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); populateExportFilters(); showToast('Backup JSON restaurado', 'success');
                     }, 'Restaurar', true);
                 } catch (_) { showToast('Ficheiro JSON inválido', 'error'); } finally { e.target.value = ''; }
             };
@@ -2083,7 +2004,25 @@
         function saveGeneralSettings() { const pin = document.getElementById('cfg-pin').value.trim(); if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning'); appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim() }); saveToLocalStorage(); applyTheme(); renderRegistos(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Configurações guardadas', 'success'); }
         function saveSurchargeSettings() { appData.settings.bonuses = normalizeBonuses({ noturno: { enabled: document.getElementById('cfg-bonus-noturno-ativo').checked, pct: Number(document.getElementById('cfg-bonus-noturno-pct').value) || 0, start: document.getElementById('cfg-bonus-noturno-inicio').value || '20:00', end: document.getElementById('cfg-bonus-noturno-fim').value || '07:00' }, fds: { enabled: document.getElementById('cfg-bonus-fds-ativo').checked, pct: Number(document.getElementById('cfg-bonus-fds-pct').value) || 0, daysMode: document.getElementById('cfg-bonus-fds-dias').value }, feriado: { enabled: document.getElementById('cfg-bonus-feriado-ativo').checked, pct: Number(document.getElementById('cfg-bonus-feriado-pct').value) || 0, extraDates: document.getElementById('cfg-feriados-extra').value.trim() } }); saveToLocalStorage(); renderCalendarCarousel(); renderRegistos(); onRegistoFormChange(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Acréscimos guardados', 'success'); }
 
-        function enqueueSync(action, payload) { const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); if (action === 'saveSettings') appData.syncQueue = appData.syncQueue.filter((item) => item.action !== 'saveSettings'); appData.syncQueue.push({ id, action, payload }); saveToLocalStorage(); }
+        function getSyncEntityKey(action, payload) {
+            const id = payload && payload.id !== undefined && payload.id !== null ? String(payload.id) : '';
+            if (action === 'saveSettings') return 'settings';
+            if (!id) return null;
+            if (action === 'addRegisto' || action === 'updateRegisto' || action === 'deleteRegisto') return `registo:${id}`;
+            if (action === 'addDespesa' || action === 'updateDespesa' || action === 'deleteDespesa') return `despesa:${id}`;
+            if (action === 'addAgenda' || action === 'updateAgenda' || action === 'deleteAgenda') return `agenda:${id}`;
+            return null;
+        }
+
+        function enqueueSync(action, payload) {
+            const id = 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const entityKey = getSyncEntityKey(action, payload);
+            if (entityKey) {
+                appData.syncQueue = appData.syncQueue.filter((item) => getSyncEntityKey(item.action, item.payload) !== entityKey);
+            }
+            appData.syncQueue.push({ id, action, payload });
+            saveToLocalStorage();
+        }
         function scheduleImmediateSync() { if (!navigator.onLine) return; clearTimeout(syncTimer); syncTimer = setTimeout(() => syncData(false), 350); }
         function updateSyncUI() {
             const p = appData.syncQueue.length, dBtn = document.getElementById('btn-sync-desktop'), dTxt = document.getElementById('sync-status-text'), mPill = document.getElementById('mobile-sync-pill'), mLbl = document.getElementById('mobile-sync-label');
@@ -2138,7 +2077,7 @@
                 if (json && json.ok) {
                     applyRemoteSnapshot(json, url);
                     if (postOk && appData.syncQueue.length === 0) appData.lastSync = new Date().toISOString();
-                    saveToLocalStorage(); applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); renderRegistos();
+                    saveToLocalStorage(); applyTheme(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos();
                     if (showFeedback) showToast(appData.syncQueue.length === 0 ? 'Sincronização concluída' : `${appData.syncQueue.length} alteração(ões) ainda pendente(s)`, appData.syncQueue.length === 0 ? 'success' : 'warning');
                 } else if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning');
             } catch (err) { if (showFeedback) showToast('Falha na sincronização: ' + err.message, 'error'); }
@@ -2189,7 +2128,17 @@
             window.addEventListener('touchend', async () => { if (!pulling) return; pulling = false; if (parseFloat(ptr.style.height || '0') >= 28) { ptr.style.height = '44px'; txt.textContent = 'A sincronizar...'; await syncData(true); } ptr.style.height = '0'; });
         }
 
-        function initAppAfterAuth() { applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
+        function initAppAfterAuth() {
+            applyTheme();
+            refreshClientesUI();
+            renderCalendarCarousel();
+            resetRegistoForm(selectedCalendarDate);
+            const despData = document.getElementById('desp-data');
+            if (despData && !despData.value) despData.value = selectedCalendarDate || getTodayISO();
+            renderRegistos();
+            updateSyncUI();
+            if (navigator.onLine && appData.settings.scriptUrl) syncData(false);
+        }
 
         window.addEventListener('touchstart', (e) => {
             if (activeSwipedCard && !e.target.closest('.swipe-card-wrapper')) {
