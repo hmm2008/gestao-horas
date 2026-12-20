@@ -243,7 +243,7 @@
         .sync-btn.is-synced { border-color: rgba(52,199,89,0.45); color: var(--secondary); }
 
         /* KPIs & GRADIENTES SUAVES */
-        .stats-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
         .stat-card {
             background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px;
             padding: 14px 16px; box-shadow: var(--shadow-card); min-width: 0;
@@ -263,6 +263,7 @@
         .stats-grid.kpi-gradiente-suave .stat-value { color: var(--kpi-color); }
         .stats-grid .kpi-dias { --kpi-color: #5856D6; --kpi-glow: rgba(88, 86, 214, 0.22); --kpi-border: rgba(88, 86, 214, 0.36); }
         .stats-grid .kpi-horas { --kpi-color: #007AFF; --kpi-glow: rgba(0, 122, 255, 0.22); --kpi-border: rgba(0, 122, 255, 0.36); }
+        .stats-grid .kpi-noturno { --kpi-color: #5E5CE6; --kpi-glow: rgba(94, 92, 230, 0.24); --kpi-border: rgba(94, 92, 230, 0.42); }
         .stats-grid .kpi-bruto { --kpi-color: #AF52DE; --kpi-glow: rgba(175, 82, 222, 0.22); --kpi-border: rgba(175, 82, 222, 0.36); }
         .stats-grid .kpi-pendente { --kpi-color: #FF9500; --kpi-glow: rgba(255, 149, 0, 0.28); --kpi-border: rgba(255, 149, 0, 0.48); }
         .stats-grid .kpi-recebido { --kpi-color: #34C759; --kpi-glow: rgba(52, 199, 89, 0.28); --kpi-border: rgba(52, 199, 89, 0.48); }
@@ -273,9 +274,17 @@
         }
         [data-theme="dark"] .stats-grid .kpi-dias { --kpi-color: #7A78FF; --kpi-glow: rgba(122, 120, 255, 0.28); }
         [data-theme="dark"] .stats-grid .kpi-horas { --kpi-color: #0A84FF; --kpi-glow: rgba(10, 132, 255, 0.28); }
+        [data-theme="dark"] .stats-grid .kpi-noturno { --kpi-color: #7D7AFF; --kpi-glow: rgba(125, 122, 255, 0.30); }
         [data-theme="dark"] .stats-grid .kpi-bruto { --kpi-color: #BF5AF2; --kpi-glow: rgba(191, 90, 242, 0.26); }
         [data-theme="dark"] .stats-grid .kpi-pendente { --kpi-color: #FF9F0A; --kpi-glow: rgba(255, 159, 10, 0.30); }
         [data-theme="dark"] .stats-grid .kpi-recebido { --kpi-color: #30D158; --kpi-glow: rgba(48, 209, 88, 0.30); }
+
+        .night-value-pill {
+            display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 7px;
+            border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+            background: rgba(94, 92, 230, 0.14); color: #5E5CE6;
+        }
+        [data-theme="dark"] .night-value-pill { background: rgba(125, 122, 255, 0.2); color: #9A98FF; }
 
         .progress-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 14px 18px; margin-bottom: 16px; }
         .progress-track { height: 10px; border-radius: 999px; background: var(--bg-card-alt); overflow: hidden; display: flex; }
@@ -495,10 +504,6 @@
             .mobile-icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; }
 
             .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .stats-grid .stat-card:last-child { grid-column: span 2; }
-            .stats-grid.kpi-gradiente-suave .stat-card:last-child {
-                background: radial-gradient(140% 140% at 90% 50%, var(--kpi-glow) 0%, transparent 62%), linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-alt) 100%);
-            }
             .form-grid > div { grid-column: span 12 !important; }
             .filters-grid { grid-template-columns: 1fr; }
             .finance-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -611,6 +616,11 @@
                     <div class="stat-card kpi-horas">
                         <div class="stat-label"><i class="fa-regular fa-clock"></i> Total Horas</div>
                         <div class="stat-value" id="stat-total-horas">0,00h</div>
+                    </div>
+                    <div class="stat-card kpi-noturno">
+                        <div class="stat-label"><i class="fa-solid fa-moon"></i> Trabalho Noturno</div>
+                        <div class="stat-value" id="stat-noturno-valor">0,00 €</div>
+                        <div id="stat-noturno-horas" style="font-size:0.74rem;color:var(--text-muted);font-weight:700;margin-top:2px;">0,00h noturnas</div>
                     </div>
                     <div class="stat-card kpi-bruto">
                         <div class="stat-label"><i class="fa-solid fa-coins"></i> Valor Bruto</div>
@@ -1609,6 +1619,32 @@
             return Math.max(0, (e - s) / 60);
         }
 
+        function parseTimeToMinutes(timeStr) {
+            const [h, m] = String(timeStr || '00:00').split(':').map(Number);
+            return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+        }
+
+        function overlapMinutes(aStart, aEnd, bStart, bEnd) {
+            return Math.max(0, Math.min(aEnd, bEnd) - Math.max(aStart, bStart));
+        }
+
+        function calculateNightOverlapHours(inicio, fim, nightStartStr, nightEndStr) {
+            if (!inicio || !fim) return 0;
+            const shiftStart = parseTimeToMinutes(inicio);
+            let shiftEnd = parseTimeToMinutes(fim);
+            if (shiftEnd <= shiftStart) shiftEnd += 1440;
+
+            const nStartBase = parseTimeToMinutes(nightStartStr || '20:00');
+            let nEndBase = parseTimeToMinutes(nightEndStr || '07:00');
+            if (nEndBase <= nStartBase) nEndBase += 1440;
+
+            let totalNightMins = 0;
+            for (const offset of [-1440, 0, 1440]) {
+                totalNightMins += overlapMinutes(shiftStart, shiftEnd, nStartBase + offset, nEndBase + offset);
+            }
+            return totalNightMins / 60;
+        }
+
         function isPortugalHoliday(dateISO) {
             if (!dateISO || !/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return false;
             const [yStr, mStr, dStr] = dateISO.split('-');
@@ -1628,37 +1664,70 @@
             const rate = Number(reg.valorHora) || 0;
             const baseAmount = hours * rate;
             const bonuses = normalizeBonuses(appData.settings.bonuses);
+
             if (parseBoolFlag(reg.bonusManualEnabled) && (Number(reg.bonusManualPct) || 0) > 0) {
                 const pct = Number(reg.bonusManualPct) || 0;
                 const extraAmount = baseAmount * (pct / 100);
-                return { hours, rate, baseAmount, extraAmount, totalAmount: baseAmount + extraAmount, tags: [`Manual +${pct}%`] };
+                return {
+                    hours, rate, baseAmount,
+                    nightHours: 0, nightExtra: 0,
+                    extraAmount, totalAmount: baseAmount + extraAmount,
+                    tags: [`Manual +${pct}%`]
+                };
             }
-            let pctSum = 0; const tags = [];
+
+            let extraAmount = 0;
+            let nightHours = 0;
+            let nightExtra = 0;
+            const tags = [];
+
+            // 1) Trabalho noturno: aplicado APENAS às horas dentro da janela definida
+            if (bonuses.noturno.enabled && bonuses.noturno.pct > 0) {
+                nightHours = calculateNightOverlapHours(
+                    reg.inicio, reg.fim, bonuses.noturno.start, bonuses.noturno.end
+                );
+                if (nightHours > 0) {
+                    nightExtra = nightHours * rate * (bonuses.noturno.pct / 100);
+                    extraAmount += nightExtra;
+                    tags.push(`Noturno ${formatHoursLabel(nightHours)} (+${formatCurrency(nightExtra)})`);
+                }
+            }
+
+            // 2) Fim de semana e Feriados (sobre o valor base do dia/turno)
+            let dayPct = 0;
             if (reg.data && /^\d{4}-\d{2}-\d{2}$/.test(reg.data)) {
                 const dow = new Date(reg.data + 'T12:00:00').getDay();
                 if (bonuses.fds.enabled && bonuses.fds.pct > 0) {
-                    const m = bonuses.fds.daysMode, [sh] = String(reg.inicio || '00:00').split(':').map(Number);
-                    if ((m === 'sab_dom' && (dow === 0 || dow === 6)) || (m === 'dom_apenas' && dow === 0) || (m === 'sex_noite_dom' && (dow === 0 || dow === 6 || (dow === 5 && sh >= 20)))) {
-                        pctSum += bonuses.fds.pct; tags.push(`FDS +${bonuses.fds.pct}%`);
+                    const m = bonuses.fds.daysMode;
+                    const [sh] = String(reg.inicio || '00:00').split(':').map(Number);
+                    if (
+                        (m === 'sab_dom' && (dow === 0 || dow === 6)) ||
+                        (m === 'dom_apenas' && dow === 0) ||
+                        (m === 'sex_noite_dom' && (dow === 0 || dow === 6 || (dow === 5 && sh >= 20)))
+                    ) {
+                        dayPct += bonuses.fds.pct;
+                        tags.push(`FDS +${bonuses.fds.pct}%`);
                     }
                 }
-                const extras = String(bonuses.feriado.extraDates || '').split(',').map((s) => s.trim()).filter(Boolean);
-                if (bonuses.feriado.enabled && bonuses.feriado.pct > 0 && (isPortugalHoliday(reg.data) || extras.includes(reg.data))) {
-                    pctSum += bonuses.feriado.pct; tags.push(`Feriado +${bonuses.feriado.pct}%`);
+                const extras = String(bonuses.feriado.extraDates || '')
+                    .split(',').map((s) => s.trim()).filter(Boolean);
+                if (
+                    bonuses.feriado.enabled &&
+                    bonuses.feriado.pct > 0 &&
+                    (isPortugalHoliday(reg.data) || extras.includes(reg.data))
+                ) {
+                    dayPct += bonuses.feriado.pct;
+                    tags.push(`Feriado +${bonuses.feriado.pct}%`);
                 }
             }
-            if (bonuses.noturno.enabled && bonuses.noturno.pct > 0 && reg.inicio && reg.fim) {
-                const [sh, sm] = reg.inicio.split(':').map(Number), [eh, em] = reg.fim.split(':').map(Number);
-                const [nsh, nsm] = (bonuses.noturno.start || '20:00').split(':').map(Number), [neh, nem] = (bonuses.noturno.end || '07:00').split(':').map(Number);
-                const sMin = sh * 60 + sm; let eMin = eh * 60 + em; if (eMin <= sMin) eMin += 1440;
-                const nStart = nsh * 60 + nsm; let nEnd = neh * 60 + nem; if (nEnd <= nStart) nEnd += 1440;
-                const ov = (a1, a2, b1, b2) => Math.max(a1, b1) < Math.min(a2, b2);
-                if (ov(sMin, eMin, nStart, nEnd) || ov(sMin, eMin, nStart + 1440, nEnd + 1440) || ov(sMin, eMin, nStart - 1440, nEnd - 1440)) {
-                    pctSum += bonuses.noturno.pct; tags.push(`Noturno +${bonuses.noturno.pct}%`);
-                }
-            }
-            const extraAmount = baseAmount * (pctSum / 100);
-            return { hours, rate, baseAmount, extraAmount, totalAmount: baseAmount + extraAmount, tags };
+            if (dayPct > 0) extraAmount += baseAmount * (dayPct / 100);
+
+            return {
+                hours, rate, baseAmount,
+                nightHours, nightExtra,
+                extraAmount, totalAmount: baseAmount + extraAmount,
+                tags
+            };
         }
 
         function getRegistoTotal(reg) { return computeShiftBreakdown(reg).totalAmount; }
@@ -1732,7 +1801,9 @@
             badge.classList.toggle('holiday', hol);
             badge.innerHTML = `<i class="fa-regular fa-calendar"></i> ${escapeHTML(new Date(y, m - 1, d).toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: 'short' }))}${hol ? ' · Feriado' : ''}`;
             const dayRegs = appData.registos.filter((r) => r.data === selectedCalendarDate);
-            metrics.textContent = `${dayRegs.length} ${dayRegs.length === 1 ? 'turno' : 'turnos'} · ${formatHoursLabel(dayRegs.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0))} · ${formatCurrency(dayRegs.reduce((a, r) => a + getRegistoTotal(r), 0))}`;
+            const dayNightExtra = dayRegs.reduce((a, r) => a + (computeShiftBreakdown(r).nightExtra || 0), 0);
+            const dayNightText = dayNightExtra > 0 ? ` · Noturno: +${formatCurrency(dayNightExtra)}` : '';
+            metrics.textContent = `${dayRegs.length} ${dayRegs.length === 1 ? 'turno' : 'turnos'} · ${formatHoursLabel(dayRegs.reduce((a, r) => a + calculateDurationHours(r.inicio, r.fim), 0))} · ${formatCurrency(dayRegs.reduce((a, r) => a + getRegistoTotal(r), 0))}${dayNightText}`;
         }
 
         function setMobileRegistoFormExpanded(expanded) { document.getElementById('registo-form-card')?.classList.toggle('mobile-collapsed', !expanded); const ch = document.getElementById('mobile-form-chevron'); if (ch) ch.className = expanded ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down'; }
@@ -1929,12 +2000,15 @@
                 prevDate = dateKey;
                 const noteText = String(r.notas || '').trim();
                 const noteBadge = noteText ? `<span class="note-tooltip-badge" title="${escapeHTML(noteText)}" aria-label="Nota: ${escapeHTML(noteText)}"><i class="fa-regular fa-comment-dots"></i></span>` : '';
+                const nightBadgeHtml = bd.nightExtra > 0
+                    ? `<span class="night-value-pill" title="${escapeHTML(formatHoursLabel(bd.nightHours))} em horário noturno"><i class="fa-solid fa-moon"></i> +${escapeHTML(formatCurrency(bd.nightExtra))}</span>`
+                    : '';
                 const trClasses = [
                     isGroupStart ? 'ledger-day-group-start' : '',
                     isPaid ? 'status-paid-row' : 'status-pending-row',
                     isChecked ? 'is-selected' : ''
                 ].filter(Boolean).join(' ');
-                return `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+                return `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
             }).join('');
             mobileList.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
@@ -1996,12 +2070,14 @@
 
         function updateStatsAndBadge(filteredList = null) {
             const sourceRegs = Array.isArray(filteredList) ? filteredList : getFilteredRegistos();
-            let totalHours = 0, bruto = 0, recebido = 0, porReceber = 0;
+            let totalHours = 0, totalNightHours = 0, totalNightExtra = 0, bruto = 0, recebido = 0, porReceber = 0;
             const uniqueDays = new Set();
 
             sourceRegs.forEach((r) => {
                 const bd = computeShiftBreakdown(r);
                 totalHours += bd.hours;
+                totalNightHours += bd.nightHours || 0;
+                totalNightExtra += bd.nightExtra || 0;
                 bruto += bd.totalAmount;
                 if (parseBoolFlag(r.pago)) recebido += bd.totalAmount;
                 else porReceber += bd.totalAmount;
@@ -2022,6 +2098,10 @@
             const diasEl = document.getElementById('stat-total-dias');
             if (diasEl) diasEl.textContent = `${uniqueDays.size} ${uniqueDays.size === 1 ? 'dia' : 'dias'}`;
             document.getElementById('stat-total-horas').textContent = formatHoursLabel(totalHours);
+            const nightValEl = document.getElementById('stat-noturno-valor');
+            const nightHrsEl = document.getElementById('stat-noturno-horas');
+            if (nightValEl) nightValEl.textContent = formatCurrency(totalNightExtra);
+            if (nightHrsEl) nightHrsEl.textContent = `${formatHoursLabel(totalNightHours)} noturnas`;
             document.getElementById('stat-valor-bruto').textContent = formatCurrency(bruto);
             document.getElementById('stat-por-receber').textContent = formatCurrency(porReceber);
             document.getElementById('stat-recebido').textContent = formatCurrency(recebido);
@@ -2167,14 +2247,15 @@
             const clienteSel = document.getElementById('pdf-filter-cliente')?.value || 'todos';
             const mesSel = document.getElementById('pdf-filter-mes')?.value || 'todos';
             const estadoSel = document.getElementById('pdf-filter-estado')?.value || 'todos';
-            let totalHours = 0, totalBase = 0, totalExtra = 0, totalGeral = 0, totalRecebido = 0, totalPorReceber = 0;
+            let totalHours = 0, totalNightHours = 0, totalNightExtra = 0, totalBase = 0, totalExtra = 0, totalGeral = 0, totalRecebido = 0, totalPorReceber = 0;
             const computedRows = list.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago);
-                totalHours += bd.hours; totalBase += bd.baseAmount; totalExtra += bd.extraAmount; totalGeral += bd.totalAmount;
+                totalHours += bd.hours; totalNightHours += bd.nightHours || 0; totalNightExtra += bd.nightExtra || 0;
+                totalBase += bd.baseAmount; totalExtra += bd.extraAmount; totalGeral += bd.totalAmount;
                 if (isPaid) totalRecebido += bd.totalAmount; else totalPorReceber += bd.totalAmount;
                 return { r, bd, isPaid };
             });
-            return { list, computedRows, incKpis, incHoras, incValores, incEstado, incNotas, orientation, clienteSel, mesSel, estadoSel, totalHours, totalBase, totalExtra, totalGeral, totalRecebido, totalPorReceber };
+            return { list, computedRows, incKpis, incHoras, incValores, incEstado, incNotas, orientation, clienteSel, mesSel, estadoSel, totalHours, totalNightHours, totalNightExtra, totalBase, totalExtra, totalGeral, totalRecebido, totalPorReceber };
         }
 
         function getJsPdfConstructor() { return window.jspdf?.jsPDF || window.jsPDF || null; }
@@ -2189,7 +2270,7 @@
             let startY = 72;
             if (report.incKpis) {
                 doc.setFontSize(9.5);
-                doc.text(`Turnos: ${report.list.length}   |   Horas: ${formatHoursLabel(report.totalHours)}   |   Base: ${formatCurrency(report.totalBase)}   |   Acréscimos: ${formatCurrency(report.totalExtra)}   |   Total: ${formatCurrency(report.totalGeral)}`, 40, startY);
+                doc.text(`Turnos: ${report.list.length}   |   Horas: ${formatHoursLabel(report.totalHours)}   |   Noturno: ${formatHoursLabel(report.totalNightHours)} (+${formatCurrency(report.totalNightExtra)})   |   Base: ${formatCurrency(report.totalBase)}   |   Acréscimos: ${formatCurrency(report.totalExtra)}   |   Total: ${formatCurrency(report.totalGeral)}`, 40, startY);
                 if (report.incEstado) {
                     doc.text(`Recebido: ${formatCurrency(report.totalRecebido)}   |   Por receber: ${formatCurrency(report.totalPorReceber)}`, 40, startY + 14);
                     startY += 28;
@@ -2232,8 +2313,8 @@
         function buildCsvContent(report) {
             const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
             const headers = ['ID', 'Data', 'Cliente', 'Início', 'Fim'];
-            if (report.incHoras) headers.push('Horas');
-            if (report.incValores) headers.push('ValorHora', 'Base', 'Acréscimo', 'Total');
+            if (report.incHoras) headers.push('Horas', 'HorasNoturnas');
+            if (report.incValores) headers.push('ValorHora', 'Base', 'AcréscimoNoturno', 'Acréscimo', 'Total');
             headers.push('RegrasAcréscimo');
             if (report.incEstado) headers.push('Estado');
             if (report.incNotas) headers.push('Notas');
@@ -2241,11 +2322,12 @@
             const lines = [headers.map(escapeCsv).join(';')];
             report.computedRows.forEach(({ r, bd, isPaid }) => {
                 const row = [r.id, r.data, r.cliente, r.inicio, r.fim];
-                if (report.incHoras) row.push(bd.hours.toFixed(2).replace('.', ','));
+                if (report.incHoras) row.push(bd.hours.toFixed(2).replace('.', ','), (bd.nightHours || 0).toFixed(2).replace('.', ','));
                 if (report.incValores) {
                     row.push(
                         bd.rate.toFixed(2).replace('.', ','),
                         bd.baseAmount.toFixed(2).replace('.', ','),
+                        (bd.nightExtra || 0).toFixed(2).replace('.', ','),
                         bd.extraAmount.toFixed(2).replace('.', ','),
                         bd.totalAmount.toFixed(2).replace('.', ',')
                     );
@@ -2257,11 +2339,12 @@
             });
 
             const totalRow = ['', 'TOTAL', '', '', ''];
-            if (report.incHoras) totalRow.push(report.totalHours.toFixed(2).replace('.', ','));
+            if (report.incHoras) totalRow.push(report.totalHours.toFixed(2).replace('.', ','), report.totalNightHours.toFixed(2).replace('.', ','));
             if (report.incValores) {
                 totalRow.push(
                     '',
                     report.totalBase.toFixed(2).replace('.', ','),
+                    report.totalNightExtra.toFixed(2).replace('.', ','),
                     report.totalExtra.toFixed(2).replace('.', ','),
                     report.totalGeral.toFixed(2).replace('.', ',')
                 );
@@ -2313,7 +2396,7 @@
                         if (report.incNotas) row.push(`${bd.tags.length ? `[${bd.tags.join(', ')}] ` : ''}${r.notas || ''}`.trim());
                         return row;
                     });
-                    const kpisBase = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
+                    const kpisBase = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Noturno: ${formatHoursLabel(report.totalNightHours)} (+${formatCurrency(report.totalNightExtra)}) | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
                     const kpis = report.incKpis ? (report.incEstado ? `${kpisBase} | Recebido: ${formatCurrency(report.totalRecebido)} | Por receber: ${formatCurrency(report.totalPorReceber)}` : kpisBase) : '';
                     const previewHtml = buildPrintDocumentHtml(`${appData.settings.appName} — Relatório de Horas`, meta, kpis, head, rows, null, report.orientation);
                     exportPreviewState = { mode: 'pdf', filename, csvContent: '', pdfDoc: doc, orientation: report.orientation, printHtml: previewHtml };
@@ -2354,7 +2437,7 @@
                     if (report.incEstado) totalRow.push('');
                     if (report.incNotas) totalRow.push('');
 
-                    const kpis = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
+                    const kpis = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Noturno: ${formatHoursLabel(report.totalNightHours)} (+${formatCurrency(report.totalNightExtra)}) | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
                     const previewHtml = buildPrintDocumentHtml(`${appData.settings.appName} — Exportação CSV`, meta, kpis, head, rows, totalRow, 'landscape');
                     exportPreviewState = { mode: 'csv', filename, csvContent, pdfDoc: null, orientation: 'landscape', printHtml: previewHtml };
                     titleEl.innerHTML = '<i class="fa-solid fa-file-csv" style="color:var(--secondary);"></i> Pré-visualização CSV';
@@ -2582,94 +2665,47 @@
             }
         }
 
-        function updateNetworkBanner() { document.getElementById('offline-banner')?.classList.toggle('show', !navigator.onLine); }
-        function initPullToRefresh() {
-            const ptr = document.getElementById('ptr-indicator'), txt = document.getElementById('ptr-text');
-            let startY = 0, pulling = false;
+        function updateNetworkBanner() { document.getElementById('offline-banner')?.classList.toggle('show', !navigator.onLine); if (navigator.onLine && appData.syncQueue.length > 0) scheduleImmediateSync(); }
+        function setupPullToRefresh() {
+            const ptr = document.getElementById('ptr-indicator'), ptrText = document.getElementById('ptr-text'); let startY = 0, pulling = false;
             window.addEventListener('touchstart', (e) => {
                 if (appData?.settings?.layout?.ptrEnabled === false) return;
-                if (window.scrollY <= 2 && currentTab === 'registos') { startY = e.touches[0].clientY; pulling = true; }
+                if (window.scrollY <= 0 && e.touches.length === 1) { startY = e.touches[0].clientY; pulling = true; }
             }, { passive: true });
             window.addEventListener('touchmove', (e) => {
                 if (!pulling) return;
-                const dy = e.touches[0].clientY - startY;
-                if (dy > 16 && window.scrollY <= 2) { ptr.style.height = `${Math.min(54, dy * 0.45)}px`; txt.textContent = dy > 75 ? 'Solte para sincronizar' : 'Puxe para sincronizar'; }
+                const d = e.touches[0].clientY - startY;
+                if (d > 24 && window.scrollY <= 0) { ptr.style.height = `${Math.min(60, d * 0.45)}px`; ptrText.textContent = d > 95 ? 'Solte para sincronizar' : 'Puxe para sincronizar'; }
             }, { passive: true });
-            window.addEventListener('touchend', async () => {
+            window.addEventListener('touchend', () => {
                 if (!pulling) return; pulling = false;
-                if (parseFloat(ptr.style.height || '0') >= 28) { ptr.style.height = '44px'; txt.textContent = 'A sincronizar...'; await syncData(true); }
-                ptr.style.height = '0';
+                const h = parseInt(ptr.style.height || '0', 10); ptr.style.height = '0px';
+                if (h >= 40) { triggerHaptic(18); syncData(true); }
             });
         }
 
         function initAppAfterAuth() {
-            applyTheme();
-            refreshClientesUI();
-            renderCalendarCarousel();
-            resetRegistoForm(selectedCalendarDate);
-            setMobileRegistoFormExpanded(Boolean(appData.settings.layout?.mobileFormExpanded));
-            const despData = document.getElementById('desp-data');
-            if (despData && !despData.value) despData.value = selectedCalendarDate || getTodayISO();
-            renderRegistos();
-            updateSyncUI();
-            const defTab = appData.settings.layout?.defaultTab;
-            if (defTab && defTab !== 'registos') switchTab(defTab);
-            if (navigator.onLine && appData.settings.scriptUrl) syncData(false);
+            applyTheme(); refreshClientesUI(); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI();
+            const defTab = appData.settings.layout?.defaultTab || 'registos';
+            if (defTab !== 'registos') switchTab(defTab);
+            if (window.innerWidth <= 900 && appData.settings.layout?.mobileFormExpanded) setMobileRegistoFormExpanded(true);
+            syncData(false);
         }
 
-        window.addEventListener('touchstart', (e) => {
-            if (activeSwipedCard && !e.target.closest('.swipe-card-wrapper')) {
-                closeActiveSwipeCard();
-            }
-        }, { passive: true });
-        window.addEventListener('scroll', () => {
-            closeActiveSwipeCard();
-            document.getElementById('mobile-top-header')?.classList.toggle('is-scrolled', window.scrollY > 6);
-        }, { passive: true });
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (document.getElementById('custom-confirm-modal')?.classList.contains('show')) {
-                    document.getElementById('confirm-modal-cancel')?.click();
-                    return;
-                }
-                if (document.getElementById('export-preview-modal')?.classList.contains('show')) {
-                    closeExportDialog();
-                    return;
-                }
-                if (document.getElementById('agenda-modal')?.classList.contains('show')) {
-                    closeAgendaModal();
-                    return;
-                }
-                if (document.getElementById('reg-id')?.value) {
-                    cancelEditRegisto();
-                    showToast('Edição cancelada', 'info');
-                }
-                return;
-            }
-            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                if (document.getElementById('agenda-modal')?.classList.contains('show')) {
-                    e.preventDefault();
-                    document.getElementById('agenda-form')?.requestSubmit();
-                    return;
-                }
-                if (currentTab === 'registos') {
-                    e.preventDefault();
-                    document.getElementById('registo-form')?.requestSubmit();
-                } else if (currentTab === 'financas') {
-                    e.preventDefault();
-                    document.getElementById('despesa-form')?.requestSubmit();
-                }
-            }
-        });
-        window.addEventListener('online', () => { updateNetworkBanner(); if (appData.settings.scriptUrl) syncData(false); });
-        window.addEventListener('offline', updateNetworkBanner);
-        window.addEventListener('beforeunload', (e) => { if (formIsDirty) { e.preventDefault(); e.returnValue = ''; } });
-
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('cfg-layout-accent')?.addEventListener('input', function () { this.dataset.custom = '1'; previewLayoutFromForm(); });
-            loadFromLocalStorage(); applyTheme(); updateNetworkBanner(); initPullToRefresh();
+            loadFromLocalStorage(); applyTheme(); updateNetworkBanner(); setupPullToRefresh();
+            window.addEventListener('online', updateNetworkBanner); window.addEventListener('offline', updateNetworkBanner);
+            window.addEventListener('beforeunload', (e) => { if (formIsDirty || appData.syncQueue.length > 0) { e.preventDefault(); e.returnValue = ''; } });
+            document.addEventListener('click', (e) => { if (activeSwipedCard && !activeSwipedCard.contains(e.target)) closeActiveSwipeCard(); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeExportDialog();
+                if (document.getElementById('login-screen').style.display !== 'none') {
+                    if (/^[0-9]$/.test(e.key)) pressPin(e.key);
+                    else if (e.key === 'Backspace') backspacePin();
+                    else if (e.key === 'Enter') submitPin();
+                }
+            });
             if (sessionStorage.getItem('gh_auth_ok') === '1') { document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; initAppAfterAuth(); }
-            else { document.getElementById('login-screen').style.display = 'flex'; document.getElementById('app-content').style.display = 'none'; }
         });
     </script>
 </body>
