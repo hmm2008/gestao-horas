@@ -231,16 +231,17 @@
         .bulk-action-bar { display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--primary-light); }
         .bulk-action-bar.visible { display: flex; }
 
-        /* LAYOUT B — LEDGER (TABELA LIVRO DE REGISTOS) */
-        .table-responsive { overflow-x: auto; margin-top: 12px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-card); }
-        .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-        .data-table th { background: var(--bg-card-alt); color: var(--text-muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1.5px solid var(--border-light); }
+        /* LAYOUT B — LEDGER (TABELA LIVRO DE REGISTOS + STICKY HEADER DESKTOP) */
+        .table-responsive { overflow: auto; max-height: 62vh; margin-top: 12px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-card); }
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+        .data-table th { position: sticky; top: 0; z-index: 5; background: var(--bg-card-alt); color: var(--text-muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1.5px solid var(--border-light); }
         .data-table th, .data-table td { padding: 11px 10px; border-bottom: 1px solid var(--border-light); text-align: left; white-space: nowrap; }
         .data-table tbody tr.ledger-day-group-start td { border-top: 2px solid var(--border-light); }
         .data-table tbody tr:hover { background: var(--bg-card-alt); }
         .data-table tr:last-child td { border-bottom: none; }
         .ledger-date-cell { font-weight: 700; color: var(--text-main); }
         .ledger-total-cell { font-weight: 700; color: var(--text-main); }
+        .note-tooltip-badge { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 6px; margin-left: 6px; background: var(--primary-light); color: var(--primary); font-size: 0.7rem; vertical-align: middle; cursor: help; }
 
         /* LOTE 1 — INLINE (CORES DE RECEBIDO E POR RECEBER) */
         .badge-pago {
@@ -806,7 +807,7 @@
     <div class="modal-backdrop" id="agenda-modal" onclick="if(event.target===this)closeAgendaModal()">
         <div class="modal-box">
             <div class="card-header"><h3 class="card-title" id="agenda-modal-title">Novo Evento</h3><button type="button" class="icon-action-btn" onclick="closeAgendaModal()"><i class="fa-solid fa-xmark"></i></button></div>
-            <form onsubmit="handleSaveAgendaEvent(event)">
+            <form id="agenda-form" onsubmit="handleSaveAgendaEvent(event)">
                 <input type="hidden" id="agenda-ev-id" />
                 <div style="display:flex;flex-direction:column;gap:10px;">
                     <div><label class="field-label" for="agenda-ev-titulo">Título</label><input type="text" id="agenda-ev-titulo" required /></div>
@@ -1380,7 +1381,9 @@
                 const dateKey = String(r.data || '-');
                 const isGroupStart = prevDate !== null && prevDate !== dateKey;
                 prevDate = dateKey;
-                return `<tr class="${isGroupStart ? 'ledger-day-group-start' : ''}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td>${escapeHTML(r.cliente || '-')}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td>${escapeHTML(r.inicio || '-')}</td><td>${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td>${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+                const noteText = String(r.notas || '').trim();
+                const noteBadge = noteText ? `<span class="note-tooltip-badge" title="${escapeHTML(noteText)}" aria-label="Nota: ${escapeHTML(noteText)}"><i class="fa-regular fa-comment-dots"></i></span>` : '';
+                return `<tr class="${isGroupStart ? 'ledger-day-group-start' : ''}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td>${escapeHTML(r.inicio || '-')}</td><td>${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td>${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
             }).join('');
             mobileList.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
@@ -1964,7 +1967,41 @@
         function initAppAfterAuth() { applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
 
         window.addEventListener('scroll', () => document.getElementById('mobile-top-header')?.classList.toggle('is-scrolled', window.scrollY > 6), { passive: true });
-        window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeExportDialog(); });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('custom-confirm-modal')?.classList.contains('show')) {
+                    document.getElementById('confirm-modal-cancel')?.click();
+                    return;
+                }
+                if (document.getElementById('export-preview-modal')?.classList.contains('show')) {
+                    closeExportDialog();
+                    return;
+                }
+                if (document.getElementById('agenda-modal')?.classList.contains('show')) {
+                    closeAgendaModal();
+                    return;
+                }
+                if (document.getElementById('reg-id')?.value) {
+                    cancelEditRegisto();
+                    showToast('Edição cancelada', 'info');
+                }
+                return;
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (document.getElementById('agenda-modal')?.classList.contains('show')) {
+                    e.preventDefault();
+                    document.getElementById('agenda-form')?.requestSubmit();
+                    return;
+                }
+                if (currentTab === 'registos') {
+                    e.preventDefault();
+                    document.getElementById('registo-form')?.requestSubmit();
+                } else if (currentTab === 'financas') {
+                    e.preventDefault();
+                    document.getElementById('despesa-form')?.requestSubmit();
+                }
+            }
+        });
         window.addEventListener('online', () => { updateNetworkBanner(); if (appData.settings.scriptUrl) syncData(false); });
         window.addEventListener('offline', updateNetworkBanner);
         window.addEventListener('beforeunload', (e) => { if (formIsDirty) { e.preventDefault(); e.returnValue = ''; } });
