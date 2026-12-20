@@ -294,14 +294,14 @@
         .export-live-table tr:last-child td { border-bottom: none; }
         .export-actions-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-light); }
 
-        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 950; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; height: 100dvh; background: rgba(0, 0, 0, 0.5); z-index: 950; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.show { display: flex; }
-        .modal-box { width: 100%; max-width: 440px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-card); }
+        .modal-box { width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-card); }
 
         /* DIÁLOGO DE PRÉ-VISUALIZAÇÃO EXPORTAR */
-        .export-modal-box { max-width: 860px; max-height: 90vh; display: flex; flex-direction: column; gap: 12px; }
+        .export-modal-box { max-width: 860px; max-height: 90dvh; display: flex; flex-direction: column; gap: 12px; }
         .export-preview-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--text-muted); }
-        .export-preview-scroll { flex: 1; min-height: 220px; max-height: 58vh; overflow: auto; border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-card-alt); padding: 14px; }
+        .export-preview-scroll { flex: 1; min-height: 220px; max-height: 58dvh; overflow: auto; border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-card-alt); padding: 14px; }
         .preview-paper { background: #FFFFFF; color: #1C1C1E; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); margin: 0 auto; }
         .preview-paper.landscape { max-width: 100%; }
         .preview-paper.portrait { max-width: 620px; }
@@ -336,7 +336,7 @@
         /* ADAPTAÇÃO BENTO EM MOBILE */
         @media (max-width: 860px) {
             .sidebar, .desktop-topbar { display: none; }
-            .main-workspace { padding: 0 12px 86px; }
+            .main-workspace { padding: 0 12px calc(86px + env(safe-area-inset-bottom)); }
             .offline-banner.show { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.78rem; background: var(--warning); color: #111; border-radius: 10px; margin-top: 8px; }
             .mobile-top-header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; padding: 12px 2px; background: var(--bg-app); }
             .mobile-top-header.is-scrolled { border-bottom: 1px solid var(--border-light); }
@@ -376,12 +376,12 @@
             .m-action-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-card-alt); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; cursor: pointer; }
             .m-action-btn:active { transform: scale(0.94); }
             .m-action-btn.delete-btn { color: var(--danger); border-color: rgba(255, 59, 48, 0.25); background: rgba(255, 59, 48, 0.08); }
-            .mobile-fab { display: flex; position: fixed; right: 16px; bottom: 72px; width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 1.2rem; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); z-index: 60; }
+            .mobile-fab { display: flex; position: fixed; right: 16px; bottom: calc(72px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 1.2rem; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); z-index: 60; }
             .mobile-fab.hidden-fab { display: none; }
             .mobile-bottom-nav { display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg-card); border-top: 1px solid var(--border-light); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 60; }
             .m-tab-btn { border: none; background: transparent; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.65rem; padding: 4px 2px; }
             .m-tab-btn.active { color: var(--primary); font-weight: 700; }
-            #toast-container { bottom: 78px; right: 12px; left: 12px; }
+            #toast-container { bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; left: 12px; }
         }
     </style>
 </head>
@@ -887,6 +887,7 @@
         let chartsInstance = {};
         let syncTimer = null;
         let isSyncing = false;
+        let activeSwipedCard = null;
         let exportPreviewState = { mode: 'pdf', filename: '', csvContent: '', pdfDoc: null, orientation: 'portrait', printHtml: '' };
 
         function escapeHTML(val) {
@@ -1062,6 +1063,7 @@
 
         const TAB_TITLES = { registos: 'Registos', financas: 'Finanças', agenda: 'Agenda', estatisticas: 'Estatísticas', exportar: 'Exportar', configuracoes: 'Configurações' };
         function switchTab(tabName) {
+            closeActiveSwipeCard();
             currentTab = TAB_TITLES[tabName] ? tabName : 'registos';
             document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
             document.querySelectorAll('.m-tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
@@ -1268,6 +1270,7 @@
         }
         function cancelEditRegisto() { resetRegistoForm(selectedCalendarDate); }
         function editRegistoInline(id) {
+            closeActiveSwipeCard();
             const reg = appData.registos.find((r) => String(r.id) === String(id)); if (!reg) return;
             switchTab('registos'); setMobileRegistoFormExpanded(true);
             document.getElementById('reg-id').value = reg.id; document.getElementById('reg-data').value = reg.data || getTodayISO(); document.getElementById('reg-cliente').value = reg.cliente || ''; document.getElementById('reg-inicio').value = reg.inicio || ''; document.getElementById('reg-fim').value = reg.fim || '';
@@ -1295,11 +1298,13 @@
             saveToLocalStorage(); refreshClientesUI(false); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal); scheduleImmediateSync();
         }
         function togglePagoStatus(id) {
+            closeActiveSwipeCard();
             const idx = appData.registos.findIndex((r) => String(r.id) === String(id)); if (idx === -1) return;
             appData.registos[idx] = { ...appData.registos[idx], pago: !parseBoolFlag(appData.registos[idx].pago), updatedAt: new Date().toISOString() };
             saveToLocalStorage(); renderCalendarCarousel(); renderRegistos(); enqueueSync('updateRegisto', appData.registos[idx]); scheduleImmediateSync();
         }
         function deleteRegisto(id) {
+            closeActiveSwipeCard();
             showCustomConfirm('Eliminar registo', 'Tem a certeza de que pretende eliminar este registo de horas?', () => {
                 appData.registos = appData.registos.filter((r) => String(r.id) !== String(id)); selectedRegistoIds.delete(String(id));
                 saveToLocalStorage(); refreshClientesUI(true); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
@@ -1368,6 +1373,7 @@
         }
 
         function renderRegistos() {
+            closeActiveSwipeCard();
             const tbody = document.getElementById('registos-tbody'), mobileList = document.getElementById('registos-mobile-list'), pagEl = document.getElementById('registos-pagination');
             const filtered = getFilteredRegistos(), pageSize = Number(appData.settings.pageSize) || 10, totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
             updateStatsAndBadge(filtered);
@@ -1394,13 +1400,48 @@
         }
         function goToRegistosPage(p) { currentPage = Math.max(1, p); renderRegistos(); }
 
+        function closeActiveSwipeCard(exceptCard = null) {
+            if (activeSwipedCard && activeSwipedCard !== exceptCard) {
+                activeSwipedCard.style.transform = '';
+                activeSwipedCard = null;
+            }
+        }
+
         function attachSwipeHandlersToMobileCards() {
             document.querySelectorAll('.m-reg-card').forEach((card) => {
                 let startX = 0, startY = 0, currentX = 0, isDragging = false, dir = null;
                 const leftBg = card.closest('.swipe-card-wrapper')?.querySelector('.swipe-bg-left');
-                card.addEventListener('touchstart', (e) => { if (e.target.closest('button') || e.target.closest('input')) return; startX = e.touches[0].clientX; startY = e.touches[0].clientY; currentX = 0; isDragging = true; dir = null; card.classList.add('dragging'); }, { passive: true });
-                card.addEventListener('touchmove', (e) => { if (!isDragging) return; const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY; if (!dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (dir !== 'x') return; e.preventDefault(); currentX = Math.max(-132, Math.min(120, dx)); card.style.transform = `translateX(${currentX}px)`; if (leftBg) leftBg.style.opacity = currentX > 24 ? '1' : '0'; }, { passive: false });
-                card.addEventListener('touchend', () => { if (!isDragging) return; isDragging = false; card.classList.remove('dragging'); if (leftBg) leftBg.style.opacity = '0'; if (currentX > 76) { card.style.transform = ''; if (card.dataset.regId) togglePagoStatus(card.dataset.regId); } else if (currentX < -68) card.style.transform = 'translateX(-128px)'; else card.style.transform = ''; });
+                card.addEventListener('touchstart', (e) => {
+                    if (e.target.closest('button') || e.target.closest('input')) return;
+                    closeActiveSwipeCard(card);
+                    startX = e.touches[0].clientX; startY = e.touches[0].clientY; currentX = 0; isDragging = true; dir = null; card.classList.add('dragging');
+                }, { passive: true });
+                card.addEventListener('touchmove', (e) => {
+                    if (!isDragging) return;
+                    const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
+                    if (!dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+                    if (dir !== 'x') return;
+                    e.preventDefault();
+                    currentX = Math.max(-132, Math.min(120, dx));
+                    card.style.transform = `translateX(${currentX}px)`;
+                    if (leftBg) leftBg.style.opacity = currentX > 24 ? '1' : '0';
+                }, { passive: false });
+                card.addEventListener('touchend', () => {
+                    if (!isDragging) return;
+                    isDragging = false; card.classList.remove('dragging');
+                    if (leftBg) leftBg.style.opacity = '0';
+                    if (currentX > 76) {
+                        card.style.transform = '';
+                        activeSwipedCard = null;
+                        if (card.dataset.regId) togglePagoStatus(card.dataset.regId);
+                    } else if (currentX < -68) {
+                        card.style.transform = 'translateX(-128px)';
+                        activeSwipedCard = card;
+                    } else {
+                        card.style.transform = '';
+                        if (activeSwipedCard === card) activeSwipedCard = null;
+                    }
+                });
             });
         }
 
@@ -1966,6 +2007,11 @@
 
         function initAppAfterAuth() { applyTheme(); refreshClientesUI(true); renderCalendarCarousel(); resetRegistoForm(selectedCalendarDate); renderRegistos(); updateSyncUI(); if (navigator.onLine && appData.settings.scriptUrl) syncData(false); }
 
+        window.addEventListener('touchstart', (e) => {
+            if (activeSwipedCard && !e.target.closest('.swipe-card-wrapper')) {
+                closeActiveSwipeCard();
+            }
+        }, { passive: true });
         window.addEventListener('scroll', () => document.getElementById('mobile-top-header')?.classList.toggle('is-scrolled', window.scrollY > 6), { passive: true });
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
