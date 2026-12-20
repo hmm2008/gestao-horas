@@ -96,6 +96,17 @@
         body[data-col-valor-hora="0"] .col-valor-hora { display: none; }
         body[data-col-notas="0"] .note-tooltip-badge { display: none; }
 
+        /* MOBILE & GESTOS CUSTOMIZÁVEIS */
+        body[data-swipe-enabled="0"] .swipe-bg-left,
+        body[data-swipe-enabled="0"] .swipe-bg-right { display: none; }
+
+        body[data-swipe-right="0"] .swipe-bg-left { display: none; }
+        body[data-swipe-left="0"] .swipe-bg-right { display: none; }
+
+        body[data-mobile-compact="1"] .m-reg-card { padding: 10px 12px; }
+        body[data-mobile-compact="1"] .m-reg-top { margin-bottom: 5px; }
+        body[data-mobile-compact="1"] .m-reg-notes { display: none; }
+
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         html, body {
@@ -899,7 +910,7 @@
                     <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
                 </div>
 
-                <!-- NOVO CARTÃO: LAYOUT E INTERFACE -->
+                <!-- CARTÃO: LAYOUT E INTERFACE -->
                 <div class="card" id="layout-settings-card">
                     <div class="card-header">
                         <h2 class="card-title"><i class="fa-solid fa-table-columns" style="color:var(--primary);"></i> Layout e Interface</h2>
@@ -928,6 +939,49 @@
                         </div>
                     </div>
                     <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveLayoutSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Layout</button></div>
+                </div>
+
+                <!-- CARTÃO: MOBILE E GESTOS -->
+                <div class="card" id="mobile-gestures-card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-mobile-screen-button" style="color:var(--primary);"></i> Mobile e Gestos</h2>
+                        <button type="button" class="btn btn-sm" onclick="resetMobileGestures()"><i class="fa-solid fa-rotate-left"></i> Repor padrão</button>
+                    </div>
+                    <div class="settings-grid">
+                        <div>
+                            <label class="field-label" for="cfg-mobile-swipe-sensitivity">Sensibilidade do Swipe</label>
+                            <select id="cfg-mobile-swipe-sensitivity" onchange="previewMobileGesturesFromForm()">
+                                <option value="suave">Suave (mais tolerante · 56px)</option>
+                                <option value="normal">Normal (76px)</option>
+                                <option value="exigente">Exigente (evita acidentes · 108px)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cfg-mobile-after-save">Após Guardar no Mobile</label>
+                            <select id="cfg-mobile-after-save">
+                                <option value="manter">Manter formulário aberto</option>
+                                <option value="recolher">Recolher automaticamente</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="field-label" for="cfg-mobile-shift-presets">Atalhos Rápidos de Turno (separados por vírgula)</label>
+                            <input type="text" id="cfg-mobile-shift-presets" placeholder="Ex.: 08:00-16:00, 09:00-17:00, 20:00-08:00" oninput="previewShiftPresetsFromForm()" />
+                        </div>
+                        <div class="col-span-2">
+                            <label class="field-label">Gestos e Comportamento</label>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;">
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-mobile-swipe-enabled" onchange="previewMobileGesturesFromForm()" /> Swipe geral ativo</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-mobile-swipe-right" onchange="previewMobileGesturesFromForm()" /> Swipe direita (estado)</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-mobile-swipe-left" onchange="previewMobileGesturesFromForm()" /> Swipe esquerda (ações)</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-mobile-ptr" onchange="previewMobileGesturesFromForm()" /> Pull-to-refresh</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-mobile-haptics" onchange="previewMobileGesturesFromForm()" /> Vibração háptica</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-mobile-compact" onchange="previewMobileGesturesFromForm()" /> Cartões compactos</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;text-align:right;">
+                        <button type="button" class="btn btn-primary" onclick="saveMobileGesturesSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Mobile e Gestos</button>
+                    </div>
                 </div>
 
                 <div class="card" style="margin-bottom:0;">
@@ -1058,7 +1112,16 @@
             tabularNums: true,
             colHorario: true,
             colValorHora: true,
-            colNotas: true
+            colNotas: true,
+            swipeEnabled: true,
+            swipeRightEnabled: true,
+            swipeLeftEnabled: true,
+            swipeSensitivity: 'normal',
+            ptrEnabled: true,
+            hapticsEnabled: true,
+            mobileCompactCards: false,
+            collapseFormAfterSaveMobile: false,
+            shiftPresets: ['08:00-16:00', '09:00-17:00', '20:00-08:00']
         };
 
         const DEFAULT_SETTINGS = {
@@ -1133,7 +1196,30 @@
             return ['true', '1', 'sim', 'yes', 'recebido', 'pago'].includes(s);
         }
 
-        function triggerHaptic(ms = 12) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} }
+        function parseShiftPresets(raw) {
+            const items = Array.isArray(raw) ? raw : String(raw || '').split(',');
+            const valid = items
+                .map((s) => s.trim())
+                .map((pair) => {
+                    const m = pair.match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+                    if (!m) return null;
+                    const norm = (t) => t.split(':').map((n) => n.padStart(2, '0')).join(':');
+                    return `${norm(m[1])}-${norm(m[2])}`;
+                })
+                .filter(Boolean);
+            return valid.length ? valid.slice(0, 8) : [...DEFAULT_LAYOUT.shiftPresets];
+        }
+
+        function getSwipeThresholds(sensitivity) {
+            if (sensitivity === 'suave') return { triggerRight: 56, triggerLeft: 52, openLeft: -120 };
+            if (sensitivity === 'exigente') return { triggerRight: 108, triggerLeft: 100, openLeft: -136 };
+            return { triggerRight: 76, triggerLeft: 68, openLeft: -128 };
+        }
+
+        function triggerHaptic(ms = 12) {
+            if (appData?.settings?.layout?.hapticsEnabled === false) return;
+            try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+        }
 
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -1203,6 +1289,7 @@
             const fontScale = ['pequena', 'normal', 'grande'].includes(l.fontScale) ? l.fontScale : DEFAULT_LAYOUT.fontScale;
             const defaultTab = ['registos', 'financas', 'agenda', 'estatisticas', 'exportar'].includes(l.defaultTab) ? l.defaultTab : DEFAULT_LAYOUT.defaultTab;
             const fabPos = ['direita', 'esquerda', 'oculto'].includes(l.fabPos) ? l.fabPos : DEFAULT_LAYOUT.fabPos;
+            const sens = ['suave', 'normal', 'exigente'].includes(l.swipeSensitivity) ? l.swipeSensitivity : DEFAULT_LAYOUT.swipeSensitivity;
             const accent = String(l.accentColor || '').trim();
             return {
                 kpiStyle,
@@ -1219,7 +1306,16 @@
                 tabularNums: l.tabularNums === undefined ? true : parseBoolFlag(l.tabularNums),
                 colHorario: l.colHorario === undefined ? true : parseBoolFlag(l.colHorario),
                 colValorHora: l.colValorHora === undefined ? true : parseBoolFlag(l.colValorHora),
-                colNotas: l.colNotas === undefined ? true : parseBoolFlag(l.colNotas)
+                colNotas: l.colNotas === undefined ? true : parseBoolFlag(l.colNotas),
+                swipeEnabled: l.swipeEnabled === undefined ? true : parseBoolFlag(l.swipeEnabled),
+                swipeRightEnabled: l.swipeRightEnabled === undefined ? true : parseBoolFlag(l.swipeRightEnabled),
+                swipeLeftEnabled: l.swipeLeftEnabled === undefined ? true : parseBoolFlag(l.swipeLeftEnabled),
+                swipeSensitivity: sens,
+                ptrEnabled: l.ptrEnabled === undefined ? true : parseBoolFlag(l.ptrEnabled),
+                hapticsEnabled: l.hapticsEnabled === undefined ? true : parseBoolFlag(l.hapticsEnabled),
+                mobileCompactCards: parseBoolFlag(l.mobileCompactCards),
+                collapseFormAfterSaveMobile: parseBoolFlag(l.collapseFormAfterSaveMobile),
+                shiftPresets: parseShiftPresets(l.shiftPresets)
             };
         }
 
@@ -1261,6 +1357,21 @@
             } catch (_) {}
         }
 
+        function renderShiftPresetsBar(presets) {
+            const row = document.querySelector('.shift-presets-row');
+            if (!row) return;
+            const list = parseShiftPresets(presets);
+            const chipsHtml = list.map((pair) => {
+                const [s, e] = pair.split('-');
+                const label = pair === '20:00-08:00' ? 'Noite 20–08h' : `${s.slice(0, 2)}–${e.slice(0, 2)}h`;
+                return `<button type="button" class="preset-chip" onclick="applyShiftPreset('${s}','${e}')">${escapeHTML(label)}</button>`;
+            }).join('');
+            row.innerHTML = `${chipsHtml}
+                <button type="button" class="preset-chip" onclick="continueFromLastShift()">Continuar último</button>
+                <button type="button" class="preset-chip" onclick="addMinutesToEnd(30)">+30m</button>
+                <button type="button" class="preset-chip" onclick="addMinutesToEnd(60)">+1h</button>`;
+        }
+
         function applyLayoutAttributes(layout) {
             const l = normalizeLayout(layout);
             document.body.dataset.kpiStyle = l.kpiStyle;
@@ -1274,6 +1385,10 @@
             document.body.dataset.colHorario = l.colHorario ? '1' : '0';
             document.body.dataset.colValorHora = l.colValorHora ? '1' : '0';
             document.body.dataset.colNotas = l.colNotas ? '1' : '0';
+            document.body.dataset.swipeEnabled = l.swipeEnabled ? '1' : '0';
+            document.body.dataset.swipeRight = l.swipeRightEnabled ? '1' : '0';
+            document.body.dataset.swipeLeft = l.swipeLeftEnabled ? '1' : '0';
+            document.body.dataset.mobileCompact = l.mobileCompactCards ? '1' : '0';
 
             const scaleMap = { pequena: '94%', normal: '100%', grande: '108%' };
             document.documentElement.style.fontSize = scaleMap[l.fontScale] || '100%';
@@ -1288,6 +1403,7 @@
                 document.body.style.removeProperty('--primary');
                 document.body.style.removeProperty('--primary-hover');
             }
+            renderShiftPresetsBar(l.shiftPresets);
         }
 
         function applyTheme() {
@@ -1322,6 +1438,7 @@
             const accentInput = document.getElementById('cfg-layout-accent');
             const accentVal = accentInput && accentInput.dataset.custom === '1' ? accentInput.value : '';
             return normalizeLayout({
+                ...appData.settings.layout,
                 kpiStyle: document.getElementById('cfg-layout-kpi-style')?.value,
                 density: document.getElementById('cfg-layout-density')?.value,
                 cardRadius: document.getElementById('cfg-layout-card-radius')?.value,
@@ -1359,7 +1476,19 @@
         }
 
         function resetLayoutSettings() {
-            appData.settings.layout = normalizeLayout(DEFAULT_LAYOUT);
+            const g = normalizeLayout(appData.settings.layout);
+            appData.settings.layout = normalizeLayout({
+                ...DEFAULT_LAYOUT,
+                swipeEnabled: g.swipeEnabled,
+                swipeRightEnabled: g.swipeRightEnabled,
+                swipeLeftEnabled: g.swipeLeftEnabled,
+                swipeSensitivity: g.swipeSensitivity,
+                ptrEnabled: g.ptrEnabled,
+                hapticsEnabled: g.hapticsEnabled,
+                mobileCompactCards: g.mobileCompactCards,
+                collapseFormAfterSaveMobile: g.collapseFormAfterSaveMobile,
+                shiftPresets: [...g.shiftPresets]
+            });
             populateSettingsForm();
             saveToLocalStorage();
             applyTheme();
@@ -1367,6 +1496,72 @@
             enqueueSync('saveSettings', appData.settings);
             scheduleImmediateSync();
             showToast('Layout reposto para o padrão', 'info');
+        }
+
+        function readMobileGesturesFromForm() {
+            return normalizeLayout({
+                ...appData.settings.layout,
+                swipeEnabled: document.getElementById('cfg-mobile-swipe-enabled')?.checked,
+                swipeRightEnabled: document.getElementById('cfg-mobile-swipe-right')?.checked,
+                swipeLeftEnabled: document.getElementById('cfg-mobile-swipe-left')?.checked,
+                swipeSensitivity: document.getElementById('cfg-mobile-swipe-sensitivity')?.value,
+                ptrEnabled: document.getElementById('cfg-mobile-ptr')?.checked,
+                hapticsEnabled: document.getElementById('cfg-mobile-haptics')?.checked,
+                mobileCompactCards: document.getElementById('cfg-mobile-compact')?.checked,
+                collapseFormAfterSaveMobile: document.getElementById('cfg-mobile-after-save')?.value === 'recolher',
+                shiftPresets: parseShiftPresets(document.getElementById('cfg-mobile-shift-presets')?.value)
+            });
+        }
+
+        function previewMobileGesturesFromForm() { applyLayoutAttributes(readMobileGesturesFromForm()); }
+        function previewShiftPresetsFromForm() { renderShiftPresetsBar(document.getElementById('cfg-mobile-shift-presets')?.value); }
+
+        function saveMobileGesturesSettings() {
+            appData.settings.layout = readMobileGesturesFromForm();
+            saveToLocalStorage();
+            applyTheme();
+            attachSwipeHandlersToMobileCards();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast('Definições de mobile e gestos guardadas', 'success');
+        }
+
+        function resetMobileGestures() {
+            const l = normalizeLayout(appData.settings.layout);
+            appData.settings.layout = normalizeLayout({
+                ...l,
+                swipeEnabled: DEFAULT_LAYOUT.swipeEnabled,
+                swipeRightEnabled: DEFAULT_LAYOUT.swipeRightEnabled,
+                swipeLeftEnabled: DEFAULT_LAYOUT.swipeLeftEnabled,
+                swipeSensitivity: DEFAULT_LAYOUT.swipeSensitivity,
+                ptrEnabled: DEFAULT_LAYOUT.ptrEnabled,
+                hapticsEnabled: DEFAULT_LAYOUT.hapticsEnabled,
+                mobileCompactCards: DEFAULT_LAYOUT.mobileCompactCards,
+                collapseFormAfterSaveMobile: DEFAULT_LAYOUT.collapseFormAfterSaveMobile,
+                shiftPresets: [...DEFAULT_LAYOUT.shiftPresets]
+            });
+            populateMobileGesturesForm();
+            saveToLocalStorage();
+            applyTheme();
+            attachSwipeHandlersToMobileCards();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast('Gestos mobile repostos para o padrão', 'info');
+        }
+
+        function populateMobileGesturesForm() {
+            const l = normalizeLayout(appData.settings.layout);
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
+            setChk('cfg-mobile-swipe-enabled', l.swipeEnabled);
+            setChk('cfg-mobile-swipe-right', l.swipeRightEnabled);
+            setChk('cfg-mobile-swipe-left', l.swipeLeftEnabled);
+            setVal('cfg-mobile-swipe-sensitivity', l.swipeSensitivity);
+            setChk('cfg-mobile-ptr', l.ptrEnabled);
+            setChk('cfg-mobile-haptics', l.hapticsEnabled);
+            setChk('cfg-mobile-compact', l.mobileCompactCards);
+            setVal('cfg-mobile-after-save', l.collapseFormAfterSaveMobile ? 'recolher' : 'manter');
+            setVal('cfg-mobile-shift-presets', (l.shiftPresets || []).join(', '));
         }
 
         function pressPin(d) { if (pinBuffer.length < 4) { pinBuffer += d; triggerHaptic(10); updatePinDots(); if (pinBuffer.length === 4) setTimeout(submitPin, 120); } }
@@ -1633,7 +1828,11 @@
             if (isEdit) { appData.registos = appData.registos.map((r) => (String(r.id) === idInput ? regObj : r)); enqueueSync('updateRegisto', regObj); showToast('Registo atualizado', 'success'); }
             else { appData.registos.unshift(regObj); enqueueSync('addRegisto', regObj); showToast('Registo guardado', 'success'); }
             selectedCalendarDate = dataVal; const [y, m] = dataVal.split('-').map(Number); calendarYearMonth = new Date(y, m - 1, 1);
-            saveToLocalStorage(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal); scheduleImmediateSync();
+            saveToLocalStorage(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); resetRegistoForm(dataVal);
+            if (window.innerWidth <= 900 && appData?.settings?.layout?.collapseFormAfterSaveMobile) {
+                setMobileRegistoFormExpanded(false);
+            }
+            scheduleImmediateSync();
         }
         function togglePagoStatus(id) {
             closeActiveSwipeCard();
@@ -1649,7 +1848,6 @@
             }, 'Eliminar', true);
         }
 
-        function pruneOrphanClienteRates() { const active = new Set(appData.registos.map((r) => String(r.cliente || '').trim().toLowerCase()).filter(Boolean)); Object.keys(appData.settings.clienteRates || {}).forEach((k) => { if (!active.has(k.trim().toLowerCase())) delete appData.settings.clienteRates[k]; }); }
         function refreshClientesUI() {
             const map = new Map(); appData.registos.forEach((r) => { const c = String(r.cliente || '').trim(); if (c && !map.has(c.toLowerCase())) map.set(c.toLowerCase(), c); });
             const clientes = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt'));
@@ -1741,7 +1939,7 @@
             mobileList.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
                 const cardClasses = ['m-reg-card', isPaid ? 'is-paid' : 'is-pending', isChecked ? 'is-selected' : ''].join(' ');
-                return `<div class="swipe-card-wrapper"><div class="swipe-bg-left ${isPaid ? 'is-unpay' : ''}"><i class="fa-solid ${isPaid ? 'fa-clock' : 'fa-circle-check'}"></i><span>${isPaid ? 'Por receber' : 'Recebido'}</span></div><div class="swipe-bg-right"><button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button><button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button></div><div class="${cardClasses}" data-reg-id="${safeId}"><div class="m-reg-top"><div style="display:flex;align-items:flex-start;gap:8px;"><input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /><div><div class="m-reg-client">${escapeHTML(r.cliente || 'Sem cliente')}</div><div class="m-reg-date">${escapeHTML(r.data || '-')} · ${escapeHTML(r.inicio || '')}–${escapeHTML(r.fim || '')}</div></div></div><div class="m-reg-total">${formatCurrency(bd.totalAmount)}</div></div>${r.notas ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:30px;">${escapeHTML(r.notas)}</div>` : ''}<div class="m-reg-sub"><div class="m-reg-chips"><span class="m-chip hours">${formatHoursLabel(bd.hours)}</span><span class="m-chip">${formatCurrency(bd.rate)}/h</span>${bd.tags.map((t) => `<span class="m-chip bonus">${escapeHTML(t)}</span>`).join('')}</div><div class="m-reg-actions"><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button><button type="button" class="m-action-btn" onclick="editRegistoInline('${safeId}')" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${safeId}')" title="Apagar" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button></div></div></div></div>`;
+                return `<div class="swipe-card-wrapper"><div class="swipe-bg-left ${isPaid ? 'is-unpay' : ''}"><i class="fa-solid ${isPaid ? 'fa-clock' : 'fa-circle-check'}"></i><span>${isPaid ? 'Por receber' : 'Recebido'}</span></div><div class="swipe-bg-right"><button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button><button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button></div><div class="${cardClasses}" data-reg-id="${safeId}"><div class="m-reg-top"><div style="display:flex;align-items:flex-start;gap:8px;"><input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /><div><div class="m-reg-client">${escapeHTML(r.cliente || 'Sem cliente')}</div><div class="m-reg-date">${escapeHTML(r.data || '-')} · ${escapeHTML(r.inicio || '')}–${escapeHTML(r.fim || '')}</div></div></div><div class="m-reg-total">${formatCurrency(bd.totalAmount)}</div></div>${r.notas ? `<div class="m-reg-notes" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:30px;">${escapeHTML(r.notas)}</div>` : ''}<div class="m-reg-sub"><div class="m-reg-chips"><span class="m-chip hours">${formatHoursLabel(bd.hours)}</span><span class="m-chip">${formatCurrency(bd.rate)}/h</span>${bd.tags.map((t) => `<span class="m-chip bonus">${escapeHTML(t)}</span>`).join('')}</div><div class="m-reg-actions"><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button><button type="button" class="m-action-btn" onclick="editRegistoInline('${safeId}')" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${safeId}')" title="Apagar" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button></div></div></div></div>`;
             }).join('');
             attachSwipeHandlersToMobileCards(); updateBulkActionBar();
             pagEl.innerHTML = `<span style="color:var(--text-muted);">A mostrar ${start + 1}–${Math.min(start + pageSize, filtered.length)} de ${filtered.length}</span><div style="display:flex;align-items:center;gap:8px;"><button type="button" class="page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage - 1})"><i class="fa-solid fa-chevron-left"></i> Anterior</button><strong>Página ${currentPage} / ${totalPages}</strong><button type="button" class="page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage + 1})">Seguinte <i class="fa-solid fa-chevron-right"></i></button></div>`;
@@ -1756,40 +1954,43 @@
         }
 
         function attachSwipeHandlersToMobileCards() {
+            const l = normalizeLayout(appData.settings.layout);
+            const th = getSwipeThresholds(l.swipeSensitivity);
             document.querySelectorAll('.m-reg-card').forEach((card) => {
+                if (!l.swipeEnabled) { card.style.transform = ''; card.ontouchstart = null; card.ontouchmove = null; card.ontouchend = null; return; }
                 let startX = 0, startY = 0, currentX = 0, isDragging = false, dir = null;
                 const leftBg = card.closest('.swipe-card-wrapper')?.querySelector('.swipe-bg-left');
-                card.addEventListener('touchstart', (e) => {
+                card.ontouchstart = (e) => {
                     if (e.target.closest('button') || e.target.closest('input')) return;
                     closeActiveSwipeCard(card);
                     startX = e.touches[0].clientX; startY = e.touches[0].clientY; currentX = 0; isDragging = true; dir = null; card.classList.add('dragging');
-                }, { passive: true });
-                card.addEventListener('touchmove', (e) => {
+                };
+                card.ontouchmove = (e) => {
                     if (!isDragging) return;
                     const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
                     if (!dir && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
                     if (dir !== 'x') return;
                     e.preventDefault();
-                    currentX = Math.max(-132, Math.min(120, dx));
+                    const maxR = l.swipeRightEnabled ? 120 : 0;
+                    const maxL = l.swipeLeftEnabled ? -136 : 0;
+                    currentX = Math.max(maxL, Math.min(maxR, dx));
                     card.style.transform = `translateX(${currentX}px)`;
-                    if (leftBg) leftBg.style.opacity = currentX > 24 ? '1' : '0';
-                }, { passive: false });
-                card.addEventListener('touchend', () => {
+                    if (leftBg) leftBg.style.opacity = (l.swipeRightEnabled && currentX > 24) ? '1' : '0';
+                };
+                card.ontouchend = () => {
                     if (!isDragging) return;
                     isDragging = false; card.classList.remove('dragging');
                     if (leftBg) leftBg.style.opacity = '0';
-                    if (currentX > 76) {
-                        card.style.transform = '';
-                        activeSwipedCard = null;
+                    if (l.swipeRightEnabled && currentX > th.triggerRight) {
+                        card.style.transform = ''; activeSwipedCard = null;
                         if (card.dataset.regId) togglePagoStatus(card.dataset.regId);
-                    } else if (currentX < -68) {
-                        card.style.transform = 'translateX(-128px)';
-                        activeSwipedCard = card;
+                    } else if (l.swipeLeftEnabled && currentX < -th.triggerLeft) {
+                        card.style.transform = `translateX(${th.openLeft}px)`; activeSwipedCard = card;
                     } else {
                         card.style.transform = '';
                         if (activeSwipedCard === card) activeSwipedCard = null;
                     }
-                });
+                };
             });
         }
 
@@ -2258,6 +2459,7 @@
             document.getElementById('cfg-layout-col-horario').checked = l.colHorario;
             document.getElementById('cfg-layout-col-valor-hora').checked = l.colValorHora;
             document.getElementById('cfg-layout-col-notas').checked = l.colNotas;
+            populateMobileGesturesForm();
             document.getElementById('cfg-bonus-noturno-ativo').checked = s.bonuses.noturno.enabled; document.getElementById('cfg-bonus-noturno-pct').value = s.bonuses.noturno.pct; document.getElementById('cfg-bonus-noturno-inicio').value = s.bonuses.noturno.start; document.getElementById('cfg-bonus-noturno-fim').value = s.bonuses.noturno.end;
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
             document.getElementById('cfg-bonus-feriado-ativo').checked = s.bonuses.feriado.enabled; document.getElementById('cfg-bonus-feriado-pct').value = s.bonuses.feriado.pct; document.getElementById('cfg-feriados-extra').value = s.bonuses.feriado.extraDates;
@@ -2384,9 +2586,20 @@
         function initPullToRefresh() {
             const ptr = document.getElementById('ptr-indicator'), txt = document.getElementById('ptr-text');
             let startY = 0, pulling = false;
-            window.addEventListener('touchstart', (e) => { if (window.scrollY <= 2 && currentTab === 'registos') { startY = e.touches[0].clientY; pulling = true; } }, { passive: true });
-            window.addEventListener('touchmove', (e) => { if (!pulling) return; const dy = e.touches[0].clientY - startY; if (dy > 16 && window.scrollY <= 2) { ptr.style.height = `${Math.min(54, dy * 0.45)}px`; txt.textContent = dy > 75 ? 'Solte para sincronizar' : 'Puxe para sincronizar'; } }, { passive: true });
-            window.addEventListener('touchend', async () => { if (!pulling) return; pulling = false; if (parseFloat(ptr.style.height || '0') >= 28) { ptr.style.height = '44px'; txt.textContent = 'A sincronizar...'; await syncData(true); } ptr.style.height = '0'; });
+            window.addEventListener('touchstart', (e) => {
+                if (appData?.settings?.layout?.ptrEnabled === false) return;
+                if (window.scrollY <= 2 && currentTab === 'registos') { startY = e.touches[0].clientY; pulling = true; }
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (!pulling) return;
+                const dy = e.touches[0].clientY - startY;
+                if (dy > 16 && window.scrollY <= 2) { ptr.style.height = `${Math.min(54, dy * 0.45)}px`; txt.textContent = dy > 75 ? 'Solte para sincronizar' : 'Puxe para sincronizar'; }
+            }, { passive: true });
+            window.addEventListener('touchend', async () => {
+                if (!pulling) return; pulling = false;
+                if (parseFloat(ptr.style.height || '0') >= 28) { ptr.style.height = '44px'; txt.textContent = 'A sincronizar...'; await syncData(true); }
+                ptr.style.height = '0';
+            });
         }
 
         function initAppAfterAuth() {
