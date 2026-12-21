@@ -241,7 +241,6 @@
         .sync-btn.is-synced { border-color: rgba(52,199,89,0.45); color: var(--secondary); }
 
         /* KPIs & GRADIENTES SUAVES */
-       /* KPIs & GRADIENTES SUAVES */
         .stats-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
         .stat-card {
             background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px;
@@ -292,21 +291,6 @@
             background: rgba(94, 92, 230, 0.14); color: #5E5CE6;
         }
         [data-theme="dark"] .night-value-pill { background: rgba(125, 122, 255, 0.2); color: #9A98FF; }
-        .stats-grid .stat-label {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    text-align: center;
-}
-
-.manual-night-box {
-    grid-column: span 12;
-    padding: 12px 14px;
-    border-radius: 14px;
-    border: 1px dashed rgba(94, 92, 230, 0.45);
-    background: rgba(94, 92, 230, 0.06);
-}
 
         .progress-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-card); padding: 14px 18px; margin-bottom: 16px; }
         .progress-track { height: 10px; border-radius: 999px; background: var(--bg-card-alt); overflow: hidden; display: flex; }
@@ -357,7 +341,8 @@
         .pago-toggle-wrapper.is-paid .toggle-switch { background: var(--secondary); }
         .pago-toggle-wrapper.is-active-bonus .toggle-switch { background: var(--warning); }
         .pago-toggle-wrapper.is-paid .toggle-switch::after, .pago-toggle-wrapper.is-active-bonus .toggle-switch::after { transform: translateX(18px); }
-.manual-night-box {
+
+        .manual-night-box {
             grid-column: span 12;
             margin-top: 10px;
             padding: 12px;
@@ -365,6 +350,7 @@
             border: 1px solid var(--border-light);
             background: var(--bg-card-alt);
         }
+
         .surcharge-preview-box {
             display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
             border: 1px dashed rgba(255,149,0,0.55); background: rgba(255,149,0,0.08);
@@ -649,7 +635,7 @@
                     <div class="stat-card kpi-noturno">
                         <div class="stat-label"><i class="fa-solid fa-moon"></i> Trabalho Noturno</div>
                         <div class="stat-value" id="stat-noturno-valor">0,00 €</div>
-                        <div id="stat-noturno-horas" style="font-size:0.74rem;color:var(--text-muted);font-weight:700;margin-top:2px;">0h00minutos noturnas</div>
+                        <div id="stat-noturno-horas" style="font-size:0.74rem;color:var(--text-muted);font-weight:700;margin-top:2px;">0h00m noturnas</div>
                     </div>
                     <div class="stat-card kpi-bruto">
                         <div class="stat-label"><i class="fa-solid fa-coins"></i> Valor Bruto</div>
@@ -667,8 +653,8 @@
 
                 <div class="progress-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:0.82rem;">
-                        <div><strong id="mes-corrente-label">Mês:</strong> <span id="mes-corrente-horas">0h00minutos</span> · <strong id="mes-corrente-valor">0,00 €</strong></div>
-                        <div style="display:flex;gap:12px;"><span id="prog-recebido-pct" style="color:var(--secondary);font-weight:700;">0% recebido</span><span id="prog-meta-label" style="color:var(--text-muted);font-weight:700;">0h00minutos / 160h</span></div>
+                        <div><strong id="mes-corrente-label">Mês:</strong> <span id="mes-corrente-horas">0h00m</span> · <strong id="mes-corrente-valor">0,00 €</strong></div>
+                        <div style="display:flex;gap:12px;"><span id="prog-recebido-pct" style="color:var(--secondary);font-weight:700;">0% recebido</span><span id="prog-meta-label" style="color:var(--text-muted);font-weight:700;">0h00m / 160h</span></div>
                     </div>
                     <div class="progress-track" style="margin-bottom:6px;"><div class="progress-fill-paid" id="prog-bar-paid" style="width:0%;"></div><div class="progress-fill-unpaid" id="prog-bar-unpaid" style="width:0%;"></div></div>
                     <div class="progress-track" style="height:6px;"><div class="progress-fill-paid" id="prog-bar-meta" style="width:0%;background:var(--primary);"></div></div>
@@ -690,7 +676,7 @@
                     <div class="calendar-carousel" id="calendar-carousel"></div>
                     <div class="selected-day-summary">
                         <span class="day-badge" id="selected-day-badge"><i class="fa-regular fa-calendar"></i> —</span>
-                        <span id="selected-day-metrics" style="color:var(--text-muted);font-weight:600;">0 turnos · 0h00minutos · 0,00 €</span>
+                        <span id="selected-day-metrics" style="color:var(--text-muted);font-weight:600;">0 turnos · 0h00m · 0,00 €</span>
                     </div>
                 </div>
 
@@ -710,7 +696,25 @@
                                 <div class="col-3"><label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label><input type="number" id="reg-valor-hora" step="0.01" min="0" oninput="onRegistoFormChange()" /></div>
                                 <div class="col-3"><label class="field-label">Estado Pagamento</label><div class="pago-toggle-wrapper" id="reg-pago-wrapper" onclick="togglePagoPill()"><input type="checkbox" id="reg-pago" style="display:none;" /><span id="reg-pago-label" style="font-weight:700;font-size:0.86rem;">Por receber</span><span class="toggle-switch"></span></div></div>
                                 <div class="col-3"><label class="field-label">Acréscimo Manual</label><div class="pago-toggle-wrapper" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()"><input type="checkbox" id="reg-bonus-manual" style="display:none;" /><span id="reg-bonus-manual-label" style="font-weight:700;font-size:0.86rem;">Ativar manual</span><span class="toggle-switch"></span></div></div>
-                                <div class="manual-night-box" id="reg-bonus-controls" style="display:none;">                                     <div class="form-grid">                                         <div class="col-4">                                             <label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label>                                             <input type="number" id="reg-bonus-manual-pct" step="0.5" min="0" max="500" oninput="onRegistoFormChange()" />                                         </div>                                         <div class="col-4">                                             <label class="field-label" for="reg-bonus-night-start">Início Contagem Noturna</label>                                             <input type="time" id="reg-bonus-night-start" onchange="onRegistoFormChange()" />                                         </div>                                         <div class="col-4">                                             <label class="field-label" for="reg-bonus-night-end">Fim Contagem Noturna</label>                                             <input type="time" id="reg-bonus-night-end" onchange="onRegistoFormChange()" />                                         </div>                                     </div>                                     <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">                                         Define o acréscimo deste registo e atualiza a janela noturna padrão do cliente ao guardar.                                     </div>                                 </div>
+                                <div class="manual-night-box" id="reg-bonus-controls" style="display:none;">
+                                    <div class="form-grid">
+                                        <div class="col-4">
+                                            <label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label>
+                                            <input type="number" id="reg-bonus-manual-pct" step="0.5" min="0" max="500" oninput="onRegistoFormChange()" />
+                                        </div>
+                                        <div class="col-4">
+                                            <label class="field-label" for="reg-bonus-night-start">Início Contagem Noturna</label>
+                                            <input type="time" id="reg-bonus-night-start" onchange="onRegistoFormChange()" />
+                                        </div>
+                                        <div class="col-4">
+                                            <label class="field-label" for="reg-bonus-night-end">Fim Contagem Noturna</label>
+                                            <input type="time" id="reg-bonus-night-end" onchange="onRegistoFormChange()" />
+                                        </div>
+                                    </div>
+                                    <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">
+                                        Define o acréscimo deste registo e atualiza a janela noturna padrão do cliente ao guardar.
+                                    </div>
+                                </div>
                                 <div class="col-12"><label class="field-label" for="reg-notas">Notas</label><input type="text" id="reg-notas" placeholder="Observações do turno..." oninput="evaluateFormDirty()" /></div>
                             </div>
                             <div class="shift-presets-row">
@@ -723,7 +727,7 @@
                             </div>
                             <div class="surcharge-preview-box" id="surcharge-preview-box"><div id="surcharge-preview-tags"></div><div id="surcharge-preview-total"></div></div>
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
-                                <div style="font-size:0.84rem;color:var(--text-muted);"><span id="form-live-summary">Duração: 0h00minutos · Valor base: 0,00 €</span> · <strong id="form-live-total" style="color:var(--text-main);">Total: 0,00 €</strong></div>
+                                <div style="font-size:0.84rem;color:var(--text-muted);"><span id="form-live-summary">Duração: 0h00m · Valor base: 0,00 €</span> · <strong id="form-live-total" style="color:var(--text-main);">Total: 0,00 €</strong></div>
                                 <div style="display:flex;gap:8px;">
                                     <button type="button" class="btn" id="btn-cancel-edit-reg" style="display:none;" onclick="cancelEditRegisto()">Cancelar</button>
                                     <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i><span id="btn-save-registo-text">Guardar Registo</span></button>
@@ -1175,6 +1179,7 @@
             irsRate: 0,
             ssRate: 0,
             clienteRates: {},
+            clienteNightWindows: {},
             bonuses: JSON.parse(JSON.stringify(DEFAULT_BONUSES)),
             layout: JSON.parse(JSON.stringify(DEFAULT_LAYOUT))
         };
@@ -1409,6 +1414,7 @@
                 irsRate: Number(s.irsRate) || 0,
                 ssRate: Number(s.ssRate) || 0,
                 clienteRates: (s.clienteRates && typeof s.clienteRates === 'object') ? { ...s.clienteRates } : {},
+                clienteNightWindows: (s.clienteNightWindows && typeof s.clienteNightWindows === 'object') ? { ...s.clienteNightWindows } : {},
                 bonuses: normalizeBonuses(s.bonuses),
                 layout: normalizeLayout(s.layout)
             };
@@ -1729,6 +1735,18 @@
             if (parseBoolFlag(reg.bonusManualEnabled)) {
                 const pct = clampManualBonusPct(reg.bonusManualPct);
                 if (pct > 0) {
+                    const nStart = String(reg.bonusNightStart || '').trim();
+                    const nEnd = String(reg.bonusNightEnd || '').trim();
+                    if (nStart && nEnd) {
+                        const nHours = calculateNightOverlapHours(reg.inicio, reg.fim, nStart, nEnd);
+                        const nExtra = nHours * rate * (pct / 100);
+                        return {
+                            hours, rate, baseAmount,
+                            nightHours: nHours, nightExtra: nExtra,
+                            extraAmount: nExtra, totalAmount: baseAmount + nExtra,
+                            tags: [`Noturno manual ${formatHoursLabel(nHours)} +${pct}%`]
+                        };
+                    }
                     const extraAmount = baseAmount * (pct / 100);
                     return {
                         hours, rate, baseAmount,
@@ -1907,11 +1925,25 @@
         function togglePagoPill() { const cb = document.getElementById('reg-pago'); cb.checked = !cb.checked; syncPagoPillUI(); evaluateFormDirty(); }
         function syncPagoPillUI() { const p = document.getElementById('reg-pago').checked; document.getElementById('reg-pago-wrapper').classList.toggle('is-paid', p); document.getElementById('reg-pago-label').textContent = p ? 'Recebido' : 'Por receber'; }
         function toggleBonusManualPill() { const cb = document.getElementById('reg-bonus-manual'); cb.checked = !cb.checked; syncBonusManualUI(); onRegistoFormChange(); }
-        function syncBonusManualUI() { const a = document.getElementById('reg-bonus-manual').checked; document.getElementById('reg-bonus-manual-wrapper').classList.toggle('is-active-bonus', a); document.getElementById('reg-bonus-manual-label').textContent = a ? 'Manual ativo' : 'Ativar manual'; document.getElementById('reg-bonus-pct-group').style.display = a ? 'block' : 'none'; if (a) syncManualBonusInputRange(); }
+        function syncBonusManualUI() {
+            const a = document.getElementById('reg-bonus-manual').checked;
+            document.getElementById('reg-bonus-manual-wrapper').classList.toggle('is-active-bonus', a);
+            document.getElementById('reg-bonus-manual-label').textContent = a ? 'Manual ativo' : 'Ativar manual';
+            document.getElementById('reg-bonus-controls').style.display = a ? 'block' : 'none';
+            if (a) syncManualBonusInputRange();
+        }
         function onClienteInputChange() {
             const cli = document.getElementById('reg-cliente').value.trim(), rateInput = document.getElementById('reg-valor-hora');
             if (cli && appData.settings.clienteRates && appData.settings.clienteRates[cli] !== undefined) rateInput.value = Number(appData.settings.clienteRates[cli]) || 0;
             else if (!rateInput.value && appData.settings.defaultRate > 0) rateInput.value = appData.settings.defaultRate;
+
+            const nw = cli && appData.settings.clienteNightWindows ? appData.settings.clienteNightWindows[cli] : null;
+            const nsEl = document.getElementById('reg-bonus-night-start');
+            const neEl = document.getElementById('reg-bonus-night-end');
+            if (nw && nsEl && neEl && !document.getElementById('reg-id').value) {
+                if (nw.start) nsEl.value = nw.start;
+                if (nw.end) neEl.value = nw.end;
+            }
             onRegistoFormChange();
         }
         function onRegistoFormChange() {
@@ -1925,7 +1957,9 @@
                 fim: document.getElementById('reg-fim').value,
                 valorHora: Number(document.getElementById('reg-valor-hora').value) || 0,
                 bonusManualEnabled: bonusEnabled,
-                bonusManualPct: bonusEnabled && rawBonusPct !== '' ? clampManualBonusPct(rawBonusPct) : 0
+                bonusManualPct: bonusEnabled && rawBonusPct !== '' ? clampManualBonusPct(rawBonusPct) : 0,
+                bonusNightStart: document.getElementById('reg-bonus-night-start')?.value || '',
+                bonusNightEnd: document.getElementById('reg-bonus-night-end')?.value || ''
             };
             const bd = computeShiftBreakdown(draft), box = document.getElementById('surcharge-preview-box');
             if (bd.extraAmount > 0 || bd.tags.length > 0) { box.classList.add('visible'); document.getElementById('surcharge-preview-tags').innerHTML = bd.tags.map((t) => `<span class="surcharge-tag-pill">${escapeHTML(t)}</span>`).join(' '); document.getElementById('surcharge-preview-total').innerHTML = `<span class="surcharge-extra-val">+${formatCurrency(bd.extraAmount)}</span>`; }
@@ -1934,13 +1968,13 @@
             document.getElementById('form-live-total').textContent = `Total: ${formatCurrency(bd.totalAmount)}`;
             evaluateFormDirty();
         }
-        function getCurrentFormSnapshot() { return JSON.stringify({ id: document.getElementById('reg-id').value, data: document.getElementById('reg-data').value, cliente: document.getElementById('reg-cliente').value, inicio: document.getElementById('reg-inicio').value, fim: document.getElementById('reg-fim').value, valorHora: document.getElementById('reg-valor-hora').value, pago: document.getElementById('reg-pago').checked, bonusManualEnabled: document.getElementById('reg-bonus-manual').checked, bonusManualPct: document.getElementById('reg-bonus-manual-pct').value, notas: document.getElementById('reg-notas').value }); }
+        function getCurrentFormSnapshot() { return JSON.stringify({ id: document.getElementById('reg-id').value, data: document.getElementById('reg-data').value, cliente: document.getElementById('reg-cliente').value, inicio: document.getElementById('reg-inicio').value, fim: document.getElementById('reg-fim').value, valorHora: document.getElementById('reg-valor-hora').value, pago: document.getElementById('reg-pago').checked, bonusManualEnabled: document.getElementById('reg-bonus-manual').checked, bonusManualPct: document.getElementById('reg-bonus-manual-pct').value, bonusNightStart: document.getElementById('reg-bonus-night-start')?.value || '', bonusNightEnd: document.getElementById('reg-bonus-night-end')?.value || '', notas: document.getElementById('reg-notas').value }); }
         function evaluateFormDirty() { formIsDirty = lastSavedRegistoSnapshot ? getCurrentFormSnapshot() !== lastSavedRegistoSnapshot : false; }
         function resetRegistoForm(keepDate = null) {
             document.getElementById('reg-id').value = ''; document.getElementById('reg-data').value = keepDate || selectedCalendarDate || getTodayISO();
             document.getElementById('reg-cliente').value = ''; document.getElementById('reg-inicio').value = ''; document.getElementById('reg-fim').value = '';
             document.getElementById('reg-valor-hora').value = appData.settings.defaultRate > 0 ? appData.settings.defaultRate : '';
-            document.getElementById('reg-pago').checked = false; document.getElementById('reg-bonus-manual').checked = false; document.getElementById('reg-bonus-manual-pct').value = ''; document.getElementById('reg-notas').value = '';
+            document.getElementById('reg-pago').checked = false; document.getElementById('reg-bonus-manual').checked = false; document.getElementById('reg-bonus-manual-pct').value = ''; document.getElementById('reg-bonus-night-start').value = ''; document.getElementById('reg-bonus-night-end').value = ''; document.getElementById('reg-notas').value = '';
             document.getElementById('btn-cancel-edit-reg').style.display = 'none'; document.getElementById('btn-save-registo-text').textContent = 'Guardar Registo'; document.getElementById('mobile-form-header-title').textContent = 'Novo Registo';
             syncPagoPillUI(); syncBonusManualUI(); onRegistoFormChange(); lastSavedRegistoSnapshot = getCurrentFormSnapshot(); formIsDirty = false;
         }
@@ -1951,7 +1985,7 @@
             switchTab('registos'); setMobileRegistoFormExpanded(true);
             document.getElementById('reg-id').value = reg.id; document.getElementById('reg-data').value = reg.data || getTodayISO(); document.getElementById('reg-cliente').value = reg.cliente || ''; document.getElementById('reg-inicio').value = reg.inicio || ''; document.getElementById('reg-fim').value = reg.fim || '';
             document.getElementById('reg-valor-hora').value = reg.valorHora ?? ''; document.getElementById('reg-pago').checked = parseBoolFlag(reg.pago);
-            const mOn = parseBoolFlag(reg.bonusManualEnabled); document.getElementById('reg-bonus-manual').checked = mOn; document.getElementById('reg-bonus-manual-pct').value = mOn ? clampManualBonusPct(reg.bonusManualPct || 0) : ''; document.getElementById('reg-notas').value = reg.notas || '';
+            const mOn = parseBoolFlag(reg.bonusManualEnabled); document.getElementById('reg-bonus-manual').checked = mOn; document.getElementById('reg-bonus-manual-pct').value = mOn ? clampManualBonusPct(reg.bonusManualPct || 0) : ''; document.getElementById('reg-bonus-night-start').value = reg.bonusNightStart || ''; document.getElementById('reg-bonus-night-end').value = reg.bonusNightEnd || ''; document.getElementById('reg-notas').value = reg.notas || '';
             document.getElementById('btn-cancel-edit-reg').style.display = 'inline-flex'; document.getElementById('btn-save-registo-text').textContent = 'Atualizar Registo'; document.getElementById('mobile-form-header-title').textContent = 'Editar Registo';
             syncPagoPillUI(); syncBonusManualUI(); onRegistoFormChange(); lastSavedRegistoSnapshot = getCurrentFormSnapshot(); formIsDirty = false;
             document.getElementById('registo-form-card')?.scrollIntoView({ behavior: 'smooth' });
@@ -1965,12 +1999,19 @@
             const bonusManualEnabledVal = document.getElementById('reg-bonus-manual').checked;
             const rawBonusPctVal = document.getElementById('reg-bonus-manual-pct').value;
             const bonusManualPctVal = bonusManualEnabledVal && rawBonusPctVal !== '' ? clampManualBonusPct(rawBonusPctVal) : 0;
+            const bonusNightStartVal = bonusManualEnabledVal ? (document.getElementById('reg-bonus-night-start')?.value || '') : '';
+            const bonusNightEndVal = bonusManualEnabledVal ? (document.getElementById('reg-bonus-night-end')?.value || '') : '';
             const notasVal = document.getElementById('reg-notas').value.trim();
             if (!clienteVal || !dataVal || !inicioVal || !fimVal) return showToast('Preencha data, cliente, início e fim', 'warning');
             if (hasShiftOverlap({ data: dataVal, inicio: inicioVal, fim: fimVal }, idInput)) showToast('Atenção: existe sobreposição horária neste dia', 'warning');
             const nowISO = new Date().toISOString(), existing = isEdit ? appData.registos.find((r) => String(r.id) === idInput) : null;
-            const regObj = { id: idInput || ('reg_' + Date.now()), data: dataVal, cliente: clienteVal, inicio: inicioVal, fim: fimVal, valorHora: valorHoraVal, pago: pagoVal, bonusManualEnabled: bonusManualEnabledVal, bonusManualPct: bonusManualPctVal, notas: notasVal, createdAt: (existing && existing.createdAt) || nowISO, updatedAt: nowISO };
+            const regObj = { id: idInput || ('reg_' + Date.now()), data: dataVal, cliente: clienteVal, inicio: inicioVal, fim: fimVal, valorHora: valorHoraVal, pago: pagoVal, bonusManualEnabled: bonusManualEnabledVal, bonusManualPct: bonusManualPctVal, bonusNightStart: bonusNightStartVal, bonusNightEnd: bonusNightEndVal, notas: notasVal, createdAt: (existing && existing.createdAt) || nowISO, updatedAt: nowISO };
             if (valorHoraVal > 0 && appData.settings.clienteRates[clienteVal] !== valorHoraVal) { appData.settings.clienteRates[clienteVal] = valorHoraVal; enqueueSync('saveSettings', appData.settings); }
+            if (clienteVal && bonusNightStartVal && bonusNightEndVal) {
+                if (!appData.settings.clienteNightWindows) appData.settings.clienteNightWindows = {};
+                appData.settings.clienteNightWindows[clienteVal] = { start: bonusNightStartVal, end: bonusNightEndVal };
+                enqueueSync('saveSettings', appData.settings);
+            }
             if (isEdit) { appData.registos = appData.registos.map((r) => (String(r.id) === idInput ? regObj : r)); enqueueSync('updateRegisto', regObj); showToast('Registo atualizado', 'success'); }
             else { appData.registos.unshift(regObj); enqueueSync('addRegisto', regObj); showToast('Registo guardado', 'success'); }
             selectedCalendarDate = dataVal; const [y, m] = dataVal.split('-').map(Number); calendarYearMonth = new Date(y, m - 1, 1);
