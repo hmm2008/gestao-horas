@@ -1165,7 +1165,7 @@
     <!-- LOADER & TOASTS -->
     <div id="global-loader"><div class="spinner"></div></div>
     <div id="toast-container"></div>
-    <script>
+   <script>
         const STORAGE_KEYS = {
             STATE: "gestao_horas_state_v1",
             SESSION: "gestao_horas_session_v1",
@@ -1199,6 +1199,40 @@
             lastSync: null
         };
 
+        function toIsoDate(d) {
+            const dt = d instanceof Date ? d : new Date(d);
+            if (Number.isNaN(dt.getTime())) {
+                const now = new Date();
+                return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            }
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, "0");
+            const day = String(dt.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        }
+
+        function safeIsoDate(val) {
+            if (!val) return "";
+            const s = String(val).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const parsed = new Date(s);
+            if (!Number.isNaN(parsed.getTime())) return toIsoDate(parsed);
+            return "";
+        }
+
+        function parseIsoDateLocal(iso) {
+            const clean = safeIsoDate(iso) || toIsoDate(new Date());
+            const [y, m, d] = clean.split("-").map(Number);
+            return new Date(y, (m || 1) - 1, d || 1);
+        }
+
+        function formatDatePt(iso) {
+            const clean = safeIsoDate(iso);
+            if (!clean) return "";
+            const [y, m, d] = clean.split("-");
+            return `${d}/${m}/${y}`;
+        }
+
         let currentTab = "registos";
         let pinBuffer = "";
         let selectedRegistoIds = new Set();
@@ -1217,20 +1251,6 @@
         let activeSwipeCard = null;
         let isSyncing = false;
 
-        function toIsoDate(d) {
-            const dt = d instanceof Date ? d : new Date(d);
-            const y = dt.getFullYear();
-            const m = String(dt.getMonth() + 1).padStart(2, "0");
-            const day = String(dt.getDate()).padStart(2, "0");
-            return `${y}-${m}-${day}`;
-        }
-
-        function formatDatePt(iso) {
-            if (!iso) return "";
-            const [y, m, d] = iso.split("-");
-            return `${d}/${m}/${y}`;
-        }
-
         function formatCurrency(val) {
             const n = Number(val || 0);
             return n.toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
@@ -1244,8 +1264,8 @@
         }
 
         function timeToMinutes(hhmm) {
-            if (!hhmm || !hhmm.includes(":")) return null;
-            const [h, m] = hhmm.split(":").map(Number);
+            if (!hhmm || !String(hhmm).includes(":")) return null;
+            const [h, m] = String(hhmm).split(":").map(Number);
             if (Number.isNaN(h) || Number.isNaN(m)) return null;
             return h * 60 + m;
         }
@@ -1306,16 +1326,7 @@
             const surchargeValue = nightHours * valorHora * (bonusPct / 100);
             const total = baseValor + surchargeValue;
 
-            return {
-                horas,
-                nightHours,
-                bonusPct,
-                nightStartStr,
-                nightEndStr,
-                baseValor,
-                surchargeValue,
-                total
-            };
+            return { horas, nightHours, bonusPct, nightStartStr, nightEndStr, baseValor, surchargeValue, total };
         }
 
         function showToast(msg, type = "info") {
@@ -1337,17 +1348,28 @@
             document.getElementById("global-loader").classList.toggle("show", Boolean(show));
         }
 
+        function normalizeLoadedState(parsed) {
+            const registos = (Array.isArray(parsed?.registos) ? parsed.registos : []).map(r => ({
+                ...r,
+                data: safeIsoDate(r?.data) || toIsoDate(new Date())
+            }));
+            const despesas = (Array.isArray(parsed?.despesas) ? parsed.despesas : []).map(d => ({
+                ...d,
+                data: safeIsoDate(d?.data) || toIsoDate(new Date())
+            }));
+            return {
+                registos,
+                despesas,
+                settings: { ...structuredClone(DEFAULT_SETTINGS), ...(parsed?.settings || {}) },
+                lastSync: parsed?.lastSync || null
+            };
+        }
+
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEYS.STATE);
                 if (raw) {
-                    const parsed = JSON.parse(raw);
-                    appState = {
-                        registos: Array.isArray(parsed.registos) ? parsed.registos : [],
-                        despesas: Array.isArray(parsed.despesas) ? parsed.despesas : [],
-                        settings: { ...structuredClone(DEFAULT_SETTINGS), ...(parsed.settings || {}) },
-                        lastSync: parsed.lastSync || null
-                    };
+                    appState = normalizeLoadedState(JSON.parse(raw));
                 }
             } catch (e) { console.error(e); }
             if (!Array.isArray(appState.settings.clientes) || !appState.settings.clientes.length) {
@@ -1443,6 +1465,12 @@
         }
 
         function initAppAfterLogin() {
+            const todayIso = toIsoDate(new Date());
+            selectedCalendarDate = todayIso;
+            calendarCursor = parseIsoDateLocal(todayIso);
+            selectedAgendaDate = todayIso;
+            agendaCursor = parseIsoDateLocal(todayIso);
+
             applyTitlesAndSettingsToUI();
             populateClienteSelects();
             resetRegistoForm(selectedCalendarDate);
@@ -1565,7 +1593,7 @@
         /* FORMULÁRIO DE REGISTOS */
         function resetRegistoForm(dateIso) {
             document.getElementById("reg-id").value = "";
-            document.getElementById("reg-data").value = dateIso || toIsoDate(new Date());
+            document.getElementById("reg-data").value = safeIsoDate(dateIso) || toIsoDate(new Date());
             document.getElementById("reg-cliente").value = "";
             document.getElementById("reg-inicio").value = "08:00";
             document.getElementById("reg-fim").value = "16:00";
@@ -1683,7 +1711,7 @@
             if (!reg) return;
             switchTab("registos");
             document.getElementById("reg-id").value = reg.id;
-            document.getElementById("reg-data").value = reg.data;
+            document.getElementById("reg-data").value = safeIsoDate(reg.data) || toIsoDate(new Date());
             document.getElementById("reg-cliente").value = reg.cliente;
             document.getElementById("reg-inicio").value = reg.inicio;
             document.getElementById("reg-fim").value = reg.fim;
@@ -1717,10 +1745,11 @@
             const bonusManualPct = Number(document.getElementById("reg-bonus-manual-pct").value || 0);
             const bonusNightStart = document.getElementById("reg-bonus-night-start").value || "22:00";
             const bonusNightEnd = document.getElementById("reg-bonus-night-end").value || "07:00";
+            const regDate = safeIsoDate(document.getElementById("reg-data").value) || toIsoDate(new Date());
 
             const reg = {
                 id: existingId || ("reg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
-                data: document.getElementById("reg-data").value,
+                data: regDate,
                 cliente: clienteNome,
                 inicio: document.getElementById("reg-inicio").value,
                 fim: document.getElementById("reg-fim").value,
@@ -1759,6 +1788,7 @@
             saveState();
             populateClienteSelects();
             selectedCalendarDate = reg.data;
+            calendarCursor = parseIsoDateLocal(reg.data);
             renderAll();
             resetRegistoForm(reg.data);
             enqueueSyncAction({ type: "upsertRegisto", registo: reg, settings: appState.settings });
@@ -1795,28 +1825,31 @@
             const sort = document.getElementById("filter-sort").value;
 
             let list = appState.registos.filter(r => {
+                const rDate = safeIsoDate(r.data);
                 if (cliente !== "todos" && r.cliente !== cliente) return false;
                 if (status === "pago" && !r.pago) return false;
                 if (status === "pendente" && r.pago) return false;
-                if (period === "hoje" && r.data !== selectedCalendarDate) return false;
-                if (period === "mes_selecionado" && r.data.slice(0, 7) !== selectedCalendarDate.slice(0, 7)) return false;
+                if (period === "hoje" && rDate !== selectedCalendarDate) return false;
+                if (period === "mes_selecionado" && rDate.slice(0, 7) !== selectedCalendarDate.slice(0, 7)) return false;
                 if (period === "anos_meses") {
-                    const [ry, rm] = (r.data || "").split("-");
+                    const [ry, rm] = rDate.split("-");
                     if (selectedPeriodYears.size && !selectedPeriodYears.has(ry)) return false;
                     if (selectedPeriodMonths.size && !selectedPeriodMonths.has(rm)) return false;
                 }
                 if (search) {
-                    const hay = `${r.data} ${r.cliente} ${r.notas || ""}`.toLowerCase();
+                    const hay = `${rDate} ${r.cliente} ${r.notas || ""}`.toLowerCase();
                     if (!hay.includes(search)) return false;
                 }
                 return true;
             });
 
             list.sort((a, b) => {
-                if (sort === "data_asc") return a.data.localeCompare(b.data) || a.inicio.localeCompare(b.inicio);
+                const da = safeIsoDate(a.data);
+                const db = safeIsoDate(b.data);
+                if (sort === "data_asc") return da.localeCompare(db) || String(a.inicio || "").localeCompare(String(b.inicio || ""));
                 if (sort === "valor_desc") return computeRegistoMetrics(b).total - computeRegistoMetrics(a).total;
                 if (sort === "horas_desc") return computeRegistoMetrics(b).horas - computeRegistoMetrics(a).horas;
-                return b.data.localeCompare(a.data) || b.inicio.localeCompare(a.inicio);
+                return db.localeCompare(da) || String(b.inicio || "").localeCompare(String(a.inicio || ""));
             });
             return list;
         }
@@ -1836,7 +1869,7 @@
         }
 
         function renderMultiPeriodChips() {
-            const years = Array.from(new Set(appState.registos.map(r => (r.data || "").slice(0, 4)).filter(Boolean))).sort().reverse();
+            const years = Array.from(new Set(appState.registos.map(r => safeIsoDate(r.data).slice(0, 4)).filter(Boolean))).sort().reverse();
             document.getElementById("multi-year-chips").innerHTML = years.map(y =>
                 `<button type="button" class="period-chip-btn ${selectedPeriodYears.has(y) ? "selected" : ""}" onclick="togglePeriodYear('${y}')">${y}</button>`
             ).join("");
@@ -1933,7 +1966,7 @@
 
         /* RENDER KPIs, PROGRESS, CALENDAR, LIST */
         function renderKPIs() {
-            const diasSet = new Set(appState.registos.map(r => r.data));
+            const diasSet = new Set(appState.registos.map(r => safeIsoDate(r.data)).filter(Boolean));
             let totalHoras = 0, totalNightHoras = 0, totalNightValor = 0, bruto = 0, recebido = 0, porReceber = 0;
 
             appState.registos.forEach(r => {
@@ -1954,7 +1987,7 @@
             document.getElementById("stat-recebido").textContent = formatCurrency(recebido);
 
             const ym = selectedCalendarDate.slice(0, 7);
-            const monthRegs = appState.registos.filter(r => r.data.startsWith(ym));
+            const monthRegs = appState.registos.filter(r => safeIsoDate(r.data).startsWith(ym));
             let mHoras = 0, mBruto = 0, mPaid = 0, mUnpaid = 0;
             monthRegs.forEach(r => {
                 const m = computeRegistoMetrics(r);
@@ -1977,6 +2010,10 @@
         }
 
         function renderCalendarCarousel() {
+            const todayIso = toIsoDate(new Date());
+            if (!calendarCursor || Number.isNaN(calendarCursor.getTime())) {
+                calendarCursor = parseIsoDateLocal(selectedCalendarDate || todayIso);
+            }
             const year = calendarCursor.getFullYear();
             const month = calendarCursor.getMonth();
             const label = new Date(year, month, 1).toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
@@ -1985,8 +2022,10 @@
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const byDate = new Map();
             appState.registos.forEach(r => {
-                if (!byDate.has(r.data)) byDate.set(r.data, []);
-                byDate.get(r.data).push(r);
+                const iso = safeIsoDate(r.data);
+                if (!iso) return;
+                if (!byDate.has(iso)) byDate.set(iso, []);
+                byDate.get(iso).push(r);
             });
 
             const carousel = document.getElementById("calendar-carousel");
@@ -1999,10 +2038,12 @@
                 const hasPaid = regs.some(r => r.pago);
                 const hasUnpaid = regs.some(r => !r.pago);
                 const isActive = iso === selectedCalendarDate;
+                const isToday = iso === todayIso;
+                const todayStyle = isToday && !isActive ? 'style="box-shadow:inset 0 0 0 2px var(--primary);"' : "";
                 html.push(`
-                    <div class="date-item ${isActive ? "active" : ""}" onclick="selectCalendarDate('${iso}')">
+                    <div class="date-item ${isActive ? "active" : ""}" ${todayStyle} onclick="selectCalendarDate('${iso}')">
                         <span class="day-name">${wd}</span>
-                        <span class="day-number">${d}</span>
+                        <span class="day-number">${d}${isToday ? " ·" : ""}</span>
                         <div class="day-dots">
                             ${hasPaid ? '<span class="day-dot paid"></span>' : ""}
                             ${hasUnpaid ? '<span class="day-dot unpaid"></span>' : ""}
@@ -2012,26 +2053,42 @@
             }
             carousel.innerHTML = html.join("");
 
+            const activeEl = carousel.querySelector(".date-item.active");
+            if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
             const dayRegs = byDate.get(selectedCalendarDate) || [];
             let dayHoras = 0, dayTotal = 0;
             dayRegs.forEach(r => { const m = computeRegistoMetrics(r); dayHoras += m.horas; dayTotal += m.total; });
-            document.getElementById("selected-day-badge").innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatDatePt(selectedCalendarDate)}`;
+            const todayTag = selectedCalendarDate === todayIso ? " (Hoje)" : "";
+            document.getElementById("selected-day-badge").innerHTML = `<i class="fa-regular fa-calendar"></i> ${formatDatePt(selectedCalendarDate)}${todayTag}`;
             document.getElementById("selected-day-metrics").textContent = `${dayRegs.length} turno(s) · ${formatHoursHM(dayHoras)} · ${formatCurrency(dayTotal)}`;
         }
 
         function selectCalendarDate(iso) {
-            selectedCalendarDate = iso;
-            calendarCursor = new Date(iso + "T00:00:00");
+            const clean = safeIsoDate(iso) || toIsoDate(new Date());
+            selectedCalendarDate = clean;
+            calendarCursor = parseIsoDateLocal(clean);
+            renderKPIs();
             renderCalendarCarousel();
-            if (document.getElementById("filter-period").value === "hoje") resetAndRenderRegistos();
+            if (document.getElementById("filter-period").value === "hoje" || document.getElementById("filter-period").value === "mes_selecionado") {
+                resetAndRenderRegistos();
+            }
         }
         function changeCalendarMonth(delta) {
-            calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1);
-            selectedCalendarDate = toIsoDate(calendarCursor);
+            const nextMonth = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1);
+            const maxDay = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
+            const currentDay = parseIsoDateLocal(selectedCalendarDate).getDate();
+            const clampedDay = Math.min(currentDay, maxDay);
+            calendarCursor = nextMonth;
+            selectedCalendarDate = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}-${String(clampedDay).padStart(2, "0")}`;
+            renderKPIs();
             renderCalendarCarousel();
+            if (document.getElementById("filter-period").value === "hoje" || document.getElementById("filter-period").value === "mes_selecionado") {
+                resetAndRenderRegistos();
+            }
         }
         function changeSelectedDay(delta) {
-            const dt = new Date(selectedCalendarDate + "T00:00:00");
+            const dt = parseIsoDateLocal(selectedCalendarDate);
             dt.setDate(dt.getDate() + delta);
             selectCalendarDate(toIsoDate(dt));
         }
@@ -2047,10 +2104,11 @@
             const tbody = document.getElementById("registos-tbody");
             let prevDate = null;
             tbody.innerHTML = pageItems.map(r => {
+                const rDate = safeIsoDate(r.data);
                 const m = computeRegistoMetrics(r);
                 const isSelected = selectedRegistoIds.has(String(r.id));
-                const isNewDay = prevDate !== r.data;
-                prevDate = r.data;
+                const isNewDay = prevDate !== rDate;
+                prevDate = rDate;
                 const nightBadge = m.nightHours > 0
                     ? `<span class="night-value-pill" title="Noturnas: ${formatHoursHM(m.nightHours)} (+${m.bonusPct}%)"><i class="fa-solid fa-moon"></i> ${formatHoursHM(m.nightHours)}</span>`
                     : "";
@@ -2060,7 +2118,7 @@
                 return `
                     <tr class="${r.pago ? "status-paid-row" : "status-pending-row"} ${isSelected ? "is-selected" : ""} ${isNewDay ? "ledger-day-group-start" : ""}">
                         <td><input type="checkbox" class="row-select-cb" ${isSelected ? "checked" : ""} onchange="toggleSelectRegisto('${r.id}', this.checked)" /></td>
-                        <td class="ledger-date-cell">${formatDatePt(r.data)}</td>
+                        <td class="ledger-date-cell">${formatDatePt(rDate)}</td>
                         <td><strong>${escapeHtml(r.cliente)}</strong>${noteIcon}</td>
                         <td class="col-horario">${escapeHtml(r.inicio)}</td>
                         <td class="col-horario">${escapeHtml(r.fim)}</td>
@@ -2075,6 +2133,7 @@
 
             const mobileList = document.getElementById("registos-mobile-list");
             mobileList.innerHTML = pageItems.map(r => {
+                const rDate = safeIsoDate(r.data);
                 const m = computeRegistoMetrics(r);
                 const isSelected = selectedRegistoIds.has(String(r.id));
                 return `
@@ -2088,7 +2147,7 @@
                             <div class="m-reg-top">
                                 <div style="display:flex;align-items:center;gap:8px;">
                                     <input type="checkbox" class="row-select-cb" ${isSelected ? "checked" : ""} onchange="toggleSelectRegisto('${r.id}', this.checked)" />
-                                    <div><div class="m-reg-client">${escapeHtml(r.cliente)}</div><div class="m-reg-date">${formatDatePt(r.data)} · ${escapeHtml(r.inicio)}–${escapeHtml(r.fim)}</div></div>
+                                    <div><div class="m-reg-client">${escapeHtml(r.cliente)}</div><div class="m-reg-date">${formatDatePt(rDate)} · ${escapeHtml(r.inicio)}–${escapeHtml(r.fim)}</div></div>
                                 </div>
                                 <div class="m-reg-total">${formatCurrency(m.total)}</div>
                             </div>
@@ -2177,13 +2236,15 @@
             const yr = String(now.getFullYear());
 
             const regs = appState.registos.filter(r => {
-                if (mode === "mes_atual") return r.data.startsWith(ym);
-                if (mode === "ano_atual") return r.data.startsWith(yr);
+                const d = safeIsoDate(r.data);
+                if (mode === "mes_atual") return d.startsWith(ym);
+                if (mode === "ano_atual") return d.startsWith(yr);
                 return true;
             });
             const desps = appState.despesas.filter(d => {
-                if (mode === "mes_atual") return d.data.startsWith(ym);
-                if (mode === "ano_atual") return d.data.startsWith(yr);
+                const dd = safeIsoDate(d.data);
+                if (mode === "mes_atual") return dd.startsWith(ym);
+                if (mode === "ano_atual") return dd.startsWith(yr);
                 return true;
             });
 
@@ -2224,7 +2285,7 @@
 
             document.getElementById("fin-despesas-count").textContent = `${desps.length} despesa(s)`;
             document.getElementById("fin-despesas-tbody").innerHTML = desps
-                .sort((a, b) => b.data.localeCompare(a.data))
+                .sort((a, b) => safeIsoDate(b.data).localeCompare(safeIsoDate(a.data)))
                 .map(d => `
                     <tr>
                         <td>${formatDatePt(d.data)}</td>
@@ -2257,7 +2318,7 @@
                 const d = appState.despesas.find(x => String(x.id) === String(id));
                 if (d) {
                     document.getElementById("desp-id").value = d.id;
-                    document.getElementById("desp-data").value = d.data;
+                    document.getElementById("desp-data").value = safeIsoDate(d.data) || toIsoDate(new Date());
                     document.getElementById("desp-valor").value = d.valor;
                     document.getElementById("desp-categoria").value = d.categoria;
                     document.getElementById("desp-descricao").value = d.descricao || "";
@@ -2273,7 +2334,7 @@
             const existingId = document.getElementById("desp-id").value;
             const desp = {
                 id: existingId || ("desp_" + Date.now()),
-                data: document.getElementById("desp-data").value,
+                data: safeIsoDate(document.getElementById("desp-data").value) || toIsoDate(new Date()),
                 valor: Number(document.getElementById("desp-valor").value || 0),
                 categoria: document.getElementById("desp-categoria").value.trim(),
                 descricao: document.getElementById("desp-descricao").value.trim()
@@ -2294,6 +2355,10 @@
 
         /* AGENDA */
         function renderAgenda() {
+            const todayIso = toIsoDate(new Date());
+            if (!agendaCursor || Number.isNaN(agendaCursor.getTime())) {
+                agendaCursor = parseIsoDateLocal(selectedAgendaDate || todayIso);
+            }
             const year = agendaCursor.getFullYear();
             const month = agendaCursor.getMonth();
             document.getElementById("agenda-month-title").textContent = new Date(year, month, 1).toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
@@ -2301,7 +2366,12 @@
             const firstDow = (new Date(year, month, 1).getDay() + 6) % 7;
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const byDate = new Map();
-            appState.registos.forEach(r => { if (!byDate.has(r.data)) byDate.set(r.data, []); byDate.get(r.data).push(r); });
+            appState.registos.forEach(r => {
+                const iso = safeIsoDate(r.data);
+                if (!iso) return;
+                if (!byDate.has(iso)) byDate.set(iso, []);
+                byDate.get(iso).push(r);
+            });
 
             const grid = document.getElementById("agenda-calendar-grid");
             const headers = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(h =>
@@ -2313,11 +2383,12 @@
                 const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
                 const regs = byDate.get(iso) || [];
                 const active = iso === selectedAgendaDate;
+                const isToday = iso === todayIso;
                 let hSum = 0;
                 regs.forEach(r => { hSum += computeRegistoMetrics(r).horas; });
                 cells.push(`
-                    <button type="button" onclick="selectAgendaDate('${iso}')" style="min-height:66px;border-radius:12px;border:1px solid ${active ? "var(--primary)" : "var(--border-light)"};background:${active ? "var(--primary)" : "var(--bg-card-alt)"};color:${active ? "#fff" : "var(--text-main)"};padding:6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;cursor:pointer;">
-                        <span style="font-weight:800;font-size:0.86rem;">${d}</span>
+                    <button type="button" onclick="selectAgendaDate('${iso}')" style="min-height:66px;border-radius:12px;border:1px solid ${active ? "var(--primary)" : "var(--border-light)"};${isToday && !active ? "box-shadow:inset 0 0 0 2px var(--primary);" : ""}background:${active ? "var(--primary)" : "var(--bg-card-alt)"};color:${active ? "#fff" : "var(--text-main)"};padding:6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;cursor:pointer;">
+                        <span style="font-weight:800;font-size:0.86rem;">${d}${isToday ? " ·" : ""}</span>
                         ${regs.length ? `<span style="font-size:0.68rem;font-weight:700;opacity:0.92;">${regs.length}t · ${formatHoursHM(hSum)}</span>` : `<span style="font-size:0.66rem;opacity:0.45;">—</span>`}
                     </button>
                 `);
@@ -2326,13 +2397,31 @@
             renderAgendaDayDetails();
         }
 
-        function selectAgendaDate(iso) { selectedAgendaDate = iso; renderAgenda(); }
-        function changeAgendaMonth(delta) { agendaCursor = new Date(agendaCursor.getFullYear(), agendaCursor.getMonth() + delta, 1); selectedAgendaDate = toIsoDate(agendaCursor); renderAgenda(); }
-        function goToAgendaToday() { agendaCursor = new Date(); selectedAgendaDate = toIsoDate(agendaCursor); renderAgenda(); }
+        function selectAgendaDate(iso) {
+            selectedAgendaDate = safeIsoDate(iso) || toIsoDate(new Date());
+            agendaCursor = parseIsoDateLocal(selectedAgendaDate);
+            renderAgenda();
+        }
+        function changeAgendaMonth(delta) {
+            const nextMonth = new Date(agendaCursor.getFullYear(), agendaCursor.getMonth() + delta, 1);
+            const maxDay = new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate();
+            const currentDay = parseIsoDateLocal(selectedAgendaDate).getDate();
+            const clampedDay = Math.min(currentDay, maxDay);
+            agendaCursor = nextMonth;
+            selectedAgendaDate = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}-${String(clampedDay).padStart(2, "0")}`;
+            renderAgenda();
+        }
+        function goToAgendaToday() {
+            const todayIso = toIsoDate(new Date());
+            agendaCursor = parseIsoDateLocal(todayIso);
+            selectedAgendaDate = todayIso;
+            renderAgenda();
+        }
 
         function renderAgendaDayDetails() {
-            document.getElementById("agenda-selected-date-label").textContent = formatDatePt(selectedAgendaDate);
-            const regs = appState.registos.filter(r => r.data === selectedAgendaDate);
+            const todayTag = selectedAgendaDate === toIsoDate(new Date()) ? " (Hoje)" : "";
+            document.getElementById("agenda-selected-date-label").textContent = `${formatDatePt(selectedAgendaDate)}${todayTag}`;
+            const regs = appState.registos.filter(r => safeIsoDate(r.data) === selectedAgendaDate);
             if (!regs.length) {
                 document.getElementById("agenda-day-details").innerHTML = "Sem turnos registados neste dia.";
                 return;
@@ -2350,14 +2439,14 @@
 
         /* ESTATÍSTICAS */
         function renderEstatisticas() {
-            const years = Array.from(new Set(appState.registos.map(r => (r.data || "").slice(0, 4)).filter(Boolean))).sort().reverse();
+            const years = Array.from(new Set(appState.registos.map(r => safeIsoDate(r.data).slice(0, 4)).filter(Boolean))).sort().reverse();
             const yearSel = document.getElementById("stats-year-select");
             const prevYear = yearSel.value || years[0] || String(new Date().getFullYear());
             yearSel.innerHTML = (years.length ? years : [String(new Date().getFullYear())]).map(y => `<option value="${y}">${y}</option>`).join("");
             yearSel.value = prevYear;
 
             const clienteFilter = document.getElementById("stats-cliente-select").value;
-            const regs = appState.registos.filter(r => r.data.startsWith(yearSel.value) && (clienteFilter === "todos" || r.cliente === clienteFilter));
+            const regs = appState.registos.filter(r => safeIsoDate(r.data).startsWith(yearSel.value) && (clienteFilter === "todos" || r.cliente === clienteFilter));
 
             const monthsFat = Array(12).fill(0);
             const monthsHoras = Array(12).fill(0);
@@ -2365,7 +2454,8 @@
             let paidSum = 0, unpaidSum = 0;
 
             regs.forEach(r => {
-                const mIdx = Math.max(0, Math.min(11, Number((r.data || "").slice(5, 7)) - 1));
+                const d = safeIsoDate(r.data);
+                const mIdx = Math.max(0, Math.min(11, Number(d.slice(5, 7)) - 1));
                 const m = computeRegistoMetrics(r);
                 monthsFat[mIdx] += m.total;
                 monthsHoras[mIdx] += m.horas;
@@ -2408,14 +2498,15 @@
             const dFim = document.getElementById("exp-data-fim").value;
             return appState.registos
                 .filter(r => {
+                    const rDate = safeIsoDate(r.data);
                     if (cliente !== "todos" && r.cliente !== cliente) return false;
                     if (status === "pago" && !r.pago) return false;
                     if (status === "pendente" && r.pago) return false;
-                    if (dIni && r.data < dIni) return false;
-                    if (dFim && r.data > dFim) return false;
+                    if (dIni && rDate < dIni) return false;
+                    if (dFim && rDate > dFim) return false;
                     return true;
                 })
-                .sort((a, b) => a.data.localeCompare(b.data) || a.inicio.localeCompare(b.inicio));
+                .sort((a, b) => safeIsoDate(a.data).localeCompare(safeIsoDate(b.data)) || String(a.inicio || "").localeCompare(String(b.inicio || "")));
         }
 
         function buildExportRows(list, cols) {
@@ -2548,12 +2639,7 @@
                 try {
                     const parsed = JSON.parse(reader.result);
                     if (!Array.isArray(parsed.registos)) throw new Error("Formato inválido");
-                    appState = {
-                        registos: parsed.registos,
-                        despesas: Array.isArray(parsed.despesas) ? parsed.despesas : [],
-                        settings: { ...structuredClone(DEFAULT_SETTINGS), ...(parsed.settings || {}) },
-                        lastSync: parsed.lastSync || null
-                    };
+                    appState = normalizeLoadedState(parsed);
                     saveState(); applyTitlesAndSettingsToUI(); populateClienteSelects(); renderAll();
                     showToast("Backup importado com sucesso", "success");
                 } catch (err) { showToast("Erro ao importar JSON", "error"); }
@@ -2607,11 +2693,13 @@
                 const res = await fetch(`${url}?action=getAll`, { cache: "no-store" });
                 if (res.ok) {
                     const data = await res.json();
-                    if (Array.isArray(data.registos)) appState.registos = data.registos;
-                    if (Array.isArray(data.despesas)) appState.despesas = data.despesas;
-                    if (data.settings && typeof data.settings === "object") {
-                        appState.settings = { ...appState.settings, ...data.settings, scriptUrl: url };
-                    }
+                    const normalized = normalizeLoadedState({
+                        registos: Array.isArray(data.registos) ? data.registos : appState.registos,
+                        despesas: Array.isArray(data.despesas) ? data.despesas : appState.despesas,
+                        settings: data.settings && typeof data.settings === "object" ? { ...appState.settings, ...data.settings, scriptUrl: url } : appState.settings,
+                        lastSync: new Date().toISOString()
+                    });
+                    appState = normalized;
                 }
                 appState.lastSync = new Date().toISOString();
                 saveState();
@@ -2641,6 +2729,11 @@
 
         (function bootstrap() {
             loadState();
+            const todayIso = toIsoDate(new Date());
+            selectedCalendarDate = todayIso;
+            calendarCursor = parseIsoDateLocal(todayIso);
+            selectedAgendaDate = todayIso;
+            agendaCursor = parseIsoDateLocal(todayIso);
             if (!navigator.onLine) document.getElementById("offline-banner").classList.add("show");
             document.getElementById("login-script-url").value = appState.settings.scriptUrl || "";
             document.getElementById("login-app-title").textContent = appState.settings.appTitle || "Gestão de Horas";
