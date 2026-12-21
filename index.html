@@ -135,11 +135,11 @@
         .login-url-box.open { display: block; }
 
         /* LAYOUT */
-        #app-content { display: none; min-height: 100vh; width: 100%; }
+        #app-content { display: none; height: 100vh; width: 100%; overflow: hidden; }
         .sidebar {
             width: 256px; flex-shrink: 0; background: var(--bg-card); backdrop-filter: var(--glass-blur);
             border-right: 1px solid var(--border-light); padding: 20px 14px; display: flex; flex-direction: column; gap: 8px;
-            position: sticky; top: 0; height: 100vh;
+            position: sticky; top: 0; height: 100vh; overflow-y: auto;
         }
         .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 6px 10px 16px; font-weight: 700; font-size: 1.05rem; }
         .sidebar-brand i { color: var(--primary); font-size: 1.3rem; }
@@ -151,7 +151,7 @@
         .tab-btn.active { background: var(--primary); color: #fff; }
         .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-light); }
 
-        .main-shell { flex: 1; min-width: 0; padding: 22px 26px 48px; max-width: 1440px; margin: 0 auto; width: 100%; }
+        .main-shell { flex: 1; min-width: 0; height: 100vh; overflow-y: auto; padding: 22px 26px 48px; width: 100%; }
 
         /* MOBILE HEADER & NAV */
         .mobile-top-header { display: none; }
@@ -502,8 +502,9 @@
         .mobile-collapse-chevron { display: none; }
 
         @media (max-width: 900px) {
+            #app-content { height: auto; min-height: 100vh; overflow: visible; }
             .sidebar { display: none; }
-            .main-shell { padding: 0 12px calc(88px + var(--safe-bottom)); }
+            .main-shell { height: auto; overflow-y: visible; padding: 0 12px calc(88px + var(--safe-bottom)); }
             .mobile-top-header {
                 display: flex; align-items: center; justify-content: space-between; gap: 8px;
                 position: sticky; top: 0; z-index: 90; padding: calc(10px + var(--safe-top)) 4px 10px;
