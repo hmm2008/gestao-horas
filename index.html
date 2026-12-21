@@ -669,9 +669,9 @@
                             <button type="button" class="icon-action-btn" onclick="changeCalendarMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;">
-                            <button type="button" class="btn btn-sm" onclick="changeSelectedDay(-1)"><i class="fa-solid fa-minus"></i> Dia</button>
+                            <button type="button" class="icon-action-btn" onclick="changeSelectedDay(-1)" title="Dia anterior" aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
                             <button type="button" class="btn btn-sm" onclick="goToTodayCalendar()">Hoje</button>
-                            <button type="button" class="btn btn-sm" onclick="changeSelectedDay(1)">Dia <i class="fa-solid fa-plus"></i></button>
+                            <button type="button" class="icon-action-btn" onclick="changeSelectedDay(1)" title="Dia seguinte" aria-label="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
                     </div>
                     <div class="calendar-carousel" id="calendar-carousel"></div>
