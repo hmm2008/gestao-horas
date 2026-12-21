@@ -357,7 +357,14 @@
         .pago-toggle-wrapper.is-paid .toggle-switch { background: var(--secondary); }
         .pago-toggle-wrapper.is-active-bonus .toggle-switch { background: var(--warning); }
         .pago-toggle-wrapper.is-paid .toggle-switch::after, .pago-toggle-wrapper.is-active-bonus .toggle-switch::after { transform: translateX(18px); }
-
+.manual-night-box {
+            grid-column: span 12;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-card-alt);
+        }
         .surcharge-preview-box {
             display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px;
             border: 1px dashed rgba(255,149,0,0.55); background: rgba(255,149,0,0.08);
@@ -703,7 +710,7 @@
                                 <div class="col-3"><label class="field-label" for="reg-valor-hora">Valor / Hora (€)</label><input type="number" id="reg-valor-hora" step="0.01" min="0" oninput="onRegistoFormChange()" /></div>
                                 <div class="col-3"><label class="field-label">Estado Pagamento</label><div class="pago-toggle-wrapper" id="reg-pago-wrapper" onclick="togglePagoPill()"><input type="checkbox" id="reg-pago" style="display:none;" /><span id="reg-pago-label" style="font-weight:700;font-size:0.86rem;">Por receber</span><span class="toggle-switch"></span></div></div>
                                 <div class="col-3"><label class="field-label">Acréscimo Manual</label><div class="pago-toggle-wrapper" id="reg-bonus-manual-wrapper" onclick="toggleBonusManualPill()"><input type="checkbox" id="reg-bonus-manual" style="display:none;" /><span id="reg-bonus-manual-label" style="font-weight:700;font-size:0.86rem;">Ativar manual</span><span class="toggle-switch"></span></div></div>
-                                <div class="col-3" id="reg-bonus-pct-group" style="display:none;"><label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label><input type="number" id="reg-bonus-manual-pct" step="0.5" min="0" max="500" oninput="onRegistoFormChange()" /></div>
+                                <div class="manual-night-box" id="reg-bonus-controls" style="display:none;">                                     <div class="form-grid">                                         <div class="col-4">                                             <label class="field-label" for="reg-bonus-manual-pct">Acréscimo (%)</label>                                             <input type="number" id="reg-bonus-manual-pct" step="0.5" min="0" max="500" oninput="onRegistoFormChange()" />                                         </div>                                         <div class="col-4">                                             <label class="field-label" for="reg-bonus-night-start">Início Contagem Noturna</label>                                             <input type="time" id="reg-bonus-night-start" onchange="onRegistoFormChange()" />                                         </div>                                         <div class="col-4">                                             <label class="field-label" for="reg-bonus-night-end">Fim Contagem Noturna</label>                                             <input type="time" id="reg-bonus-night-end" onchange="onRegistoFormChange()" />                                         </div>                                     </div>                                     <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">                                         Define o acréscimo deste registo e atualiza a janela noturna padrão do cliente ao guardar.                                     </div>                                 </div>
                                 <div class="col-12"><label class="field-label" for="reg-notas">Notas</label><input type="text" id="reg-notas" placeholder="Observações do turno..." oninput="evaluateFormDirty()" /></div>
                             </div>
                             <div class="shift-presets-row">
