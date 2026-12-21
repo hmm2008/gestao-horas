@@ -241,22 +241,31 @@
         .sync-btn.is-synced { border-color: rgba(52,199,89,0.45); color: var(--secondary); }
 
         /* KPIs & GRADIENTES SUAVES */
+       /* KPIs & GRADIENTES SUAVES */
         .stats-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
         .stat-card {
             background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px;
-            padding: 14px 16px; box-shadow: var(--shadow-card); min-width: 0;
+            padding: 18px 20px; box-shadow: var(--shadow-card); min-width: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
         }
         .stat-card.is-paid-kpi { border-color: rgba(52, 199, 89, 0.34); box-shadow: var(--shadow-card), var(--shadow-paid-soft); }
         .stat-card.is-pending-kpi { border-color: rgba(255, 149, 0, 0.34); box-shadow: var(--shadow-card), var(--shadow-pending-soft); }
-        .stat-label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-        .stat-value { font-size: 1.22rem; font-weight: 800; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+        .stat-label {
+            font-size: 0.74rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .stat-value {
+            font-size: 1.28rem; font-weight: 800; margin-top: 6px; max-width: 100%;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums; text-align: center;
+        }
 
         .stats-grid.kpi-gradiente-suave .stat-card {
             position: relative; overflow: hidden; backdrop-filter: var(--glass-blur);
             transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
         }
         .stats-grid.kpi-gradiente-suave .stat-card:hover { transform: translateY(-2px); }
-        .stats-grid.kpi-gradiente-suave .stat-label { display: flex; align-items: center; gap: 6px; }
+        .stats-grid.kpi-gradiente-suave .stat-label { display: flex; align-items: center; justify-content: center; gap: 6px; }
         .stats-grid.kpi-gradiente-suave .stat-label i { color: var(--kpi-color); font-size: 0.85rem; }
         .stats-grid.kpi-gradiente-suave .stat-value { color: var(--kpi-color); }
         .stats-grid .kpi-dias { --kpi-color: #5856D6; --kpi-glow: rgba(88, 86, 214, 0.22); --kpi-border: rgba(88, 86, 214, 0.36); }
