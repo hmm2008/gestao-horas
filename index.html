@@ -3249,15 +3249,19 @@
                 }
                 startY += 2;
             }
-            const head = ['Data', 'Cliente', 'Horário'];
-            if (report.incHoras) head.push('Horas');
-            if (report.incValores) { head.push('Valor/h'); head.push('Acréscimo'); head.push('Total'); }
+            const head = ['Data', 'Cliente'];
+            if (report.incEntrada) head.push('Hora de Entrada');
+            if (report.incSaida) head.push('Hora de Saída');
+            if (report.incHoras) head.push('Total de Horas');
+            if (report.incValores) head.push('Total');
             if (report.incEstado) head.push('Estado');
             if (report.incNotas) head.push('Notas');
             const body = report.computedRows.map(({ r, bd, isPaid }) => {
-                const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
+                const row = [r.data || '-', r.cliente || '-'];
+                if (report.incEntrada) row.push(r.inicio || '-');
+                if (report.incSaida) row.push(r.fim || '-');
                 if (report.incHoras) row.push(formatHoursLabel(bd.hours));
-                if (report.incValores) { row.push(formatCurrency(bd.rate)); row.push(bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '0,00 €'); row.push(formatCurrency(bd.totalAmount)); }
+                if (report.incValores) row.push(formatCurrency(bd.totalAmount));
                 if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
                 if (report.incNotas) row.push(`${bd.tags.length ? `[${bd.tags.join(', ')}] ` : ''}${r.notas || ''}`.trim());
                 return row;
@@ -3365,15 +3369,19 @@
                     const filename = `relatorio-horas-${suffix}${colSuffix}.pdf`;
                     let doc = null;
                     try { doc = buildPdfDocument(report); } catch (pdfErr) { console.error('[PDF]', pdfErr); doc = null; }
-                    const head = ['Data', 'Cliente', 'Horário'];
-                    if (report.incHoras) head.push('Horas');
-                    if (report.incValores) { head.push('Valor/h'); head.push('Acréscimo'); head.push('Total'); }
+                    const head = ['Data', 'Cliente'];
+                    if (report.incEntrada) head.push('Hora de Entrada');
+                    if (report.incSaida) head.push('Hora de Saída');
+                    if (report.incHoras) head.push('Total de Horas');
+                    if (report.incValores) head.push('Total');
                     if (report.incEstado) head.push('Estado');
                     if (report.incNotas) head.push('Notas');
                     const rows = report.computedRows.map(({ r, bd, isPaid }) => {
-                        const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
+                        const row = [r.data || '-', r.cliente || '-'];
+                        if (report.incEntrada) row.push(r.inicio || '-');
+                        if (report.incSaida) row.push(r.fim || '-');
                         if (report.incHoras) row.push(formatHoursLabel(bd.hours));
-                        if (report.incValores) { row.push(formatCurrency(bd.rate)); row.push(bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '0,00 €'); row.push(formatCurrency(bd.totalAmount)); }
+                        if (report.incValores) row.push(formatCurrency(bd.totalAmount));
                         if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
                         if (report.incNotas) row.push(`${bd.tags.length ? `[${bd.tags.join(', ')}] ` : ''}${r.notas || ''}`.trim());
                         return row;
@@ -3406,27 +3414,30 @@
                 } else {
                     const filename = `registos-horas-${suffix}${colSuffix}.csv`;
                     const csvContent = buildCsvContent(report);
-                    const head = ['Data', 'Cliente', 'Horário'];
-                    if (report.incHoras) head.push('Horas');
-                    if (report.incValores) { head.push('Valor/h', 'Base', 'Acréscimo', 'Total'); }
-                    head.push('Regras');
+                    const head = ['Data', 'Cliente'];
+                    if (report.incEntrada) head.push('Hora de Entrada');
+                    if (report.incSaida) head.push('Hora de Saída');
+                    if (report.incHoras) head.push('Total de Horas');
+                    if (report.incValores) head.push('Total');
                     if (report.incEstado) head.push('Estado');
                     if (report.incNotas) head.push('Notas');
 
                     const rows = report.computedRows.map(({ r, bd, isPaid }) => {
-                        const row = [r.data || '-', r.cliente || '-', `${r.inicio || ''}–${r.fim || ''}`];
+                        const row = [r.data || '-', r.cliente || '-'];
+                        if (report.incEntrada) row.push(r.inicio || '-');
+                        if (report.incSaida) row.push(r.fim || '-');
                         if (report.incHoras) row.push(formatHoursLabel(bd.hours));
-                        if (report.incValores) row.push(formatCurrency(bd.rate), formatCurrency(bd.baseAmount), formatCurrency(bd.extraAmount), formatCurrency(bd.totalAmount));
-                        row.push(bd.tags.join(' | '));
+                        if (report.incValores) row.push(formatCurrency(bd.totalAmount));
                         if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
                         if (report.incNotas) row.push(r.notas || '');
                         return row;
                     });
 
-                    const totalRow = ['TOTAL', '', ''];
+                    const totalRow = ['TOTAL', ''];
+                    if (report.incEntrada) totalRow.push('');
+                    if (report.incSaida) totalRow.push('');
                     if (report.incHoras) totalRow.push(formatHoursLabel(report.totalHours));
-                    if (report.incValores) totalRow.push('', formatCurrency(report.totalBase), formatCurrency(report.totalExtra), formatCurrency(report.totalGeral));
-                    totalRow.push('');
+                    if (report.incValores) totalRow.push(formatCurrency(report.totalGeral));
                     if (report.incEstado) totalRow.push('');
                     if (report.incNotas) totalRow.push('');
 
