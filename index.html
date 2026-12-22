@@ -574,9 +574,9 @@
         .export-format-desc { margin: 3px 0 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; }
         .export-format-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        .export-builder-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
-        .export-filter-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-        .export-chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+        .export-builder-grid { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+        .export-filter-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 780px; margin: 0 auto; }
+        .export-chips-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
         .export-chip {
             position: relative; display: inline-flex; align-items: center; gap: 7px;
             padding: 8px 13px; border-radius: 999px; border: 1px solid var(--border-light);
@@ -1078,7 +1078,7 @@
                     </div>
 
                     <div class="export-builder-grid">
-                        <div style="display:flex;flex-direction:column;gap:14px;">
+                        <div style="display:flex;flex-direction:column;gap:14px;align-items:center;width:100%;">
                             <div class="export-filter-pills">
                                 <div><label class="field-label" for="pdf-filter-cliente">Cliente</label><select id="pdf-filter-cliente" onchange="updatePdfFilterPreview()"><option value="todos">Todos os clientes</option></select></div>
                                 <div><label class="field-label" for="pdf-filter-mes">Mês</label><select id="pdf-filter-mes" onchange="updatePdfFilterPreview()"><option value="todos">Todos os meses</option></select></div>
@@ -1086,7 +1086,7 @@
                             </div>
 
                             <div>
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                                <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
                                     <label class="field-label" style="margin-bottom:0;">Secções e Colunas Incluídas</label>
                                     <select id="pdf-orientacao" onchange="updateExportLivePreview()" style="width:auto;padding:6px 10px;font-size:0.8rem;border-radius:9px;">
                                         <option value="portrait">Orientação: Vertical</option>
