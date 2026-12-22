@@ -1036,6 +1036,51 @@
                     </div>
                 </div>
 
+                <!-- CARTÃO: CLIENTES, TARIFAS E JANELAS NOTURNAS -->
+                <div class="card" id="clientes-settings-card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-building" style="color:var(--primary);"></i> Clientes, Tarifas e Janelas Noturnas</h2>
+                    </div>
+                    <form id="cliente-cfg-form" onsubmit="handleSaveClienteConfig(event)" style="margin-bottom:14px;">
+                        <input type="hidden" id="cfg-cli-orig-name" />
+                        <div class="form-grid">
+                            <div class="col-4">
+                                <label class="field-label" for="cfg-cli-nome">Cliente / Local</label>
+                                <input type="text" id="cfg-cli-nome" required placeholder="Ex.: CUF Coimbra" />
+                            </div>
+                            <div class="col-2">
+                                <label class="field-label" for="cfg-cli-rate">Valor / Hora (€)</label>
+                                <input type="number" id="cfg-cli-rate" step="0.01" min="0" placeholder="0,00" />
+                            </div>
+                            <div class="col-3">
+                                <label class="field-label" for="cfg-cli-night-start">Início Noturno</label>
+                                <input type="time" id="cfg-cli-night-start" />
+                            </div>
+                            <div class="col-3">
+                                <label class="field-label" for="cfg-cli-night-end">Fim Noturno</label>
+                                <input type="time" id="cfg-cli-night-end" />
+                            </div>
+                        </div>
+                        <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;">
+                            <button type="button" class="btn" id="btn-cancel-edit-cli-cfg" style="display:none;" onclick="cancelEditClienteConfig()">Cancelar</button>
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> <span id="btn-save-cli-cfg-text">Guardar Cliente</span></button>
+                        </div>
+                    </form>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Valor / Hora</th>
+                                    <th>Janela Noturna</th>
+                                    <th style="text-align:right;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientes-cfg-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="card" style="margin-bottom:0;">
                     <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-bolt" style="color:var(--warning);"></i> Regras de Acréscimos Automáticos</h2></div>
                     <div class="settings-grid">
@@ -2850,8 +2895,114 @@
             document.getElementById('cfg-bonus-noturno-ativo').checked = s.bonuses.noturno.enabled; document.getElementById('cfg-bonus-noturno-pct').value = s.bonuses.noturno.pct; document.getElementById('cfg-bonus-noturno-inicio').value = s.bonuses.noturno.start; document.getElementById('cfg-bonus-noturno-fim').value = s.bonuses.noturno.end;
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
             document.getElementById('cfg-bonus-feriado-ativo').checked = s.bonuses.feriado.enabled; document.getElementById('cfg-bonus-feriado-pct').value = s.bonuses.feriado.pct; document.getElementById('cfg-feriados-extra').value = s.bonuses.feriado.extraDates;
+            renderClientesConfigTable();
         }
         function saveGeneralSettings() { const pin = document.getElementById('cfg-pin').value.trim(); if (!/^\d{4}$/.test(pin)) return showToast('O PIN deve ter 4 dígitos', 'warning'); appData.settings = normalizeSettings({ ...appData.settings, appName: document.getElementById('cfg-app-name').value.trim() || 'Gestão de Horas', defaultRate: Number(document.getElementById('cfg-default-rate').value) || 0, monthlyGoal: Number(document.getElementById('cfg-monthly-goal').value) || 160, pageSize: Number(document.getElementById('cfg-page-size').value) || 10, themeMode: document.getElementById('cfg-theme-mode').value, temaVisual: document.getElementById('cfg-tema-visual').value, pin, scriptUrl: document.getElementById('cfg-script-url').value.trim() }); saveToLocalStorage(); applyTheme(); renderRegistos(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Configurações guardadas', 'success'); }
+        function renderClientesConfigTable() {
+            const tbody = document.getElementById('clientes-cfg-tbody');
+            if (!tbody) return;
+            const rates = (appData.settings && appData.settings.clienteRates && typeof appData.settings.clienteRates === 'object') ? appData.settings.clienteRates : {};
+            const windows = (appData.settings && appData.settings.clienteNightWindows && typeof appData.settings.clienteNightWindows === 'object') ? appData.settings.clienteNightWindows : {};
+            const names = Array.from(new Set([...Object.keys(rates), ...Object.keys(windows)])).filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt'));
+            if (!names.length) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">Sem clientes guardados.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = names.map((name) => {
+                const rateVal = rates[name] !== undefined && rates[name] !== '' ? formatCurrency(Number(rates[name]) || 0) : '—';
+                const nw = windows[name];
+                const winVal = (nw && (nw.start || nw.end)) ? `${escapeHTML(nw.start || '--:--')}–${escapeHTML(nw.end || '--:--')}` : '—';
+                const safeNameAttr = escapeHTML(name);
+                return `<tr>
+                    <td><strong>${safeNameAttr}</strong></td>
+                    <td>${escapeHTML(rateVal)}</td>
+                    <td>${winVal}</td>
+                    <td style="text-align:right;">
+                        <div class="action-btns" style="justify-content:flex-end;">
+                            <button type="button" class="icon-action-btn" data-cli-name="${safeNameAttr}" onclick="editClienteConfig(this.dataset.cliName)" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="icon-action-btn delete-btn" data-cli-name="${safeNameAttr}" onclick="deleteClienteConfig(this.dataset.cliName)" title="Apagar"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function editClienteConfig(name) {
+            if (!name) return;
+            const rates = appData.settings.clienteRates || {};
+            const windows = appData.settings.clienteNightWindows || {};
+            const nw = windows[name] || {};
+            document.getElementById('cfg-cli-orig-name').value = name;
+            document.getElementById('cfg-cli-nome').value = name;
+            document.getElementById('cfg-cli-rate').value = rates[name] !== undefined ? rates[name] : '';
+            document.getElementById('cfg-cli-night-start').value = nw.start || '';
+            document.getElementById('cfg-cli-night-end').value = nw.end || '';
+            const cancelBtn = document.getElementById('btn-cancel-edit-cli-cfg');
+            const saveTxt = document.getElementById('btn-save-cli-cfg-text');
+            if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+            if (saveTxt) saveTxt.textContent = 'Atualizar Cliente';
+            document.getElementById('cliente-cfg-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function cancelEditClienteConfig() {
+            const origEl = document.getElementById('cfg-cli-orig-name');
+            if (origEl) origEl.value = '';
+            document.getElementById('cfg-cli-nome').value = '';
+            document.getElementById('cfg-cli-rate').value = '';
+            document.getElementById('cfg-cli-night-start').value = '';
+            document.getElementById('cfg-cli-night-end').value = '';
+            const cancelBtn = document.getElementById('btn-cancel-edit-cli-cfg');
+            const saveTxt = document.getElementById('btn-save-cli-cfg-text');
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (saveTxt) saveTxt.textContent = 'Guardar Cliente';
+        }
+
+        function handleSaveClienteConfig(e) {
+            e.preventDefault();
+            const origName = (document.getElementById('cfg-cli-orig-name')?.value || '').trim();
+            const name = (document.getElementById('cfg-cli-nome')?.value || '').trim();
+            const rateRaw = document.getElementById('cfg-cli-rate')?.value;
+            const nightStart = (document.getElementById('cfg-cli-night-start')?.value || '').trim();
+            const nightEnd = (document.getElementById('cfg-cli-night-end')?.value || '').trim();
+            if (!name) return showToast('Indique o nome do cliente', 'warning');
+            if (!appData.settings.clienteRates || typeof appData.settings.clienteRates !== 'object') appData.settings.clienteRates = {};
+            if (!appData.settings.clienteNightWindows || typeof appData.settings.clienteNightWindows !== 'object') appData.settings.clienteNightWindows = {};
+            if (origName && origName !== name) {
+                delete appData.settings.clienteRates[origName];
+                delete appData.settings.clienteNightWindows[origName];
+            }
+            if (rateRaw !== '' && rateRaw !== undefined) {
+                appData.settings.clienteRates[name] = Number(rateRaw) || 0;
+            } else {
+                delete appData.settings.clienteRates[name];
+            }
+            if (nightStart || nightEnd) {
+                appData.settings.clienteNightWindows[name] = { start: nightStart, end: nightEnd };
+            } else {
+                delete appData.settings.clienteNightWindows[name];
+            }
+            cancelEditClienteConfig();
+            saveToLocalStorage();
+            renderClientesConfigTable();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast(origName ? 'Cliente atualizado' : 'Cliente guardado', 'success');
+        }
+
+        function deleteClienteConfig(name) {
+            if (!name) return;
+            showCustomConfirm('Apagar cliente', `Remover a tarifa e janela noturna guardadas para "${name}"?`, () => {
+                if (appData.settings.clienteRates) delete appData.settings.clienteRates[name];
+                if (appData.settings.clienteNightWindows) delete appData.settings.clienteNightWindows[name];
+                if ((document.getElementById('cfg-cli-orig-name')?.value || '') === name) cancelEditClienteConfig();
+                saveToLocalStorage();
+                renderClientesConfigTable();
+                enqueueSync('saveSettings', appData.settings);
+                scheduleImmediateSync();
+                showToast('Cliente removido', 'success');
+            }, 'Apagar', true);
+        }
+
         function saveSurchargeSettings() { appData.settings.bonuses = normalizeBonuses({ noturno: { enabled: document.getElementById('cfg-bonus-noturno-ativo').checked, pct: Number(document.getElementById('cfg-bonus-noturno-pct').value) || 0, start: document.getElementById('cfg-bonus-noturno-inicio').value || '20:00', end: document.getElementById('cfg-bonus-noturno-fim').value || '07:00' }, fds: { enabled: document.getElementById('cfg-bonus-fds-ativo').checked, pct: Number(document.getElementById('cfg-bonus-fds-pct').value) || 0, daysMode: document.getElementById('cfg-bonus-fds-dias').value }, feriado: { enabled: document.getElementById('cfg-bonus-feriado-ativo').checked, pct: Number(document.getElementById('cfg-bonus-feriado-pct').value) || 0, extraDates: document.getElementById('cfg-feriados-extra').value.trim() } }); saveToLocalStorage(); renderCalendarCarousel(); renderRegistos(); onRegistoFormChange(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); showToast('Acréscimos guardados', 'success'); }
 
         function getSyncEntityKey(action, payload) {
