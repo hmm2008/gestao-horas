@@ -277,7 +277,8 @@
 
         /* MOBILE HEADER & NAV */
         .mobile-top-header { display: none; }
-        .mobile-bottom-nav { display: none; }
+        .v8-home-sync-badge { display: none !important; }
+            .mobile-bottom-nav { display: none; }
         .mobile-fab { display: none; }
         .offline-banner {
             display: none; background: #FF9500; color: #1C1C1E; font-size: 0.8rem; font-weight: 700;
@@ -823,6 +824,11 @@
                     </div>
                     <div class="progress-track" style="margin-bottom:6px;"><div class="progress-fill-paid" id="prog-bar-paid" style="width:0%;"></div><div class="progress-fill-unpaid" id="prog-bar-unpaid" style="width:0%;"></div></div>
                     <div class="progress-track" style="height:6px;"><div class="progress-fill-paid" id="prog-bar-meta" style="width:0%;background:var(--primary);"></div></div>
+                </div>
+
+                <div id="v8-home-sync-badge" class="v8-home-sync-badge" style="font-size:0.78rem;color:var(--text-muted);margin:0 0 12px;display:flex;align-items:center;gap:6px;">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span id="v8-home-sync-text">Sem sincronização recente</span>
                 </div>
 
                 <div class="calendar-strip-card">
@@ -3754,7 +3760,7 @@
         function initAppAfterAuth() {
             applyTheme(); refreshClientesUI(); resetRegistoForm(selectedCalendarDate);
             setMobileRegistoFormExpanded(window.innerWidth <= 900 ? Boolean(appData?.settings?.layout?.mobileFormExpanded) : (appData?.settings?.layout?.desktopFormExpanded !== false));
-            renderQuickViewsBar(); renderExportPresetsBar(); renderCalendarCarousel(); renderRegistos(); updateFinancas(); populateExportFilters(); populateSettingsForm(); updateSyncUI();
+            renderQuickViewsBar(); renderExportPresetsBar(); renderCalendarCarousel(); renderRegistos(); updateFinancas(); populateExportFilters(); populateSettingsForm(); updateSyncUI(); if (typeof v8UpdateLastSyncUI === 'function') v8UpdateLastSyncUI();
             const startTab = appData?.settings?.layout?.defaultTab || 'registos';
             if (startTab !== 'registos') switchTab(startTab);
             if (navigator.onLine && appData.settings.scriptUrl) syncData(false);
@@ -3905,11 +3911,16 @@ function toggleThemeMode() {
     window.v8UpdateLastSyncUI = function() {
         try {
             const raw = (window.appData && window.appData.lastSync) ? window.appData.lastSync : null;
-            const label = raw ? ('Sincronizado: ' + new Date(raw).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'Sem sincronização recente';
+            const formatted = raw
+                ? new Date(raw).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                : null;
+            const label = formatted ? ('Sincronizado: ' + formatted) : 'Sem sincronização recente';
             const el1 = document.getElementById('v8-last-sync-badge');
             const el2 = document.getElementById('v8-cfg-sync-info');
+            const el3 = document.getElementById('v8-home-sync-text');
             if (el1) el1.textContent = label;
             if (el2) el2.textContent = label;
+            if (el3) el3.textContent = formatted ? ('Última sincronização: ' + formatted) : 'Última sincronização: nunca';
         } catch(e) {}
     };
 
