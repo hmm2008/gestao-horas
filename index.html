@@ -732,6 +732,7 @@
             <button type="button" class="tab-btn" data-tab="exportar" onclick="switchTab('exportar')"><i class="fa-solid fa-file-export"></i><span>Exportar</span></button>
             <button type="button" class="tab-btn" data-tab="configuracoes" onclick="switchTab('configuracoes')"><i class="fa-solid fa-sliders"></i><span>Configurações</span></button>
             <div class="sidebar-footer">
+                <button type="button" class="btn btn-sm" id="btn-theme-desktop" onclick="toggleThemeMode()" title="Alternar modo claro/escuro"><i class="fa-solid fa-moon" id="theme-icon-desktop"></i><span id="theme-label-desktop">Modo escuro</span></button>
                 <button type="button" class="btn btn-sm" id="btn-privacy-desktop" onclick="togglePrivacyMode()" title="Ocultar/mostrar valores monetários"><i class="fa-solid fa-eye-slash" id="privacy-icon-desktop"></i><span id="privacy-label-desktop">Modo discreto</span></button>
                 <button type="button" class="btn btn-sm sync-btn" id="btn-sync-desktop" onclick="syncData(true)"><i class="fa-solid fa-rotate"></i><span id="sync-status-text">Sincronizar</span></button>
                 <button type="button" class="btn btn-sm" onclick="logout()"><i class="fa-solid fa-lock"></i><span>Bloquear</span></button>
@@ -746,6 +747,7 @@
                 <div class="mobile-header-left"><h1 class="mobile-header-title" id="mobile-header-title">Registos</h1></div>
                 <div class="mobile-header-actions">
                     <button type="button" class="mobile-sync-pill" id="mobile-sync-pill" onclick="syncData(true)"><i class="fa-solid fa-rotate"></i><span id="mobile-sync-label">Sincronizar</span></button>
+                    <button type="button" class="mobile-icon-btn" id="btn-theme-mobile" onclick="toggleThemeMode()" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro"><i class="fa-solid fa-moon" id="theme-icon-mobile"></i></button>
                     <button type="button" class="mobile-icon-btn" id="btn-privacy-mobile" onclick="togglePrivacyMode()" title="Modo discreto"><i class="fa-solid fa-eye-slash" id="privacy-icon-mobile"></i></button>
                     <button type="button" class="mobile-icon-btn" onclick="logout()" title="Bloquear"><i class="fa-solid fa-lock"></i></button>
                 </div>
@@ -1979,6 +1981,7 @@
             const mode = appData.settings.themeMode || 'auto';
             const isDark = mode === 'dark' || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            syncThemeToggleIcons(isDark);
             document.body.classList.remove('tema-macos', 'tema-minimal', 'tema-rustico', 'tema-vibrante');
             document.body.classList.add(appData.settings.temaVisual || 'tema-macos');
             applyLayoutAttributes(appData.settings.layout);
@@ -3830,6 +3833,27 @@
         setup();
     }
 })();
+</script>
+
+<script>
+function syncThemeToggleIcons(isDark) {
+    var ic = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    var dIcon = document.getElementById('theme-icon-desktop');
+    var mIcon = document.getElementById('theme-icon-mobile');
+    var dLbl = document.getElementById('theme-label-desktop');
+    if (dIcon) dIcon.className = ic;
+    if (mIcon) mIcon.className = ic;
+    if (dLbl) dLbl.textContent = isDark ? 'Modo claro' : 'Modo escuro';
+}
+function toggleThemeMode() {
+    var isCurrentlyDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var nextMode = isCurrentlyDark ? 'light' : 'dark';
+    appData.settings.themeMode = nextMode;
+    saveToLocalStorage();
+    var sel = document.getElementById('cfg-theme-mode');
+    if (sel) sel.value = nextMode;
+    applyTheme();
+}
 </script>
 </body>
 </html>
