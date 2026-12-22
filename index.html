@@ -3287,50 +3287,31 @@
 
         function buildCsvContent(report) {
             const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-            const headers = ['ID', 'Data', 'Cliente'];
+            const headers = ['Data', 'Cliente'];
             if (report.incEntrada) headers.push('Hora de Entrada');
             if (report.incSaida) headers.push('Hora de Saída');
-            if (report.incHoras) headers.push('Total de Horas', 'HorasNoturnas');
-            if (report.incValores) headers.push('ValorHora', 'Base', 'AcréscimoNoturno', 'Acréscimo', 'Total');
-            headers.push('RegrasAcréscimo');
+            if (report.incHoras) headers.push('Total de Horas');
+            if (report.incValores) headers.push('Total');
             if (report.incEstado) headers.push('Estado');
             if (report.incNotas) headers.push('Notas');
 
             const lines = [headers.map(escapeCsv).join(';')];
             report.computedRows.forEach(({ r, bd, isPaid }) => {
-                const row = [r.id, r.data, r.cliente];
+                const row = [r.data || '', r.cliente || ''];
                 if (report.incEntrada) row.push(r.inicio || '');
                 if (report.incSaida) row.push(r.fim || '');
-                if (report.incHoras) row.push(formatHoursLabel(bd.hours), formatHoursLabel(bd.nightHours || 0));
-                if (report.incValores) {
-                    row.push(
-                        bd.rate.toFixed(2).replace('.', ','),
-                        bd.baseAmount.toFixed(2).replace('.', ','),
-                        (bd.nightExtra || 0).toFixed(2).replace('.', ','),
-                        bd.extraAmount.toFixed(2).replace('.', ','),
-                        bd.totalAmount.toFixed(2).replace('.', ',')
-                    );
-                }
-                row.push(bd.tags.join(' | '));
+                if (report.incHoras) row.push(formatHoursLabel(bd.hours));
+                if (report.incValores) row.push(bd.totalAmount.toFixed(2).replace('.', ','));
                 if (report.incEstado) row.push(isPaid ? 'Recebido' : 'Por receber');
                 if (report.incNotas) row.push(r.notas || '');
                 lines.push(row.map(escapeCsv).join(';'));
             });
 
-            const totalRow = ['', 'TOTAL', ''];
+            const totalRow = ['TOTAL', ''];
             if (report.incEntrada) totalRow.push('');
             if (report.incSaida) totalRow.push('');
-            if (report.incHoras) totalRow.push(formatHoursLabel(report.totalHours), formatHoursLabel(report.totalNightHours));
-            if (report.incValores) {
-                totalRow.push(
-                    '',
-                    report.totalBase.toFixed(2).replace('.', ','),
-                    report.totalNightExtra.toFixed(2).replace('.', ','),
-                    report.totalExtra.toFixed(2).replace('.', ','),
-                    report.totalGeral.toFixed(2).replace('.', ',')
-                );
-            }
-            totalRow.push('');
+            if (report.incHoras) totalRow.push(formatHoursLabel(report.totalHours));
+            if (report.incValores) totalRow.push(report.totalGeral.toFixed(2).replace('.', ','));
             if (report.incEstado) totalRow.push('');
             if (report.incNotas) totalRow.push('');
             lines.push(totalRow.map(escapeCsv).join(';'));
