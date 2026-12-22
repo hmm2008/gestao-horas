@@ -685,7 +685,8 @@
 <body class="tema-macos">
     <!-- LOGIN -->
     <div id="login-screen">
-        <div class="login-card">
+        <div class="login-card" style="position:relative;">
+            <button type="button" class="btn btn-sm" id="login-theme-toggle" onclick="if(typeof toggleTheme==='function')toggleTheme();" title="Alternar tema claro/escuro" style="position:absolute;top:14px;right:14px;border-radius:999px;padding:6px 10px;"><i class="fa-solid fa-circle-half-stroke"></i></button>
             <div class="login-icon"><i class="fa-solid fa-clock"></i></div>
             <h1 id="login-app-title" style="margin:0;font-size:1.35rem;">Gestão de Horas</h1>
             <p style="margin:6px 0 0;color:var(--text-muted);font-size:0.86rem;">Introduza o PIN de 4 dígitos</p>
@@ -735,6 +736,7 @@
                 <button type="button" class="btn btn-sm" id="btn-theme-desktop" onclick="toggleThemeMode()" title="Alternar modo claro/escuro"><i class="fa-solid fa-moon" id="theme-icon-desktop"></i><span id="theme-label-desktop">Modo escuro</span></button>
                 <button type="button" class="btn btn-sm" id="btn-privacy-desktop" onclick="togglePrivacyMode()" title="Ocultar/mostrar valores monetários"><i class="fa-solid fa-eye-slash" id="privacy-icon-desktop"></i><span id="privacy-label-desktop">Modo discreto</span></button>
                 <button type="button" class="btn btn-sm sync-btn" id="btn-sync-desktop" onclick="syncData(true)"><i class="fa-solid fa-rotate"></i><span id="sync-status-text">Sincronizar</span></button>
+                <div id="v8-last-sync-badge" style="font-size:0.72rem;color:var(--text-muted);text-align:center;margin-top:4px;padding:0 6px;"></div>
                 <button type="button" class="btn btn-sm" onclick="logout()"><i class="fa-solid fa-lock"></i><span>Bloquear</span></button>
             </div>
         </aside>
@@ -1097,7 +1099,7 @@
                         <div><label class="field-label" for="cfg-pin">PIN (4 dígitos)</label><input type="password" id="cfg-pin" maxlength="4" inputmode="numeric" /></div>
                         <div><label class="field-label" for="cfg-script-url">URL Google Apps Script</label><input type="url" id="cfg-script-url" /></div>
                     </div>
-                    <div style="margin-top:16px;text-align:right;"><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
+                    <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center;"><span id="v8-cfg-sync-info" style="font-size:0.8rem;color:var(--text-muted);margin-right:auto;"></span><button type="button" class="btn" onclick="v8TestScriptConnection()"><i class="fa-solid fa-plug-circle-check"></i> Testar ligação</button><button type="button" class="btn btn-primary" onclick="saveGeneralSettings()"><i class="fa-solid fa-floppy-disk"></i> Guardar Configurações</button></div>
                 </div>
 
                 <!-- CARTÃO: LAYOUT E INTERFACE -->
@@ -3855,5 +3857,243 @@ function toggleThemeMode() {
     applyTheme();
 }
 </script>
+
+<style id="v8-enhancements-css">
+    .v8-overlap-row { background: rgba(239, 68, 68, 0.08) !important; box-shadow: inset 3px 0 0 #ef4444; }
+    .v8-overlap-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 600; color: #b91c1c; background: rgba(239,68,68,0.12); padding: 2px 6px; border-radius: 999px; margin-left: 6px; }
+    [data-theme="dark"] .v8-overlap-badge { color: #fca5a5; background: rgba(239,68,68,0.22); }
+    .v8-calc-btn { border: none; background: transparent; color: var(--text-muted); cursor: pointer; padding: 2px 5px; border-radius: 6px; font-size: 0.8rem; transition: color .15s, background .15s; }
+    .v8-calc-btn:hover { color: var(--primary, #2563eb); background: rgba(37,99,235,0.1); }
+    .v8-quickbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; padding: 8px 12px; border-radius: 10px; background: var(--card-bg, rgba(148,163,184,0.08)); border: 1px solid var(--border, rgba(148,163,184,0.2)); font-size: 0.82rem; }
+    .v8-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .v8-modal { background: var(--card-bg, #fff); color: var(--text, #0f172a); border: 1px solid var(--border, #e2e8f0); border-radius: 14px; max-width: 560px; width: 100%; max-height: 85vh; overflow: auto; padding: 18px 20px; box-shadow: 0 20px 45px rgba(15,23,42,0.25); }
+    .v8-modal h3 { margin: 0 0 12px; font-size: 1.05rem; display: flex; align-items: center; justify-content: space-between; }
+    .v8-backup-banner { position: fixed; bottom: 16px; right: 16px; z-index: 9000; background: #1e293b; color: #f8fafc; padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .v8-backup-banner button { background: #3b82f6; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
+    .v8-backup-banner .v8-close { background: transparent; color: #cbd5e1; padding: 2px 6px; }
+</style>
+<script id="v8-enhancements-js">
+(function(){
+    const V8_KEYS = { sort: 'gh_v8_sort', group: 'gh_v8_group', lastBackup: 'gh_v8_last_backup', manualPct: 'gh_v8_manual_pct_by_client' };
+
+    function v8Toast(msg, type) {
+        if (typeof showToast === 'function') return showToast(msg, type || 'info');
+        alert(msg);
+    }
+
+    function v8FmtEur(v) {
+        return (Number(v) || 0).toLocaleString('pt-PT', { style: 'currency', currency: 'EUR' });
+    }
+
+    // 1. Update last sync badge
+    window.v8UpdateLastSyncUI = function() {
+        try {
+            const raw = (window.appData && window.appData.lastSync) ? window.appData.lastSync : null;
+            const label = raw ? ('Sincronizado: ' + new Date(raw).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'Sem sincronização recente';
+            const el1 = document.getElementById('v8-last-sync-badge');
+            const el2 = document.getElementById('v8-cfg-sync-info');
+            if (el1) el1.textContent = label;
+            if (el2) el2.textContent = label;
+        } catch(e) {}
+    };
+
+    // 2. Test Google Apps Script connection
+    window.v8TestScriptConnection = async function() {
+        const input = document.getElementById('cfg-script-url');
+        const url = input ? input.value.trim() : '';
+        if (!url) return v8Toast('Introduz primeiro o URL do Google Apps Script.', 'warning');
+        v8Toast('A testar ligação...', 'info');
+        try {
+            const res = await fetch(url, { method: 'GET', mode: 'cors' });
+            if (res.ok) v8Toast('Ligação ao Google Apps Script OK!', 'success');
+            else v8Toast('Servidor respondeu com estado ' + res.status, 'warning');
+        } catch (err) {
+            v8Toast('Não foi possível validar (CORS/rede). Verifica se a Web App está pública.', 'error');
+        }
+    };
+
+    // 3. Bulk actions
+    function v8GetSelectedIds() {
+        if (window.selectedRegistoIds instanceof Set) return Array.from(window.selectedRegistoIds);
+        return Array.from(document.querySelectorAll('.reg-select-checkbox:checked, input[data-reg-id]:checked')).map(i => i.value || i.dataset.regId);
+    }
+
+    window.v8BulkMarkUnpaid = function() {
+        const ids = v8GetSelectedIds();
+        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
+        if (!confirm('Marcar ' + ids.length + ' registo(s) como "Por receber"?')) return;
+        let changed = 0;
+        window.appData.registos.forEach(r => {
+            if (ids.includes(String(r.id))) { r.pago = false; r.status = 'Por receber'; changed++; }
+        });
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
+        v8Toast(changed + ' registo(s) marcados como Por receber.', 'success');
+    };
+
+    window.v8BulkChangeClient = function() {
+        const ids = v8GetSelectedIds();
+        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
+        const newClient = prompt('Novo nome de cliente para os ' + ids.length + ' registo(s) selecionados:');
+        if (!newClient || !newClient.trim()) return;
+        let changed = 0;
+        window.appData.registos.forEach(r => {
+            if (ids.includes(String(r.id))) { r.cliente = newClient.trim(); changed++; }
+        });
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
+        v8Toast('Cliente atualizado em ' + changed + ' registo(s).', 'success');
+    };
+
+    window.v8BulkDelete = function() {
+        const ids = v8GetSelectedIds();
+        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
+        if (!confirm('Eliminar permanentemente ' + ids.length + ' registo(s)?')) return;
+        const before = window.appData.registos.length;
+        window.appData.registos = window.appData.registos.filter(r => !ids.includes(String(r.id)));
+        const removed = before - window.appData.registos.length;
+        if (window.selectedRegistoIds && window.selectedRegistoIds.clear) window.selectedRegistoIds.clear();
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
+        v8Toast(removed + ' registo(s) eliminados.', 'success');
+    };
+
+    // 4. Client Summary Modal
+    window.v8OpenClientSummary = function() {
+        const regs = (window.appData && Array.isArray(window.appData.registos)) ? window.appData.registos : [];
+        const map = {};
+        regs.forEach(r => {
+            const c = r.cliente || 'Sem cliente';
+            if (!map[c]) map[c] = { horas: 0, total: 0, recebido: 0, pendente: 0, count: 0 };
+            const h = Number(r.horas || r.duracao || 0);
+            const t = Number(r.total || r.valorTotal || 0);
+            map[c].horas += h;
+            map[c].total += t;
+            map[c].count += 1;
+            if (r.pago || r.recebido) map[c].recebido += t; else map[c].pendente += t;
+        });
+        const rows = Object.entries(map).sort((a,b) => b[1].total - a[1].total).map(([c, d]) =>
+            '<tr><td style="padding:6px 8px;border-bottom:1px solid var(--border,#e2e8f0);"><strong>' + c + '</strong></td>' +
+            '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + d.count + '</td>' +
+            '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + d.horas.toFixed(1) + 'h</td>' +
+            '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + v8FmtEur(d.total) + '</td>' +
+            '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);color:#16a34a;">' + v8FmtEur(d.recebido) + '</td>' +
+            '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);color:#d97706;">' + v8FmtEur(d.pendente) + '</td></tr>'
+        ).join('');
+        v8ShowModal('Resumo por Cliente',
+            '<table style="width:100%;border-collapse:collapse;font-size:0.84rem;"><thead><tr>' +
+            '<th style="text-align:left;padding:6px 8px;">Cliente</th><th style="text-align:right;padding:6px 8px;">Turnos</th>' +
+            '<th style="text-align:right;padding:6px 8px;">Horas</th><th style="text-align:right;padding:6px 8px;">Bruto</th>' +
+            '<th style="text-align:right;padding:6px 8px;">Recebido</th><th style="text-align:right;padding:6px 8px;">Por receber</th></tr></thead><tbody>' +
+            (rows || '<tr><td colspan="6" style="padding:12px;text-align:center;">Sem registos.</td></tr>') + '</tbody></table>'
+        );
+    };
+
+    // 5. Repeat last shift today
+    window.v8RepeatLastShiftToday = function() {
+        const regs = (window.appData && Array.isArray(window.appData.registos)) ? window.appData.registos : [];
+        if (!regs.length) return v8Toast('Ainda não existem registos para repetir.', 'warning');
+        const last = regs[regs.length - 1];
+        const today = new Date().toISOString().slice(0, 10);
+        const clone = Object.assign({}, last, { id: 'reg_' + Date.now(), data: today, pago: false, recebido: false, status: 'Por receber' });
+        window.appData.registos.push(clone);
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
+        v8Toast('Último turno duplicado para hoje (' + today + ').', 'success');
+    };
+
+    // 6. Export Expenses CSV
+    window.v8ExportExpensesCSV = function() {
+        const desps = (window.appData && Array.isArray(window.appData.despesas)) ? window.appData.despesas : [];
+        if (!desps.length) return v8Toast('Não há despesas para exportar.', 'warning');
+        const header = ['Data', 'Categoria', 'Descrição', 'Valor (€)'];
+        const lines = [header.join(';')];
+        desps.forEach(d => {
+            lines.push([d.data || '', (d.categoria || '').replace(/;/g, ','), (d.descricao || '').replace(/;/g, ','), String(d.valor || 0).replace('.', ',')].join(';'));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'despesas_' + new Date().toISOString().slice(0,10) + '.csv';
+        a.click();
+        v8Toast('CSV de despesas exportado.', 'success');
+    };
+
+    function v8ShowModal(title, bodyHtml) {
+        const old = document.getElementById('v8-modal-backdrop');
+        if (old) old.remove();
+        const wrap = document.createElement('div');
+        wrap.id = 'v8-modal-backdrop';
+        wrap.className = 'v8-modal-backdrop';
+        wrap.innerHTML = '<div class="v8-modal"><h3><span>' + title + '</span><button type="button" class="btn btn-sm" id="v8-modal-close"><i class="fa-solid fa-xmark"></i></button></h3><div>' + bodyHtml + '</div></div>';
+        document.body.appendChild(wrap);
+        wrap.addEventListener('click', e => { if (e.target === wrap) wrap.remove(); });
+        document.getElementById('v8-modal-close').onclick = () => wrap.remove();
+    }
+
+    // 7. Backup reminder (> 7 days)
+    function v8CheckBackupReminder() {
+        const last = localStorage.getItem(V8_KEYS.lastBackup);
+        const now = Date.now();
+        if (!last) { localStorage.setItem(V8_KEYS.lastBackup, String(now)); return; }
+        const days = Math.floor((now - Number(last)) / (1000 * 60 * 60 * 24));
+        if (days >= 7) {
+            const b = document.createElement('div');
+            b.className = 'v8-backup-banner';
+            b.innerHTML = '<i class="fa-solid fa-shield-halved"></i><span>Último backup há ' + days + ' dias.</span>' +
+                '<button type="button" id="v8-do-backup">Backup JSON</button>' +
+                '<button type="button" class="v8-close" id="v8-dismiss-backup"><i class="fa-solid fa-xmark"></i></button>';
+            document.body.appendChild(b);
+            document.getElementById('v8-dismiss-backup').onclick = () => b.remove();
+            document.getElementById('v8-do-backup').onclick = () => {
+                localStorage.setItem(V8_KEYS.lastBackup, String(Date.now()));
+                if (typeof exportBackupJSON === 'function') exportBackupJSON();
+                else if (typeof exportJSONBackup === 'function') exportJSONBackup();
+                b.remove();
+            };
+        }
+    }
+
+    // 8. Persist sort & group filters
+    function v8WireFilterPersistence() {
+        const s = document.getElementById('filter-sort');
+        const g = document.getElementById('filter-group');
+        if (s) {
+            const savedS = localStorage.getItem(V8_KEYS.sort);
+            if (savedS && Array.from(s.options).some(o => o.value === savedS)) { s.value = savedS; }
+            s.addEventListener('change', () => localStorage.setItem(V8_KEYS.sort, s.value));
+        }
+        if (g) {
+            const savedG = localStorage.getItem(V8_KEYS.group);
+            if (savedG && Array.from(g.options).some(o => o.value === savedG)) { g.value = savedG; }
+            g.addEventListener('change', () => localStorage.setItem(V8_KEYS.group, g.value));
+        }
+    }
+
+    // 9. Inject Quick Action Bar in Registos
+    function v8InjectQuickBar() {
+        const bar = document.getElementById('bulk-action-bar');
+        if (!bar || document.getElementById('v8-quickbar')) return;
+        const qb = document.createElement('div');
+        qb.id = 'v8-quickbar';
+        qb.className = 'v8-quickbar';
+        qb.innerHTML =
+            '<span style="font-weight:600;color:var(--text-muted);"><i class="fa-solid fa-bolt"></i> Rápidas:</span>' +
+            '<button type="button" class="btn btn-sm" onclick="v8RepeatLastShiftToday()"><i class="fa-solid fa-copy"></i> Repetir último hoje</button>' +
+            '<button type="button" class="btn btn-sm" onclick="v8OpenClientSummary()"><i class="fa-solid fa-chart-pie"></i> Resumo por cliente</button>' +
+            '<button type="button" class="btn btn-sm" onclick="v8ExportExpensesCSV()"><i class="fa-solid fa-file-csv"></i> Despesas CSV</button>';
+        bar.parentNode.insertBefore(qb, bar);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        v8UpdateLastSyncUI();
+        v8WireFilterPersistence();
+        v8InjectQuickBar();
+        v8CheckBackupReminder();
+        setInterval(v8UpdateLastSyncUI, 60000);
+    });
+})();
+</script>
+
 </body>
 </html>
