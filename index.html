@@ -3683,12 +3683,20 @@
                 const res = await fetchWithTimeout(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`, {}, 20000), json = await res.json();
                 if (json && json.ok) {
                     applyRemoteSnapshot(json, url);
-                    if (postOk && appData.syncQueue.length === 0) appData.lastSync = new Date().toISOString();
-                    saveToLocalStorage(); applyTheme(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos();
+                    if (postOk && appData.syncQueue.length === 0) {
+                        appData.lastSync = json.syncedAt || new Date().toISOString();
+                    }
+                    saveToLocalStorage();
+                    if (typeof v8UpdateLastSyncUI === 'function') v8UpdateLastSyncUI();
+                    applyTheme(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos();
                     if (showFeedback) showToast(appData.syncQueue.length === 0 ? 'Sincronização concluída' : `${appData.syncQueue.length} alteração(ões) ainda pendente(s)`, appData.syncQueue.length === 0 ? 'success' : 'warning');
                 } else if (showFeedback) showToast('Falha na leitura após sincronizar', 'warning');
             } catch (err) { if (showFeedback) showToast('Falha na sincronização: ' + err.message, 'error'); }
-            finally { isSyncing = false; updateSyncUI(); }
+            finally {
+                isSyncing = false;
+                updateSyncUI();
+                if (typeof v8UpdateLastSyncUI === 'function') v8UpdateLastSyncUI();
+            }
         }
 
         function applyRemoteSnapshot(json, fallbackUrl) {
