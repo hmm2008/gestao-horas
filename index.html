@@ -680,7 +680,38 @@
             .m-tab-btn.active { color: var(--primary); }
             .m-tab-btn i { font-size: 1.05rem; }
         }
-    </style>
+    
+/* === CONFIGURAÇÕES: SECÇÕES COLAPSÁVEIS === */
+#sec-configuracoes > .card.cfg-collapsible > .card-header {
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.15s ease;
+}
+#sec-configuracoes > .card.cfg-collapsible > .card-header:hover {
+    opacity: 0.88;
+}
+#sec-configuracoes > .card.cfg-collapsible.is-collapsed > .card-header {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+#sec-configuracoes > .card.cfg-collapsible.is-collapsed > :not(.card-header) {
+    display: none !important;
+}
+#sec-configuracoes > .card.cfg-collapsible .cfg-chevron {
+    margin-left: auto;
+    font-size: 0.9rem;
+    color: var(--text-muted, #64748b);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+#sec-configuracoes > .card.cfg-collapsible:not(.is-collapsed) .cfg-chevron {
+    transform: rotate(180deg);
+}
+#sec-configuracoes > .card.cfg-collapsible > .card-header .card-title {
+    flex: 1 1 auto;
+}
+</style>
 </head>
 <body class="tema-macos">
     <!-- LOGIN -->
@@ -3308,38 +3339,7 @@
         function printExportPreview() {
             if (!exportPreviewState.printHtml) return;
             const pageCss = exportPreviewState.orientation === 'landscape' ? '@page { size: A4 landscape; margin: 12mm; }' : '@page { size: A4 portrait; margin: 12mm; }';
-            const docHtml = `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>${escapeHTML(exportPreviewState.filename)}</title><style>${pageCss} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1C1C1E;margin:0;} h4{margin:0 0 4px;} .preview-meta{font-size:12px;color:#555;margin-bottom:10px;} .preview-kpis{font-size:12px;background:#F4F4F6;padding:8px 10px;border-radius:6px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;font-size:11px;} th{background:#1C1C1E;color:#fff;padding:6px;text-align:left;} td{border-bottom:1px solid #DDD;padding:6px;} tr.total-row td{font-weight:700;background:#F2F2F7;border-top:2px solid #1C1C1E;}
-/* === CONFIGURAÇÕES: SECÇÕES COLAPSÁVEIS === */
-#sec-configuracoes > .card.cfg-collapsible > .card-header {
-    cursor: pointer;
-    user-select: none;
-    transition: opacity 0.15s ease;
-}
-#sec-configuracoes > .card.cfg-collapsible > .card-header:hover {
-    opacity: 0.88;
-}
-#sec-configuracoes > .card.cfg-collapsible.is-collapsed > .card-header {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: none;
-}
-#sec-configuracoes > .card.cfg-collapsible.is-collapsed > :not(.card-header) {
-    display: none !important;
-}
-#sec-configuracoes > .card.cfg-collapsible .cfg-chevron {
-    margin-left: auto;
-    font-size: 0.9rem;
-    color: var(--text-muted, #64748b);
-    transition: transform 0.2s ease;
-    flex-shrink: 0;
-}
-#sec-configuracoes > .card.cfg-collapsible:not(.is-collapsed) .cfg-chevron {
-    transform: rotate(180deg);
-}
-#sec-configuracoes > .card.cfg-collapsible > .card-header .card-title {
-    flex: 1 1 auto;
-}
-</style></head><body>${exportPreviewState.printHtml}</body></html>`;
+            const docHtml = `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>${escapeHTML(exportPreviewState.filename)}</title><style>${pageCss} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1C1C1E;margin:0;} h4{margin:0 0 4px;} .preview-meta{font-size:12px;color:#555;margin-bottom:10px;} .preview-kpis{font-size:12px;background:#F4F4F6;padding:8px 10px;border-radius:6px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;font-size:11px;} th{background:#1C1C1E;color:#fff;padding:6px;text-align:left;} td{border-bottom:1px solid #DDD;padding:6px;} tr.total-row td{font-weight:700;background:#F2F2F7;border-top:2px solid #1C1C1E;}</style></head><body>${exportPreviewState.printHtml}</body></html>`;
             const win = window.open('', '_blank', 'width=900,height=700');
             if (win) {
                 win.document.write(docHtml);
