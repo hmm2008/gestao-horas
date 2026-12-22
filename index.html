@@ -785,8 +785,12 @@
             <!-- FINANÇAS -->
             <section class="section-container" id="sec-financas">
                 <div class="finance-kpis">
-                    <div class="stat-card"><div class="stat-label">Receita Bruta (c/ acréscimos)</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div>
-                    <div class="stat-card"><div class="stat-label">Despesas</div><div class="stat-value" id="fin-total-despesas" style="color:var(--danger);">0,00 €</div></div>
+                    <div class="stat-card">
+                        <div class="stat-label">Receita Bruta (c/ acréscimos)</div>
+                        <div class="stat-value" id="fin-receita-bruta">0,00 €</div>
+                        <div id="fin-receita-breakdown" style="font-size:0.72rem;color:var(--text-muted);margin-top:4px;font-weight:600;">Base: 0,00 € · Noturno: 0,00 € · Outros: 0,00 €</div>
+                    </div>
+                    <div class="stat-card"><div class="stat-label" id="fin-despesas-label">Despesas</div><div class="stat-value" id="fin-total-despesas" style="color:var(--danger);">0,00 €</div></div>
                     <div class="stat-card"><div class="stat-label">Impostos Est.</div><div class="stat-value" id="fin-impostos" style="color:var(--warning);">0,00 €</div></div>
                     <div class="stat-card is-paid-kpi"><div class="stat-label">Líquido Estimado</div><div class="stat-value" id="fin-liquido" style="color:var(--secondary);">0,00 €</div></div>
                 </div>
@@ -804,13 +808,17 @@
                 <div class="card">
                     <div class="card-header"><h2 class="card-title"><i class="fa-solid fa-receipt" style="color:var(--danger);"></i> Nova Despesa</h2></div>
                     <form id="despesa-form" onsubmit="handleSaveDespesa(event)">
+                        <input type="hidden" id="desp-id" />
                         <div class="form-grid">
                             <div class="col-3"><label class="field-label" for="desp-data">Data</label><input type="date" id="desp-data" required /></div>
                             <div class="col-3"><label class="field-label" for="desp-categoria">Categoria</label><select id="desp-categoria"><option value="Transporte">Transporte</option><option value="Alimentação">Alimentação</option><option value="Equipamento">Equipamento</option><option value="Formação">Formação</option><option value="Outros">Outros</option></select></div>
                             <div class="col-2"><label class="field-label" for="desp-valor">Valor (€)</label><input type="number" id="desp-valor" step="0.01" min="0.01" required /></div>
                             <div class="col-4"><label class="field-label" for="desp-descricao">Descrição</label><input type="text" id="desp-descricao" placeholder="Ex.: Portagens / Combustível" /></div>
                         </div>
-                        <div style="margin-top:12px;text-align:right;"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Adicionar Despesa</button></div>
+                        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+                            <button type="button" class="btn" id="btn-cancel-edit-desp" style="display:none;" onclick="cancelEditDespesa()">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> <span id="btn-save-desp-text">Adicionar Despesa</span></button>
+                        </div>
                     </form>
                 </div>
                 <div class="card">
@@ -1191,6 +1199,7 @@
             agenda: [],
             settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
             syncQueue: [],
+            deletedIds: { registos: {}, despesas: {}, agenda: {} },
             lastSync: null
         };
 
@@ -1431,6 +1440,13 @@
                 appData.agenda = Array.isArray(parsed.agenda) ? parsed.agenda : [];
                 appData.settings = normalizeSettings(parsed.settings);
                 appData.syncQueue = Array.isArray(parsed.syncQueue) ? parsed.syncQueue : [];
+                const rawDel = parsed.deletedIds && typeof parsed.deletedIds === 'object' ? parsed.deletedIds : {};
+                appData.deletedIds = {
+                    registos: (rawDel.registos && typeof rawDel.registos === 'object') ? { ...rawDel.registos } : {},
+                    despesas: (rawDel.despesas && typeof rawDel.despesas === 'object') ? { ...rawDel.despesas } : {},
+                    agenda: (rawDel.agenda && typeof rawDel.agenda === 'object') ? { ...rawDel.agenda } : {}
+                };
+                pruneDeletedTombstones();
                 appData.lastSync = parsed.lastSync || null;
             } catch (_) {}
         }
@@ -1646,13 +1662,34 @@
         function backspacePin() { pinBuffer = pinBuffer.slice(0, -1); triggerHaptic(10); updatePinDots(); }
         function clearPin() { pinBuffer = ''; triggerHaptic(10); updatePinDots(); }
         function updatePinDots() { for (let i = 0; i < 4; i++) document.getElementById(`dot-${i}`)?.classList.toggle('filled', i < pinBuffer.length); document.getElementById('btn-login').disabled = pinBuffer.length !== 4; }
+        let pinFailedAttempts = 0;
+        let pinLockedUntil = 0;
         function submitPin() {
+            const now = Date.now();
+            if (now < pinLockedUntil) {
+                const secs = Math.ceil((pinLockedUntil - now) / 1000);
+                showToast(`Demasiadas tentativas. Aguarde ${secs}s.`, 'warning');
+                clearPin();
+                return;
+            }
             if (pinBuffer === String(appData.settings.pin || DEFAULT_PIN)) {
+                pinFailedAttempts = 0;
+                pinLockedUntil = 0;
                 sessionStorage.setItem('gh_auth_ok', '1');
                 document.getElementById('login-screen').style.display = 'none';
                 document.getElementById('app-content').style.display = 'flex';
                 pinBuffer = ''; updatePinDots(); initAppAfterAuth();
-            } else { showToast('PIN incorreto', 'error'); clearPin(); }
+            } else {
+                pinFailedAttempts++;
+                if (pinFailedAttempts >= 5) {
+                    pinLockedUntil = Date.now() + 15000;
+                    pinFailedAttempts = 0;
+                    showToast('5 tentativas falhadas. Bloqueado por 15 segundos.', 'error');
+                } else {
+                    showToast(`PIN incorreto (${pinFailedAttempts}/5)`, 'error');
+                }
+                clearPin();
+            }
         }
         function logout() { sessionStorage.removeItem('gh_auth_ok'); document.getElementById('app-content').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex'; clearPin(); }
         function toggleLoginUrlBox() { document.getElementById('login-url-box').classList.toggle('open'); document.getElementById('login-script-url').value = appData.settings.scriptUrl || ''; }
@@ -2032,6 +2069,7 @@
             closeActiveSwipeCard();
             showCustomConfirm('Eliminar registo', 'Tem a certeza de que pretende eliminar este registo de horas?', () => {
                 appData.registos = appData.registos.filter((r) => String(r.id) !== String(id)); selectedRegistoIds.delete(String(id));
+                recordDeletedTombstone('registos', id);
                 saveToLocalStorage(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); enqueueSync('deleteRegisto', { id }); scheduleImmediateSync(); showToast('Registo eliminado', 'success');
             }, 'Eliminar', true);
         }
@@ -2239,16 +2277,96 @@
 
         function toggleTaxAccordion() { document.getElementById('tax-accordion').classList.toggle('collapsed'); }
         function saveTaxSettings() { appData.settings.irsRate = Number(document.getElementById('tax-irs').value) || 0; appData.settings.ssRate = Number(document.getElementById('tax-ss').value) || 0; saveToLocalStorage(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); updateFinancas(); showToast('Taxas guardadas', 'success'); }
-        function handleSaveDespesa(e) { e.preventDefault(); const d = { id: 'desp_' + Date.now(), data: document.getElementById('desp-data').value, categoria: document.getElementById('desp-categoria').value, valor: Number(document.getElementById('desp-valor').value) || 0, descricao: document.getElementById('desp-descricao').value.trim(), createdAt: new Date().toISOString() }; if (!d.data || d.valor <= 0) return; appData.despesas.unshift(d); document.getElementById('desp-valor').value = ''; document.getElementById('desp-descricao').value = ''; saveToLocalStorage(); enqueueSync('addDespesa', d); scheduleImmediateSync(); updateFinancas(); showToast('Despesa adicionada', 'success'); }
-        function deleteDespesa(id) { showCustomConfirm('Eliminar despesa', 'Tem a certeza de que pretende eliminar esta despesa?', () => { appData.despesas = appData.despesas.filter((d) => String(d.id) !== String(id)); saveToLocalStorage(); enqueueSync('deleteDespesa', { id }); scheduleImmediateSync(); updateFinancas(); showToast('Despesa eliminada', 'success'); }, 'Eliminar', true); }
+        function editDespesa(id) {
+            const d = appData.despesas.find((x) => String(x.id) === String(id));
+            if (!d) return;
+            document.getElementById('desp-id').value = d.id;
+            document.getElementById('desp-data').value = d.data || getTodayISO();
+            document.getElementById('desp-categoria').value = d.categoria || 'Outros';
+            document.getElementById('desp-valor').value = d.valor ?? '';
+            document.getElementById('desp-descricao').value = d.descricao || '';
+            const cancelBtn = document.getElementById('btn-cancel-edit-desp');
+            const saveTxt = document.getElementById('btn-save-desp-text');
+            if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+            if (saveTxt) saveTxt.textContent = 'Atualizar Despesa';
+            document.getElementById('despesa-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function cancelEditDespesa() {
+            const idEl = document.getElementById('desp-id');
+            if (idEl) idEl.value = '';
+            document.getElementById('desp-valor').value = '';
+            document.getElementById('desp-descricao').value = '';
+            const cancelBtn = document.getElementById('btn-cancel-edit-desp');
+            const saveTxt = document.getElementById('btn-save-desp-text');
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (saveTxt) saveTxt.textContent = 'Adicionar Despesa';
+        }
+        function handleSaveDespesa(e) {
+            e.preventDefault();
+            const idInput = (document.getElementById('desp-id')?.value || '').trim();
+            const isEdit = Boolean(idInput);
+            const nowISO = new Date().toISOString();
+            const existing = isEdit ? appData.despesas.find((x) => String(x.id) === idInput) : null;
+            const d = {
+                id: idInput || ('desp_' + Date.now()),
+                data: document.getElementById('desp-data').value,
+                categoria: document.getElementById('desp-categoria').value,
+                valor: Number(document.getElementById('desp-valor').value) || 0,
+                descricao: document.getElementById('desp-descricao').value.trim(),
+                createdAt: (existing && existing.createdAt) || nowISO,
+                updatedAt: nowISO
+            };
+            if (!d.data || d.valor <= 0) return;
+            if (isEdit) {
+                appData.despesas = appData.despesas.map((x) => (String(x.id) === idInput ? d : x));
+                enqueueSync('updateDespesa', d);
+                showToast('Despesa atualizada', 'success');
+            } else {
+                appData.despesas.unshift(d);
+                enqueueSync('addDespesa', d);
+                showToast('Despesa adicionada', 'success');
+            }
+            cancelEditDespesa();
+            saveToLocalStorage(); scheduleImmediateSync(); updateFinancas();
+        }
+        function deleteDespesa(id) {
+            showCustomConfirm('Eliminar despesa', 'Tem a certeza de que pretende eliminar esta despesa?', () => {
+                appData.despesas = appData.despesas.filter((d) => String(d.id) !== String(id));
+                recordDeletedTombstone('despesas', id);
+                saveToLocalStorage(); enqueueSync('deleteDespesa', { id }); scheduleImmediateSync(); updateFinancas(); showToast('Despesa eliminada', 'success');
+            }, 'Eliminar', true);
+        }
         function updateFinancas() {
-            document.getElementById('tax-irs').value = appData.settings.irsRate || 0; document.getElementById('tax-ss').value = appData.settings.ssRate || 0;
-            const baseMode = document.getElementById('tax-base')?.value || 'bruto', curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
-            let baseReceita = 0;
-            appData.registos.forEach((r) => { const t = getRegistoTotal(r); if (baseMode === 'recebido') { if (parseBoolFlag(r.pago)) baseReceita += t; } else if (baseMode === 'mes') { if (String(r.data || '').startsWith(curPrefix)) baseReceita += t; } else baseReceita += t; });
-            const desp = appData.despesas.reduce((a, d) => a + (Number(d.valor) || 0), 0), imp = baseReceita * (((Number(document.getElementById('tax-irs').value) || 0) + (Number(document.getElementById('tax-ss').value) || 0)) / 100);
-            document.getElementById('fin-receita-bruta').textContent = formatCurrency(baseReceita); document.getElementById('fin-total-despesas').textContent = formatCurrency(desp); document.getElementById('fin-impostos').textContent = formatCurrency(imp); document.getElementById('fin-liquido').textContent = formatCurrency(baseReceita - desp - imp);
-            document.getElementById('despesas-tbody').innerHTML = appData.despesas.length ? appData.despesas.map((d) => `<tr><td>${escapeHTML(d.data)}</td><td>${escapeHTML(d.categoria)}</td><td>${escapeHTML(d.descricao || '-')}</td><td><strong>${formatCurrency(d.valor)}</strong></td><td style="text-align:right;"><button type="button" class="icon-action-btn delete-btn" onclick="deleteDespesa('${escapeHTML(d.id)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">Sem despesas registadas.</td></tr>';
+            document.getElementById('tax-irs').value = appData.settings.irsRate || 0;
+            document.getElementById('tax-ss').value = appData.settings.ssRate || 0;
+            const baseMode = document.getElementById('tax-base')?.value || 'bruto';
+            const curPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
+            let totalBase = 0, totalNight = 0, totalOtherExtra = 0, baseReceita = 0;
+            appData.registos.forEach((r) => {
+                const include = baseMode === 'recebido' ? parseBoolFlag(r.pago) : (baseMode === 'mes' ? String(r.data || '').startsWith(curPrefix) : true);
+                if (!include) return;
+                const bd = computeShiftBreakdown(r);
+                totalBase += bd.baseAmount;
+                totalNight += bd.nightExtra || 0;
+                totalOtherExtra += Math.max(0, (bd.extraAmount || 0) - (bd.nightExtra || 0));
+                baseReceita += bd.totalAmount;
+            });
+            const filteredDespesas = baseMode === 'mes'
+                ? appData.despesas.filter((d) => String(d.data || '').startsWith(curPrefix))
+                : appData.despesas;
+            const desp = filteredDespesas.reduce((a, d) => a + (Number(d.valor) || 0), 0);
+            const imp = baseReceita * (((Number(document.getElementById('tax-irs').value) || 0) + (Number(document.getElementById('tax-ss').value) || 0)) / 100);
+            document.getElementById('fin-receita-bruta').textContent = formatCurrency(baseReceita);
+            const bdEl = document.getElementById('fin-receita-breakdown');
+            if (bdEl) bdEl.textContent = `Base: ${formatCurrency(totalBase)} · Noturno: ${formatCurrency(totalNight)} · Outros: ${formatCurrency(totalOtherExtra)}`;
+            const despLbl = document.getElementById('fin-despesas-label');
+            if (despLbl) despLbl.textContent = baseMode === 'mes' ? `Despesas (${curPrefix})` : 'Despesas';
+            document.getElementById('fin-total-despesas').textContent = formatCurrency(desp);
+            document.getElementById('fin-impostos').textContent = formatCurrency(imp);
+            document.getElementById('fin-liquido').textContent = formatCurrency(baseReceita - desp - imp);
+            document.getElementById('despesas-tbody').innerHTML = filteredDespesas.length
+                ? filteredDespesas.map((d) => `<tr><td>${escapeHTML(d.data)}</td><td>${escapeHTML(d.categoria)}</td><td>${escapeHTML(d.descricao || '-')}</td><td><strong>${formatCurrency(d.valor)}</strong></td><td style="text-align:right;"><div class="action-btns" style="justify-content:flex-end;"><button type="button" class="icon-action-btn" onclick="editDespesa('${escapeHTML(d.id)}')" title="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteDespesa('${escapeHTML(d.id)}')" title="Eliminar"><i class="fa-solid fa-trash"></i></button></div></td></tr>`).join('')
+                : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">Sem despesas registadas.</td></tr>';
         }
 
         function renderAgenda() {
@@ -2261,15 +2379,71 @@
             document.getElementById('agenda-calendar-grid').innerHTML = html;
             document.getElementById('agenda-selected-day-label').textContent = `Eventos em ${selectedAgendaDate}`;
             const evs = appData.agenda.filter((e) => e.data === selectedAgendaDate);
-            document.getElementById('agenda-day-events-list').innerHTML = evs.length ? evs.map((e) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--border-light);background:var(--bg-card-alt);"><div><strong>${escapeHTML(e.titulo)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${escapeHTML(e.inicio || '')}${e.fim ? '–' + escapeHTML(e.fim) : ''}</div></div><button type="button" class="icon-action-btn delete-btn" onclick="deleteAgendaEvent('${escapeHTML(e.id)}')"><i class="fa-solid fa-trash"></i></button></div>`).join('') : '<div style="color:var(--text-muted);font-size:0.86rem;">Sem eventos neste dia.</div>';
+            document.getElementById('agenda-day-events-list').innerHTML = evs.length ? evs.map((e) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--border-light);background:var(--bg-card-alt);"><div><strong>${escapeHTML(e.titulo)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${escapeHTML(e.inicio || '')}${e.fim ? '–' + escapeHTML(e.fim) : ''}${e.notas ? ' · ' + escapeHTML(e.notas) : ''}</div></div><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editAgendaEvent('${escapeHTML(e.id)}')" title="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteAgendaEvent('${escapeHTML(e.id)}')" title="Eliminar"><i class="fa-solid fa-trash"></i></button></div></div>`).join('') : '<div style="color:var(--text-muted);font-size:0.86rem;">Sem eventos neste dia.</div>';
         }
         function selectAgendaDate(iso) { selectedAgendaDate = iso; renderAgenda(); }
         function changeAgendaMonth(d) { agendaYearMonth = new Date(agendaYearMonth.getFullYear(), agendaYearMonth.getMonth() + d, 1); renderAgenda(); }
         function goToTodayAgenda() { selectedAgendaDate = getTodayISO(); const [y, m] = selectedAgendaDate.split('-').map(Number); agendaYearMonth = new Date(y, m - 1, 1); renderAgenda(); }
-        function openAgendaModal() { document.getElementById('agenda-ev-titulo').value = ''; document.getElementById('agenda-ev-data').value = selectedAgendaDate; document.getElementById('agenda-ev-inicio').value = ''; document.getElementById('agenda-ev-fim').value = ''; document.getElementById('agenda-ev-notas').value = ''; document.getElementById('agenda-modal').classList.add('show'); }
+        function openAgendaModal() {
+            document.getElementById('agenda-ev-id').value = '';
+            document.getElementById('agenda-modal-title').textContent = 'Novo Evento';
+            document.getElementById('agenda-ev-titulo').value = '';
+            document.getElementById('agenda-ev-data').value = selectedAgendaDate;
+            document.getElementById('agenda-ev-categoria').value = 'trabalho';
+            document.getElementById('agenda-ev-inicio').value = '';
+            document.getElementById('agenda-ev-fim').value = '';
+            document.getElementById('agenda-ev-notas').value = '';
+            document.getElementById('agenda-modal').classList.add('show');
+        }
+        function editAgendaEvent(id) {
+            const ev = appData.agenda.find((e) => String(e.id) === String(id));
+            if (!ev) return;
+            document.getElementById('agenda-ev-id').value = ev.id;
+            document.getElementById('agenda-modal-title').textContent = 'Editar Evento';
+            document.getElementById('agenda-ev-titulo').value = ev.titulo || '';
+            document.getElementById('agenda-ev-data').value = ev.data || selectedAgendaDate;
+            document.getElementById('agenda-ev-categoria').value = ev.categoria || 'trabalho';
+            document.getElementById('agenda-ev-inicio').value = ev.inicio || '';
+            document.getElementById('agenda-ev-fim').value = ev.fim || '';
+            document.getElementById('agenda-ev-notas').value = ev.notas || '';
+            document.getElementById('agenda-modal').classList.add('show');
+        }
         function closeAgendaModal() { document.getElementById('agenda-modal').classList.remove('show'); }
-        function handleSaveAgendaEvent(e) { e.preventDefault(); const ev = { id: 'ag_' + Date.now(), titulo: document.getElementById('agenda-ev-titulo').value.trim(), data: document.getElementById('agenda-ev-data').value, categoria: document.getElementById('agenda-ev-categoria').value, inicio: document.getElementById('agenda-ev-inicio').value, fim: document.getElementById('agenda-ev-fim').value, notas: document.getElementById('agenda-ev-notas').value.trim(), createdAt: new Date().toISOString() }; appData.agenda.push(ev); saveToLocalStorage(); enqueueSync('addAgenda', ev); scheduleImmediateSync(); closeAgendaModal(); selectedAgendaDate = ev.data; renderAgenda(); showToast('Evento guardado', 'success'); }
-        function deleteAgendaEvent(id) { showCustomConfirm('Eliminar evento', 'Tem a certeza de que pretende eliminar este evento?', () => { appData.agenda = appData.agenda.filter((e) => String(e.id) !== String(id)); saveToLocalStorage(); enqueueSync('deleteAgenda', { id }); scheduleImmediateSync(); renderAgenda(); showToast('Evento eliminado', 'success'); }, 'Eliminar', true); }
+        function handleSaveAgendaEvent(e) {
+            e.preventDefault();
+            const idInput = (document.getElementById('agenda-ev-id')?.value || '').trim();
+            const isEdit = Boolean(idInput);
+            const nowISO = new Date().toISOString();
+            const existing = isEdit ? appData.agenda.find((x) => String(x.id) === idInput) : null;
+            const ev = {
+                id: idInput || ('ag_' + Date.now()),
+                titulo: document.getElementById('agenda-ev-titulo').value.trim(),
+                data: document.getElementById('agenda-ev-data').value,
+                categoria: document.getElementById('agenda-ev-categoria').value,
+                inicio: document.getElementById('agenda-ev-inicio').value,
+                fim: document.getElementById('agenda-ev-fim').value,
+                notas: document.getElementById('agenda-ev-notas').value.trim(),
+                createdAt: (existing && existing.createdAt) || nowISO,
+                updatedAt: nowISO
+            };
+            if (isEdit) {
+                appData.agenda = appData.agenda.map((x) => (String(x.id) === idInput ? ev : x));
+                enqueueSync('updateAgenda', ev);
+                showToast('Evento atualizado', 'success');
+            } else {
+                appData.agenda.push(ev);
+                enqueueSync('addAgenda', ev);
+                showToast('Evento guardado', 'success');
+            }
+            saveToLocalStorage(); scheduleImmediateSync(); closeAgendaModal(); selectedAgendaDate = ev.data; renderAgenda();
+        }
+        function deleteAgendaEvent(id) {
+            showCustomConfirm('Eliminar evento', 'Tem a certeza de que pretende eliminar este evento?', () => {
+                appData.agenda = appData.agenda.filter((e) => String(e.id) !== String(id));
+                recordDeletedTombstone('agenda', id);
+                saveToLocalStorage(); enqueueSync('deleteAgenda', { id }); scheduleImmediateSync(); renderAgenda(); showToast('Evento eliminado', 'success');
+            }, 'Eliminar', true);
+        }
 
         function renderCharts() {
             if (typeof Chart === 'undefined') return;
@@ -2708,6 +2882,40 @@
             else { if (dTxt) dTxt.textContent = 'Sincronizar'; dBtn?.classList.remove('is-synced'); if (mPill) mPill.className = 'mobile-sync-pill'; if (mLbl) mLbl.textContent = 'Sincronizar'; }
         }
 
+        const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+        function ensureDeletedIds() {
+            if (!appData.deletedIds || typeof appData.deletedIds !== 'object') {
+                appData.deletedIds = { registos: {}, despesas: {}, agenda: {} };
+            }
+            ['registos', 'despesas', 'agenda'].forEach((k) => {
+                if (!appData.deletedIds[k] || typeof appData.deletedIds[k] !== 'object') appData.deletedIds[k] = {};
+            });
+        }
+        function recordDeletedTombstone(collection, id) {
+            if (!id) return;
+            ensureDeletedIds();
+            appData.deletedIds[collection][String(id)] = Date.now();
+        }
+        function pruneDeletedTombstones() {
+            ensureDeletedIds();
+            const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+            ['registos', 'despesas', 'agenda'].forEach((k) => {
+                Object.keys(appData.deletedIds[k]).forEach((id) => {
+                    if ((Number(appData.deletedIds[k][id]) || 0) < cutoff) delete appData.deletedIds[k][id];
+                });
+            });
+        }
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+            if (typeof AbortController === 'undefined') return fetch(url, options);
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
         function mergeRemoteCollection(localList, remoteList, pendingUpsertIds = new Set(), pendingDeleteIds = new Set()) {
             const filteredRemote = remoteList.filter((item) => !pendingDeleteIds.has(String(item.id)));
             const remoteById = new Map(filteredRemote.map((item) => [String(item.id), item]));
@@ -2737,19 +2945,19 @@
                         const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE), batchPayload = { action: 'batchSync', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload })) };
                         let chunkHandled = false;
                         try {
-                            const postRes = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(batchPayload) });
+                            const postRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(batchPayload) }, 20000);
                             const postJson = await postRes.json().catch(() => null);
                             if (postRes.ok && postJson && postJson.ok && Array.isArray(postJson.syncedIds)) { postJson.syncedIds.forEach((id) => confirmedSet.add(String(id))); chunkHandled = true; }
                         } catch (_) {}
                         if (!chunkHandled) {
                             for (const item of chunk) {
-                                try { const singleRes = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: item.action, data: item.payload }) }); const singleJson = await singleRes.json().catch(() => null); if (singleRes.ok && singleJson && singleJson.ok) confirmedSet.add(String(item.id)); else postOk = false; } catch (_) { postOk = false; }
+                                try { const singleRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: item.action, data: item.payload }) }, 15000); const singleJson = await singleRes.json().catch(() => null); if (singleRes.ok && singleJson && singleJson.ok) confirmedSet.add(String(item.id)); else postOk = false; } catch (_) { postOk = false; }
                             }
                         }
                     }
                     if (confirmedSet.size > 0) { appData.syncQueue = appData.syncQueue.filter((item) => !confirmedSet.has(String(item.id))); saveToLocalStorage(); }
                 }
-                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`), json = await res.json();
+                const res = await fetchWithTimeout(`${url}${url.includes('?') ? '&' : '?'}action=getAll&t=${Date.now()}`, {}, 20000), json = await res.json();
                 if (json && json.ok) {
                     applyRemoteSnapshot(json, url);
                     if (postOk && appData.syncQueue.length === 0) appData.lastSync = new Date().toISOString();
@@ -2776,12 +2984,16 @@
                     .filter(Boolean)
                     .map(String)
             );
+            pruneDeletedTombstones();
+            const regDelIds = new Set([...pendingDeleteIds, ...Object.keys(appData.deletedIds.registos || {})]);
+            const despDelIds = new Set([...pendingDeleteIds, ...Object.keys(appData.deletedIds.despesas || {})]);
+            const agDelIds = new Set([...pendingDeleteIds, ...Object.keys(appData.deletedIds.agenda || {})]);
             if (Array.isArray(json.registos)) {
                 const remoteRegs = json.registos.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
-                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs, pendingUpsertIds, pendingDeleteIds);
+                appData.registos = mergeRemoteCollection(appData.registos, remoteRegs, pendingUpsertIds, regDelIds);
             }
-            if (Array.isArray(json.despesas)) appData.despesas = mergeRemoteCollection(appData.despesas, json.despesas, pendingUpsertIds, pendingDeleteIds);
-            if (Array.isArray(json.agenda)) appData.agenda = mergeRemoteCollection(appData.agenda, json.agenda, pendingUpsertIds, pendingDeleteIds);
+            if (Array.isArray(json.despesas)) appData.despesas = mergeRemoteCollection(appData.despesas, json.despesas, pendingUpsertIds, despDelIds);
+            if (Array.isArray(json.agenda)) appData.agenda = mergeRemoteCollection(appData.agenda, json.agenda, pendingUpsertIds, agDelIds);
             const hasPendingSettings = appData.syncQueue.some((q) => q.action === 'saveSettings');
             if (json.settings && typeof json.settings === 'object' && !hasPendingSettings) {
                 appData.settings = normalizeSettings({ ...appData.settings, ...json.settings, scriptUrl: appData.settings.scriptUrl || json.settings.scriptUrl || fallbackUrl });
@@ -2821,6 +3033,27 @@
             loadFromLocalStorage(); applyTheme(); initPullToRefresh(); updateOnlineBanner();
             window.addEventListener('online', updateOnlineBanner); window.addEventListener('offline', updateOnlineBanner);
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (appData.settings.themeMode === 'auto') applyTheme(); });
+            window.addEventListener('beforeunload', (e) => {
+                if (formIsDirty) { e.preventDefault(); e.returnValue = ''; }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const confirmModal = document.getElementById('custom-confirm-modal');
+                    if (confirmModal && confirmModal.classList.contains('show')) { confirmModal.classList.remove('show'); return; }
+                    const agendaModal = document.getElementById('agenda-modal');
+                    if (agendaModal && agendaModal.classList.contains('show')) { closeAgendaModal(); return; }
+                    const exportModal = document.getElementById('export-preview-modal');
+                    if (exportModal && exportModal.classList.contains('show')) { closeExportDialog(); return; }
+                }
+                const loginEl = document.getElementById('login-screen');
+                const isLoginVisible = loginEl && loginEl.style.display !== 'none';
+                const tag = (e.target && e.target.tagName) || '';
+                if (isLoginVisible && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pressPin(e.key); }
+                    else if (e.key === 'Backspace') { e.preventDefault(); backspacePin(); }
+                    else if (e.key === 'Enter' && pinBuffer.length === 4) { e.preventDefault(); submitPin(); }
+                }
+            });
             if (sessionStorage.getItem('gh_auth_ok') === '1') { document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; initAppAfterAuth(); }
         });
     </script>
