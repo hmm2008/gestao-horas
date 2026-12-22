@@ -95,6 +95,128 @@
         body[data-col-horario="0"] .col-horario { display: none; }
         body[data-col-valor-hora="0"] .col-valor-hora { display: none; }
         body[data-col-notas="0"] .note-tooltip-badge { display: none; }
+        body[data-col-acrescimos="0"] .col-acrescimos { display: none; }
+        body[data-col-notas-col="0"] .col-notas-col { display: none; }
+
+        /* MODO DISCRETO (OCULTAR VALORES MONETÁRIOS) */
+        body[data-privacy-mode="1"] .stat-card.kpi-noturno .stat-value,
+        body[data-privacy-mode="1"] .stat-card.kpi-bruto .stat-value,
+        body[data-privacy-mode="1"] .stat-card.kpi-pendente .stat-value,
+        body[data-privacy-mode="1"] .stat-card.kpi-recebido .stat-value,
+        body[data-privacy-mode="1"] #mes-corrente-valor,
+        body[data-privacy-mode="1"] #form-live-total,
+        body[data-privacy-mode="1"] .ledger-total-cell,
+        body[data-privacy-mode="1"] .col-valor-hora,
+        body[data-privacy-mode="1"] .m-reg-total,
+        body[data-privacy-mode="1"] #fin-receita-bruta,
+        body[data-privacy-mode="1"] #fin-total-despesas,
+        body[data-privacy-mode="1"] #fin-impostos,
+        body[data-privacy-mode="1"] #fin-liquido {
+            filter: blur(7px);
+            user-select: none;
+            transition: filter 0.18s ease;
+        }
+        body[data-privacy-mode="1"] .ledger-total-cell:hover,
+        body[data-privacy-mode="1"] .m-reg-total:hover,
+        body[data-privacy-mode="1"] .stat-value:hover { filter: none; }
+
+        /* KPI VISIBILITY */
+        body[data-hide-kpi-dias="1"] .kpi-dias { display: none; }
+        body[data-hide-kpi-horas="1"] .kpi-horas { display: none; }
+        body[data-hide-kpi-noturno="1"] .kpi-noturno { display: none; }
+        body[data-hide-kpi-bruto="1"] .kpi-bruto { display: none; }
+        body[data-hide-kpi-pendente="1"] .kpi-pendente { display: none; }
+        body[data-hide-kpi-recebido="1"] .kpi-recebido { display: none; }
+
+        /* AGRUPAMENTO E SUBTOTAIS NA TABELA */
+        tr.group-header-row td {
+            background: var(--bg-card-alt);
+            font-weight: 800;
+            font-size: 0.78rem;
+            color: var(--primary);
+            padding: 8px 11px;
+            border-top: 2px solid var(--border-light);
+        }
+        tr.group-subtotal-row td {
+            background: rgba(0, 122, 255, 0.045);
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 7px 11px;
+        }
+
+        /* VISTAS RÁPIDAS / FILTROS GUARDADOS */
+        .quick-views-bar {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .qv-chip {
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-main);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .qv-chip:hover { border-color: var(--primary); color: var(--primary); }
+        .qv-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .qv-chip .qv-del { opacity: 0.65; margin-left: 2px; }
+        .qv-chip .qv-del:hover { opacity: 1; }
+
+        /* LAYOUT DUAS COLUNAS NO DESKTOP (REGISTOS) */
+        @media (min-width: 1120px) {
+            body[data-desktop-two-col="1"] #registos-workspace-grid {
+                display: grid;
+                grid-template-columns: minmax(340px, 390px) minmax(0, 1fr);
+                gap: 16px;
+                align-items: start;
+            }
+            body[data-desktop-two-col="1"] #registo-form-card {
+                position: sticky;
+                top: 14px;
+                margin-bottom: 0;
+            }
+            body[data-desktop-two-col="1"] #registo-form-card .form-grid > div {
+                grid-column: span 12 !important;
+            }
+        }
+
+        /* FAB MENU RÁPIDO MOBILE */
+        .fab-quick-menu {
+            position: fixed;
+            right: 16px;
+            bottom: calc(136px + var(--safe-bottom));
+            z-index: 96;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        body[data-fab-pos="esquerda"] .fab-quick-menu { right: auto; left: 16px; align-items: flex-start; }
+        .fab-quick-menu.open { display: flex; }
+        .fab-menu-item {
+            border: 1px solid var(--border-light);
+            background: var(--bg-card);
+            backdrop-filter: blur(18px);
+            color: var(--text-main);
+            border-radius: 999px;
+            padding: 9px 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+        }
+        .fab-menu-item i { color: var(--primary); }
+
+        /* EXPORT PRESETS */
+        .export-presets-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+
 
         /* MOBILE & GESTOS CUSTOMIZÁVEIS */
         body[data-swipe-enabled="0"] .swipe-bg-left,
@@ -361,7 +483,7 @@
         .surcharge-extra-val { font-weight: 800; color: var(--secondary); }
 
         /* FILTERS & BULK */
-        .filters-grid { display: grid; grid-template-columns: 2fr 1.2fr 1.1fr 1.2fr 1.1fr auto; gap: 10px; align-items: end; }
+        .filters-grid { display: grid; grid-template-columns: 1.8fr 1.1fr 1fr 1.1fr 1fr 1fr auto; gap: 10px; align-items: end; }
         .multi-period-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-light); }
         .multi-period-panel.open { display: block; }
         .period-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -610,6 +732,7 @@
             <button type="button" class="tab-btn" data-tab="exportar" onclick="switchTab('exportar')"><i class="fa-solid fa-file-export"></i><span>Exportar</span></button>
             <button type="button" class="tab-btn" data-tab="configuracoes" onclick="switchTab('configuracoes')"><i class="fa-solid fa-sliders"></i><span>Configurações</span></button>
             <div class="sidebar-footer">
+                <button type="button" class="btn btn-sm" id="btn-privacy-desktop" onclick="togglePrivacyMode()" title="Ocultar/mostrar valores monetários"><i class="fa-solid fa-eye-slash" id="privacy-icon-desktop"></i><span id="privacy-label-desktop">Modo discreto</span></button>
                 <button type="button" class="btn btn-sm sync-btn" id="btn-sync-desktop" onclick="syncData(true)"><i class="fa-solid fa-rotate"></i><span id="sync-status-text">Sincronizar</span></button>
                 <button type="button" class="btn btn-sm" onclick="logout()"><i class="fa-solid fa-lock"></i><span>Bloquear</span></button>
             </div>
@@ -623,6 +746,7 @@
                 <div class="mobile-header-left"><h1 class="mobile-header-title" id="mobile-header-title">Registos</h1></div>
                 <div class="mobile-header-actions">
                     <button type="button" class="mobile-sync-pill" id="mobile-sync-pill" onclick="syncData(true)"><i class="fa-solid fa-rotate"></i><span id="mobile-sync-label">Sincronizar</span></button>
+                    <button type="button" class="mobile-icon-btn" id="btn-privacy-mobile" onclick="togglePrivacyMode()" title="Modo discreto"><i class="fa-solid fa-eye-slash" id="privacy-icon-mobile"></i></button>
                     <button type="button" class="mobile-icon-btn" onclick="logout()" title="Bloquear"><i class="fa-solid fa-lock"></i></button>
                 </div>
             </header>
@@ -686,6 +810,7 @@
                     </div>
                 </div>
 
+                <div id="registos-workspace-grid">
                 <div class="card mobile-collapsed" id="registo-form-card">
                     <div class="card-header mobile-collapsible-header" onclick="toggleMobileRegistoForm()">
                         <h2 class="card-title"><i class="fa-solid fa-plus-circle" style="color:var(--primary);"></i><span id="mobile-form-header-title">Novo Registo</span></h2>
@@ -743,6 +868,8 @@
                     </div>
                 </div>
 
+                <div>
+                <div class="quick-views-bar" id="quick-views-bar"></div>
                 <div class="card mobile-collapsed" id="filters-card">
                     <div class="card-header mobile-collapsible-header" onclick="toggleMobileFilters()">
                         <div><h2 class="card-title"><i class="fa-solid fa-filter" style="color:var(--primary);"></i>Filtros <span id="mobile-filters-badge" style="display:none;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--primary);color:#fff;font-size:0.72rem;"></span></h2><div id="mobile-filters-sub" style="font-size:0.76rem;color:var(--text-muted);">Toque para pesquisar</div></div>
@@ -755,6 +882,7 @@
                             <div><label class="field-label" for="filter-status">Estado</label><select id="filter-status" onchange="resetAndRenderRegistos()"><option value="todos">Todos</option><option value="pago">Recebido</option><option value="pendente">Por receber</option></select></div>
                             <div><label class="field-label" for="filter-period">Período</label><select id="filter-period" onchange="onPeriodFilterModeChange()"><option value="todos">Todos</option><option value="hoje">Dia selecionado</option><option value="mes_selecionado">Mês selecionado</option><option value="anos_meses">Vários anos/meses</option></select></div>
                             <div><label class="field-label" for="filter-sort">Ordenar</label><select id="filter-sort" onchange="resetAndRenderRegistos()"><option value="data_desc">Data (recente)</option><option value="data_asc">Data (antiga)</option><option value="valor_desc">Maior valor</option><option value="horas_desc">Mais horas</option></select></div>
+                            <div><label class="field-label" for="filter-group">Agrupar</label><select id="filter-group" onchange="resetAndRenderRegistos()"><option value="nenhum">Lista plana</option><option value="mes">Por mês</option><option value="cliente">Por cliente</option><option value="estado">Por estado</option></select></div>
                             <div><button type="button" class="btn btn-sm" onclick="clearAllFilters()"><i class="fa-solid fa-rotate-left"></i> Limpar</button></div>
                         </div>
                         <div class="multi-period-panel" id="multi-period-panel">
@@ -776,7 +904,7 @@
                             <thead>
                                 <tr>
                                     <th style="width:38px;"><input type="checkbox" id="select-all-page-cb" class="row-select-cb" aria-label="Selecionar todos da página" onchange="toggleSelectCurrentPage(this.checked)" /></th>
-                                    <th>Data</th><th>Cliente</th><th class="col-horario">Início</th><th class="col-horario">Fim</th><th>Horas</th><th class="col-valor-hora">Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th>
+                                    <th>Data</th><th>Cliente</th><th class="col-horario">Início</th><th class="col-horario">Fim</th><th>Horas</th><th class="col-valor-hora">Valor/h</th><th class="col-acrescimos">Acréscimos</th><th>Total</th><th class="col-notas-col">Notas</th><th>Estado</th><th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="registos-tbody"></tbody>
@@ -784,6 +912,8 @@
                     </div>
                     <div class="mobile-registos-list" id="registos-mobile-list"></div>
                     <div class="pagination-bar" id="registos-pagination"></div>
+                </div>
+                </div>
                 </div>
             </section>
 
@@ -900,6 +1030,7 @@
                 </div>
 
                 <div class="card" style="margin-bottom:0;">
+                    <div class="export-presets-bar" id="export-presets-bar"></div>
                     <div class="card-header">
                         <h2 class="card-title"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> Construtor de Exportação</h2>
                         <div id="pdf-filter-preview" style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.84rem;"></div>
@@ -993,6 +1124,25 @@
                                 <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-horario" onchange="previewLayoutFromForm()" /> Coluna Horário</label>
                                 <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-valor-hora" onchange="previewLayoutFromForm()" /> Coluna Valor/h</label>
                                 <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-notas" onchange="previewLayoutFromForm()" /> Ícone de Notas</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-acrescimos" onchange="previewLayoutFromForm()" /> Coluna Acréscimos</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-col-notas-col" onchange="previewLayoutFromForm()" /> Coluna Notas</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-two-col" onchange="previewLayoutFromForm()" /> Duas colunas (Desktop)</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-layout-privacy" onchange="previewLayoutFromForm()" /> Modo discreto (€)</label>
+                            </div>
+                        </div>
+                        <div><label class="field-label" for="cfg-layout-date-format">Formato de Data</label><select id="cfg-layout-date-format" onchange="previewLayoutFromForm()"><option value="iso">AAAA-MM-DD</option><option value="pt">DD/MM/AAAA</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-rounding">Arredondamento de Horas</label><select id="cfg-layout-rounding" onchange="previewLayoutFromForm()"><option value="0">Nenhum (exato)</option><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="30">30 minutos</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-rounding-mode">Direção Arredondamento</label><select id="cfg-layout-rounding-mode" onchange="previewLayoutFromForm()"><option value="nearest">Mais próximo</option><option value="up">Para cima</option><option value="down">Para baixo</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-long-shift">Alerta Turno Longo (horas)</label><input type="number" id="cfg-layout-long-shift" min="4" max="24" step="0.5" placeholder="12" /></div>
+                        <div class="col-span-2">
+                            <label class="field-label">KPIs Visíveis</label>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;">
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-kpi-dias" onchange="previewLayoutFromForm()" /> Dias</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-kpi-horas" onchange="previewLayoutFromForm()" /> Horas</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-kpi-noturno" onchange="previewLayoutFromForm()" /> Noturno</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-kpi-bruto" onchange="previewLayoutFromForm()" /> Valor Bruto</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-kpi-pendente" onchange="previewLayoutFromForm()" /> Por Receber</label>
+                                <label class="checkbox-row"><input type="checkbox" id="cfg-kpi-recebido" onchange="previewLayoutFromForm()" /> Recebido</label>
                             </div>
                         </div>
                     </div>
@@ -1019,6 +1169,28 @@
                             <select id="cfg-mobile-after-save">
                                 <option value="manter">Manter formulário aberto</option>
                                 <option value="recolher">Recolher automaticamente</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cfg-mobile-swipe-right-action">Ação Swipe Direita</label>
+                            <select id="cfg-mobile-swipe-right-action">
+                                <option value="toggle_pago">Marcar recebido / pendente</option>
+                                <option value="duplicar">Duplicar turno</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cfg-mobile-fab-mode">Comportamento do Botão (+)</label>
+                            <select id="cfg-mobile-fab-mode">
+                                <option value="novo">Abrir Novo Registo</option>
+                                <option value="menu">Menu rápido (Turno / Continuar / Despesa)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="cfg-mobile-card-tap">Toque no Cartão Mobile</label>
+                            <select id="cfg-mobile-card-tap">
+                                <option value="nenhum">Sem ação direta</option>
+                                <option value="editar">Editar registo</option>
+                                <option value="selecionar">Selecionar / desselecionar</option>
                             </select>
                         </div>
                         <div class="col-span-2">
@@ -1065,6 +1237,18 @@
                             <div class="col-3">
                                 <label class="field-label" for="cfg-cli-night-end">Fim Noturno</label>
                                 <input type="time" id="cfg-cli-night-end" />
+                            </div>
+                            <div class="col-3">
+                                <label class="field-label" for="cfg-cli-def-start">Início Habitual</label>
+                                <input type="time" id="cfg-cli-def-start" />
+                            </div>
+                            <div class="col-3">
+                                <label class="field-label" for="cfg-cli-def-end">Fim Habitual</label>
+                                <input type="time" id="cfg-cli-def-end" />
+                            </div>
+                            <div class="col-6">
+                                <label class="field-label" for="cfg-cli-def-note">Nota Padrão</label>
+                                <input type="text" id="cfg-cli-def-note" placeholder="Ex.: Turno habitual..." />
                             </div>
                         </div>
                         <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;">
@@ -1118,7 +1302,12 @@
             </section>
         </div>
 
-        <button type="button" class="mobile-fab" id="mobile-fab" onclick="focusNewRegisto()" title="Novo Registo" aria-label="Novo Registo"><i class="fa-solid fa-plus"></i></button>
+        <div class="fab-quick-menu" id="fab-quick-menu">
+            <button type="button" class="fab-menu-item" onclick="closeFabMenu();focusNewRegisto()"><i class="fa-solid fa-plus-circle"></i> Novo Turno</button>
+            <button type="button" class="fab-menu-item" onclick="closeFabMenu();switchTab('registos');setMobileRegistoFormExpanded(true);continueFromLastShift()"><i class="fa-solid fa-forward"></i> Continuar Último</button>
+            <button type="button" class="fab-menu-item" onclick="closeFabMenu();switchTab('financas');document.getElementById('despesa-form')?.scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-receipt"></i> Nova Despesa</button>
+        </div>
+        <button type="button" class="mobile-fab" id="mobile-fab" onclick="handleFabClick()" title="Novo Registo" aria-label="Novo Registo"><i class="fa-solid fa-plus"></i></button>
 
         <nav class="mobile-bottom-nav" aria-label="Navegação principal">
             <button type="button" class="m-tab-btn active" data-tab="registos" onclick="switchTab('registos')"><i class="fa-solid fa-calendar-check"></i><span>Registos</span></button>
@@ -1210,6 +1399,23 @@
             fabPos: 'direita',
             mobileFormExpanded: false,
             desktopFormExpanded: true,
+            desktopTwoCol: false,
+            colAcrescimos: false,
+            colNotasCol: false,
+            privacyMode: false,
+            dateFormat: 'iso',
+            roundingMinutes: 0,
+            roundingMode: 'nearest',
+            longShiftAlertHours: 12,
+            showKpiDias: true,
+            showKpiHoras: true,
+            showKpiNoturno: true,
+            showKpiBruto: true,
+            showKpiPendente: true,
+            showKpiRecebido: true,
+            swipeRightAction: 'toggle_pago',
+            fabMode: 'novo',
+            cardTapAction: 'nenhum',
             showProgress: true,
             showCalendar: true,
             showSurchargePreview: true,
@@ -1241,6 +1447,9 @@
             ssRate: 0,
             clienteRates: {},
             clienteNightWindows: {},
+            clienteDefaults: {},
+            savedViews: [],
+            exportPresets: [],
             bonuses: JSON.parse(JSON.stringify(DEFAULT_BONUSES)),
             layout: JSON.parse(JSON.stringify(DEFAULT_LAYOUT))
         };
@@ -1289,6 +1498,188 @@
 
         function formatCurrency(val) {
             return (Number(val) || 0).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function formatDateDisplay(iso) {
+            if (!iso || typeof iso !== 'string') return '-';
+            if (appData?.settings?.layout?.dateFormat === 'pt' && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+                const [y, m, d] = iso.split('-');
+                return `${d}/${m}/${y}`;
+            }
+            return iso;
+        }
+
+        function syncPrivacyIcons(isHidden) {
+            const ic = isHidden ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+            const dIcon = document.getElementById('privacy-icon-desktop');
+            const mIcon = document.getElementById('privacy-icon-mobile');
+            const dLbl = document.getElementById('privacy-label-desktop');
+            if (dIcon) dIcon.className = ic;
+            if (mIcon) mIcon.className = ic;
+            if (dLbl) dLbl.textContent = isHidden ? 'Mostrar valores' : 'Modo discreto';
+        }
+
+        function togglePrivacyMode() {
+            const next = !Boolean(appData?.settings?.layout?.privacyMode);
+            appData.settings.layout.privacyMode = next;
+            applyLayoutAttributes(appData.settings.layout);
+            saveToLocalStorage();
+            const cb = document.getElementById('cfg-layout-privacy');
+            if (cb) cb.checked = next;
+        }
+
+        function handleFabClick() {
+            if (appData?.settings?.layout?.fabMode === 'menu') {
+                document.getElementById('fab-quick-menu')?.classList.toggle('open');
+            } else {
+                focusNewRegisto();
+            }
+        }
+        function closeFabMenu() { document.getElementById('fab-quick-menu')?.classList.remove('open'); }
+
+        function duplicateRegisto(id) {
+            const orig = appData.registos.find((r) => String(r.id) === String(id));
+            if (!orig) return;
+            const nowISO = new Date().toISOString();
+            const copy = {
+                ...orig,
+                id: 'reg_' + Date.now(),
+                pago: false,
+                createdAt: nowISO,
+                updatedAt: nowISO
+            };
+            appData.registos.unshift(copy);
+            enqueueSync('addRegisto', copy);
+            saveToLocalStorage();
+            renderCalendarCarousel();
+            renderRegistos();
+            scheduleImmediateSync();
+            showToast('Turno duplicado (por receber)', 'success');
+        }
+
+        function renderQuickViewsBar() {
+            const bar = document.getElementById('quick-views-bar');
+            if (!bar) return;
+            const builtIn = [
+                { id: '_builtin_all', label: 'Todos', search: '', cliente: 'todos', status: 'todos', period: 'todos' },
+                { id: '_builtin_unpaid_month', label: 'Por receber (mês)', search: '', cliente: 'todos', status: 'pendente', period: 'mes_selecionado' },
+                { id: '_builtin_paid', label: 'Recebidos', search: '', cliente: 'todos', status: 'pago', period: 'todos' }
+            ];
+            const custom = Array.isArray(appData.settings.savedViews) ? appData.settings.savedViews : [];
+            const chips = builtIn.map((v) =>
+                `<button type="button" class="qv-chip" onclick="applyQuickView('${v.id}')">${escapeHTML(v.label)}</button>`
+            ).concat(custom.map((v, idx) =>
+                `<button type="button" class="qv-chip" onclick="applyQuickView('${escapeHTML(v.id)}')">${escapeHTML(v.label)}<span class="qv-del" onclick="event.stopPropagation();deleteQuickView(${idx})" title="Remover">&times;</span></button>`
+            ));
+            chips.push(`<button type="button" class="qv-chip" onclick="saveCurrentQuickView()" title="Guardar filtros atuais"><i class="fa-solid fa-bookmark"></i> Guardar vista</button>`);
+            bar.innerHTML = chips.join('');
+        }
+
+        function applyQuickView(id) {
+            const builtIn = {
+                _builtin_all: { search: '', cliente: 'todos', status: 'todos', period: 'todos' },
+                _builtin_unpaid_month: { search: '', cliente: 'todos', status: 'pendente', period: 'mes_selecionado' },
+                _builtin_paid: { search: '', cliente: 'todos', status: 'pago', period: 'todos' }
+            };
+            const v = builtIn[id] || (appData.settings.savedViews || []).find((x) => String(x.id) === String(id));
+            if (!v) return;
+            document.getElementById('filter-search').value = v.search || '';
+            document.getElementById('filter-cliente').value = v.cliente || 'todos';
+            document.getElementById('filter-status').value = v.status || 'todos';
+            document.getElementById('filter-period').value = v.period || 'todos';
+            document.getElementById('multi-period-panel').classList.toggle('open', v.period === 'anos_meses');
+            resetAndRenderRegistos();
+        }
+
+        function saveCurrentQuickView() {
+            const label = window.prompt('Nome para esta vista rápida:');
+            if (!label || !label.trim()) return;
+            if (!Array.isArray(appData.settings.savedViews)) appData.settings.savedViews = [];
+            appData.settings.savedViews.push({
+                id: 'qv_' + Date.now(),
+                label: label.trim().slice(0, 28),
+                search: document.getElementById('filter-search')?.value || '',
+                cliente: document.getElementById('filter-cliente')?.value || 'todos',
+                status: document.getElementById('filter-status')?.value || 'todos',
+                period: document.getElementById('filter-period')?.value || 'todos'
+            });
+            saveToLocalStorage();
+            renderQuickViewsBar();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast('Vista rápida guardada', 'success');
+        }
+
+        function deleteQuickView(idx) {
+            if (!Array.isArray(appData.settings.savedViews)) return;
+            appData.settings.savedViews.splice(idx, 1);
+            saveToLocalStorage();
+            renderQuickViewsBar();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+        }
+
+        function renderExportPresetsBar() {
+            const bar = document.getElementById('export-presets-bar');
+            if (!bar) return;
+            const builtIn = [
+                { id: '_exp_faturacao', label: 'Faturação mensal (sem estado)', kpis: true, horas: true, valores: true, estado: false, notas: false, orientacao: 'portrait' },
+                { id: '_exp_contabilidade', label: 'Contabilidade (completo)', kpis: true, horas: true, valores: true, estado: true, notas: true, orientacao: 'landscape' }
+            ];
+            const custom = Array.isArray(appData.settings.exportPresets) ? appData.settings.exportPresets : [];
+            const chips = builtIn.map((p) =>
+                `<button type="button" class="qv-chip" onclick="applyExportPreset('${p.id}')"><i class="fa-solid fa-layer-group"></i> ${escapeHTML(p.label)}</button>`
+            ).concat(custom.map((p, idx) =>
+                `<button type="button" class="qv-chip" onclick="applyExportPreset('${escapeHTML(p.id)}')">${escapeHTML(p.label)}<span class="qv-del" onclick="event.stopPropagation();deleteExportPreset(${idx})" title="Remover">&times;</span></button>`
+            ));
+            chips.push(`<button type="button" class="qv-chip" onclick="saveCurrentExportPreset()"><i class="fa-solid fa-plus"></i> Guardar modelo</button>`);
+            bar.innerHTML = chips.join('');
+        }
+
+        function applyExportPreset(id) {
+            const builtIn = {
+                _exp_faturacao: { kpis: true, horas: true, valores: true, estado: false, notas: false, orientacao: 'portrait' },
+                _exp_contabilidade: { kpis: true, horas: true, valores: true, estado: true, notas: true, orientacao: 'landscape' }
+            };
+            const p = builtIn[id] || (appData.settings.exportPresets || []).find((x) => String(x.id) === String(id));
+            if (!p) return;
+            document.getElementById('pdf-inc-kpis').checked = Boolean(p.kpis);
+            document.getElementById('pdf-inc-horas').checked = Boolean(p.horas);
+            document.getElementById('pdf-inc-valores').checked = Boolean(p.valores);
+            document.getElementById('pdf-inc-estado').checked = Boolean(p.estado);
+            document.getElementById('pdf-inc-notas').checked = Boolean(p.notas);
+            document.getElementById('pdf-orientacao').value = p.orientacao || 'portrait';
+            updateExportLivePreview();
+        }
+
+        function saveCurrentExportPreset() {
+            const label = window.prompt('Nome para o modelo de exportação:');
+            if (!label || !label.trim()) return;
+            if (!Array.isArray(appData.settings.exportPresets)) appData.settings.exportPresets = [];
+            appData.settings.exportPresets.push({
+                id: 'exp_' + Date.now(),
+                label: label.trim().slice(0, 32),
+                kpis: document.getElementById('pdf-inc-kpis').checked,
+                horas: document.getElementById('pdf-inc-horas').checked,
+                valores: document.getElementById('pdf-inc-valores').checked,
+                estado: document.getElementById('pdf-inc-estado').checked,
+                notas: document.getElementById('pdf-inc-notas').checked,
+                orientacao: document.getElementById('pdf-orientacao').value
+            });
+            saveToLocalStorage();
+            renderExportPresetsBar();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
+            showToast('Modelo de exportação guardado', 'success');
+        }
+
+        function deleteExportPreset(idx) {
+            if (!Array.isArray(appData.settings.exportPresets)) return;
+            appData.settings.exportPresets.splice(idx, 1);
+            saveToLocalStorage();
+            renderExportPresetsBar();
+            enqueueSync('saveSettings', appData.settings);
+            scheduleImmediateSync();
         }
 
         function formatHoursLabel(h) {
@@ -1439,6 +1830,23 @@
                 fabPos,
                 mobileFormExpanded: parseBoolFlag(l.mobileFormExpanded),
                 desktopFormExpanded: l.desktopFormExpanded === undefined ? true : parseBoolFlag(l.desktopFormExpanded),
+                desktopTwoCol: parseBoolFlag(l.desktopTwoCol),
+                colAcrescimos: parseBoolFlag(l.colAcrescimos),
+                colNotasCol: parseBoolFlag(l.colNotasCol),
+                privacyMode: parseBoolFlag(l.privacyMode),
+                dateFormat: l.dateFormat === 'pt' ? 'pt' : 'iso',
+                roundingMinutes: [0, 5, 15, 30].includes(Number(l.roundingMinutes)) ? Number(l.roundingMinutes) : 0,
+                roundingMode: ['nearest', 'up', 'down'].includes(l.roundingMode) ? l.roundingMode : 'nearest',
+                longShiftAlertHours: Number(l.longShiftAlertHours) >= 4 ? Number(l.longShiftAlertHours) : 12,
+                showKpiDias: l.showKpiDias === undefined ? true : parseBoolFlag(l.showKpiDias),
+                showKpiHoras: l.showKpiHoras === undefined ? true : parseBoolFlag(l.showKpiHoras),
+                showKpiNoturno: l.showKpiNoturno === undefined ? true : parseBoolFlag(l.showKpiNoturno),
+                showKpiBruto: l.showKpiBruto === undefined ? true : parseBoolFlag(l.showKpiBruto),
+                showKpiPendente: l.showKpiPendente === undefined ? true : parseBoolFlag(l.showKpiPendente),
+                showKpiRecebido: l.showKpiRecebido === undefined ? true : parseBoolFlag(l.showKpiRecebido),
+                swipeRightAction: l.swipeRightAction === 'duplicar' ? 'duplicar' : 'toggle_pago',
+                fabMode: l.fabMode === 'menu' ? 'menu' : 'novo',
+                cardTapAction: ['nenhum', 'editar', 'selecionar'].includes(l.cardTapAction) ? l.cardTapAction : 'nenhum',
                 showProgress: l.showProgress === undefined ? true : parseBoolFlag(l.showProgress),
                 showCalendar: l.showCalendar === undefined ? true : parseBoolFlag(l.showCalendar),
                 showSurchargePreview: l.showSurchargePreview === undefined ? true : parseBoolFlag(l.showSurchargePreview),
@@ -1478,6 +1886,9 @@
                 ssRate: Number(s.ssRate) || 0,
                 clienteRates: (s.clienteRates && typeof s.clienteRates === 'object') ? { ...s.clienteRates } : {},
                 clienteNightWindows: (s.clienteNightWindows && typeof s.clienteNightWindows === 'object') ? { ...s.clienteNightWindows } : {},
+                clienteDefaults: (s.clienteDefaults && typeof s.clienteDefaults === 'object') ? { ...s.clienteDefaults } : {},
+                savedViews: Array.isArray(s.savedViews) ? s.savedViews : [],
+                exportPresets: Array.isArray(s.exportPresets) ? s.exportPresets : [],
                 bonuses: normalizeBonuses(s.bonuses),
                 layout: normalizeLayout(s.layout)
             };
@@ -1532,6 +1943,17 @@
             document.body.dataset.colHorario = l.colHorario ? '1' : '0';
             document.body.dataset.colValorHora = l.colValorHora ? '1' : '0';
             document.body.dataset.colNotas = l.colNotas ? '1' : '0';
+            document.body.dataset.colAcrescimos = l.colAcrescimos ? '1' : '0';
+            document.body.dataset.colNotasCol = l.colNotasCol ? '1' : '0';
+            document.body.dataset.desktopTwoCol = l.desktopTwoCol ? '1' : '0';
+            document.body.dataset.privacyMode = l.privacyMode ? '1' : '0';
+            document.body.dataset.hideKpiDias = l.showKpiDias ? '0' : '1';
+            document.body.dataset.hideKpiHoras = l.showKpiHoras ? '0' : '1';
+            document.body.dataset.hideKpiNoturno = l.showKpiNoturno ? '0' : '1';
+            document.body.dataset.hideKpiBruto = l.showKpiBruto ? '0' : '1';
+            document.body.dataset.hideKpiPendente = l.showKpiPendente ? '0' : '1';
+            document.body.dataset.hideKpiRecebido = l.showKpiRecebido ? '0' : '1';
+            syncPrivacyIcons(l.privacyMode);
             document.body.dataset.swipeEnabled = l.swipeEnabled ? '1' : '0';
             document.body.dataset.swipeRight = l.swipeRightEnabled ? '1' : '0';
             document.body.dataset.swipeLeft = l.swipeLeftEnabled ? '1' : '0';
@@ -1601,7 +2023,21 @@
                 tabularNums: document.getElementById('cfg-layout-tabular-nums')?.checked,
                 colHorario: document.getElementById('cfg-layout-col-horario')?.checked,
                 colValorHora: document.getElementById('cfg-layout-col-valor-hora')?.checked,
-                colNotas: document.getElementById('cfg-layout-col-notas')?.checked
+                colNotas: document.getElementById('cfg-layout-col-notas')?.checked,
+                colAcrescimos: document.getElementById('cfg-layout-col-acrescimos')?.checked,
+                colNotasCol: document.getElementById('cfg-layout-col-notas-col')?.checked,
+                desktopTwoCol: document.getElementById('cfg-layout-two-col')?.checked,
+                privacyMode: document.getElementById('cfg-layout-privacy')?.checked,
+                dateFormat: document.getElementById('cfg-layout-date-format')?.value || 'iso',
+                roundingMinutes: Number(document.getElementById('cfg-layout-rounding')?.value) || 0,
+                roundingMode: document.getElementById('cfg-layout-rounding-mode')?.value || 'nearest',
+                longShiftAlertHours: Number(document.getElementById('cfg-layout-long-shift')?.value) || 12,
+                showKpiDias: document.getElementById('cfg-kpi-dias')?.checked,
+                showKpiHoras: document.getElementById('cfg-kpi-horas')?.checked,
+                showKpiNoturno: document.getElementById('cfg-kpi-noturno')?.checked,
+                showKpiBruto: document.getElementById('cfg-kpi-bruto')?.checked,
+                showKpiPendente: document.getElementById('cfg-kpi-pendente')?.checked,
+                showKpiRecebido: document.getElementById('cfg-kpi-recebido')?.checked
             });
         }
 
@@ -1657,7 +2093,10 @@
                 hapticsEnabled: document.getElementById('cfg-mobile-haptics')?.checked,
                 mobileCompactCards: document.getElementById('cfg-mobile-compact')?.checked,
                 collapseFormAfterSaveMobile: document.getElementById('cfg-mobile-after-save')?.value === 'recolher',
-                shiftPresets: parseShiftPresets(document.getElementById('cfg-mobile-shift-presets')?.value)
+                shiftPresets: parseShiftPresets(document.getElementById('cfg-mobile-shift-presets')?.value),
+                swipeRightAction: document.getElementById('cfg-mobile-swipe-right-action')?.value || 'toggle_pago',
+                fabMode: document.getElementById('cfg-mobile-fab-mode')?.value || 'novo',
+                cardTapAction: document.getElementById('cfg-mobile-card-tap')?.value || 'nenhum'
             });
         }
 
@@ -1710,6 +2149,9 @@
             setChk('cfg-mobile-compact', l.mobileCompactCards);
             setVal('cfg-mobile-after-save', l.collapseFormAfterSaveMobile ? 'recolher' : 'manter');
             setVal('cfg-mobile-shift-presets', (l.shiftPresets || []).join(', '));
+            setVal('cfg-mobile-swipe-right-action', l.swipeRightAction || 'toggle_pago');
+            setVal('cfg-mobile-fab-mode', l.fabMode || 'novo');
+            setVal('cfg-mobile-card-tap', l.cardTapAction || 'nenhum');
         }
 
         function pressPin(d) { if (pinBuffer.length < 4) { pinBuffer += d; triggerHaptic(10); updatePinDots(); if (pinBuffer.length === 4) setTimeout(submitPin, 120); } }
@@ -1775,7 +2217,15 @@
             const [h2, m2] = fim.split(':').map(Number);
             let s = h1 * 60 + m1, e = h2 * 60 + m2;
             if (e <= s) e += 1440;
-            return Math.max(0, (e - s) / 60);
+            let mins = Math.max(0, e - s);
+            const rStep = Number(appData?.settings?.layout?.roundingMinutes) || 0;
+            if (rStep > 0) {
+                const rMode = appData?.settings?.layout?.roundingMode || 'nearest';
+                if (rMode === 'up') mins = Math.ceil(mins / rStep) * rStep;
+                else if (rMode === 'down') mins = Math.floor(mins / rStep) * rStep;
+                else mins = Math.round(mins / rStep) * rStep;
+            }
+            return mins / 60;
         }
 
         function parseTimeToMinutes(timeStr) {
@@ -2036,6 +2486,12 @@
                 if (nw.start) nsEl.value = nw.start;
                 if (nw.end) neEl.value = nw.end;
             }
+            const defs = cli && appData.settings.clienteDefaults ? appData.settings.clienteDefaults[cli] : null;
+            if (defs && !document.getElementById('reg-id').value) {
+                if (defs.start && !document.getElementById('reg-inicio').value) document.getElementById('reg-inicio').value = defs.start;
+                if (defs.end && !document.getElementById('reg-fim').value) document.getElementById('reg-fim').value = defs.end;
+                if (defs.note && !document.getElementById('reg-notas').value) document.getElementById('reg-notas').value = defs.note;
+            }
             onRegistoFormChange();
         }
         function onRegistoFormChange() {
@@ -2096,6 +2552,8 @@
             const notasVal = document.getElementById('reg-notas').value.trim();
             if (!clienteVal || !dataVal || !inicioVal || !fimVal) return showToast('Preencha data, cliente, início e fim', 'warning');
             if (hasShiftOverlap({ data: dataVal, inicio: inicioVal, fim: fimVal }, idInput)) showToast('Atenção: existe sobreposição horária neste dia', 'warning');
+            const maxShift = Number(appData?.settings?.layout?.longShiftAlertHours) || 12;
+            if (calculateDurationHours(inicioVal, fimVal) > maxShift) showToast(`Atenção: turno superior a ${maxShift}h`, 'warning');
             const nowISO = new Date().toISOString(), existing = isEdit ? appData.registos.find((r) => String(r.id) === idInput) : null;
             const regObj = { id: idInput || ('reg_' + Date.now()), data: dataVal, cliente: clienteVal, inicio: inicioVal, fim: fimVal, valorHora: valorHoraVal, pago: pagoVal, bonusManualEnabled: bonusManualEnabledVal, bonusManualPct: bonusManualPctVal, bonusNightStart: bonusNightStartVal, bonusNightEnd: bonusNightEndVal, notas: notasVal, createdAt: (existing && existing.createdAt) || nowISO, updatedAt: nowISO };
             if (valorHoraVal > 0 && appData.settings.clienteRates[clienteVal] !== valorHoraVal) { appData.settings.clienteRates[clienteVal] = valorHoraVal; enqueueSync('saveSettings', appData.settings); }
@@ -2200,9 +2658,36 @@
             selectAllCb.checked = pageItems.length > 0 && selectedInPage === pageItems.length;
             selectAllCb.indeterminate = selectedInPage > 0 && selectedInPage < pageItems.length;
 
-            if (!pageItems.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:24px;">Sem registos para os filtros selecionados.</td></tr>'; mobileList.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.86rem;">Sem registos para os filtros selecionados.</div>'; pagEl.innerHTML = ''; updateBulkActionBar(); return; }
+            if (!pageItems.length) { tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:var(--text-muted);padding:24px;">Sem registos para os filtros selecionados.</td></tr>'; mobileList.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.86rem;">Sem registos para os filtros selecionados.</div>'; pagEl.innerHTML = ''; updateBulkActionBar(); return; }
+            const groupMode = document.getElementById('filter-group')?.value || 'nenhum';
             let prevDate = null;
-            tbody.innerHTML = pageItems.map((r) => {
+            if (groupMode !== 'nenhum') {
+                const groups = new Map();
+                pageItems.forEach((r) => {
+                    const key = groupMode === 'mes' ? (String(r.data || '').slice(0, 7) || 'Sem data')
+                        : groupMode === 'cliente' ? (String(r.cliente || '').trim() || 'Sem cliente')
+                        : (parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber');
+                    if (!groups.has(key)) groups.set(key, []);
+                    groups.get(key).push(r);
+                });
+                const out = [];
+                groups.forEach((items, gKey) => {
+                    const gHours = items.reduce((a, x) => a + calculateDurationHours(x.inicio, x.fim), 0);
+                    const gTotal = items.reduce((a, x) => a + getRegistoTotal(x), 0);
+                    out.push(`<tr class="group-header-row"><td colspan="12">${escapeHTML(gKey)} (${items.length})</td></tr>`);
+                    items.forEach((r) => {
+                        const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
+                        const dateKey = String(r.data || '-');
+                        const noteText = String(r.notas || '').trim();
+                        const noteBadge = noteText ? `<span class="note-tooltip-badge" title="${escapeHTML(noteText)}"><i class="fa-regular fa-comment-dots"></i></span>` : '';
+                        const nightBadgeHtml = bd.nightExtra > 0 ? `<span class="night-value-pill"><i class="fa-solid fa-moon"></i> +${escapeHTML(formatCurrency(bd.nightExtra))}</span>` : '';
+                        const acrescText = bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '—';
+                        out.push(`<tr class="${isPaid ? 'status-paid-row' : 'status-pending-row'} ${isChecked ? 'is-selected' : ''}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(formatDateDisplay(dateKey))}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="col-acrescimos">${escapeHTML(acrescText)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td class="col-notas-col" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHTML(noteText)}">${escapeHTML(noteText || '—')}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="duplicateRegisto('${safeId}')" title="Duplicar"><i class="fa-regular fa-copy"></i></button><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`);
+                    });
+                    out.push(`<tr class="group-subtotal-row"><td colspan="12">Subtotal ${escapeHTML(gKey)}: ${formatHoursLabel(gHours)} · ${formatCurrency(gTotal)}</td></tr>`);
+                });
+                tbody.innerHTML = out.join('');
+            } else tbody.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
                 const dateKey = String(r.data || '-');
                 const isGroupStart = prevDate !== null && prevDate !== dateKey;
@@ -2217,7 +2702,9 @@
                     isPaid ? 'status-paid-row' : 'status-pending-row',
                     isChecked ? 'is-selected' : ''
                 ].filter(Boolean).join(' ');
-                return `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+                const acrescText = bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '—';
+                const rowHtml = `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(formatDateDisplay(dateKey))}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="col-acrescimos">${escapeHTML(acrescText)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td class="col-notas-col" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHTML(noteText)}">${escapeHTML(noteText || '—')}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="duplicateRegisto('${safeId}')" title="Duplicar"><i class="fa-regular fa-copy"></i></button><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+                return rowHtml;
             }).join('');
             mobileList.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
@@ -2266,7 +2753,10 @@
                     if (leftBg) leftBg.style.opacity = '0';
                     if (l.swipeRightEnabled && currentX > th.triggerRight) {
                         card.style.transform = ''; activeSwipedCard = null;
-                        if (card.dataset.regId) togglePagoStatus(card.dataset.regId);
+                        if (card.dataset.regId) {
+                            if (l.swipeRightAction === 'duplicar') duplicateRegisto(card.dataset.regId);
+                            else togglePagoStatus(card.dataset.regId);
+                        }
                     } else if (l.swipeLeftEnabled && currentX < -th.triggerLeft) {
                         card.style.transform = `translateX(${th.openLeft}px)`; activeSwipedCard = card;
                     } else {
@@ -2813,7 +3303,38 @@
         function printExportPreview() {
             if (!exportPreviewState.printHtml) return;
             const pageCss = exportPreviewState.orientation === 'landscape' ? '@page { size: A4 landscape; margin: 12mm; }' : '@page { size: A4 portrait; margin: 12mm; }';
-            const docHtml = `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>${escapeHTML(exportPreviewState.filename)}</title><style>${pageCss} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1C1C1E;margin:0;} h4{margin:0 0 4px;} .preview-meta{font-size:12px;color:#555;margin-bottom:10px;} .preview-kpis{font-size:12px;background:#F4F4F6;padding:8px 10px;border-radius:6px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;font-size:11px;} th{background:#1C1C1E;color:#fff;padding:6px;text-align:left;} td{border-bottom:1px solid #DDD;padding:6px;} tr.total-row td{font-weight:700;background:#F2F2F7;border-top:2px solid #1C1C1E;}</style></head><body>${exportPreviewState.printHtml}</body></html>`;
+            const docHtml = `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>${escapeHTML(exportPreviewState.filename)}</title><style>${pageCss} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1C1C1E;margin:0;} h4{margin:0 0 4px;} .preview-meta{font-size:12px;color:#555;margin-bottom:10px;} .preview-kpis{font-size:12px;background:#F4F4F6;padding:8px 10px;border-radius:6px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;font-size:11px;} th{background:#1C1C1E;color:#fff;padding:6px;text-align:left;} td{border-bottom:1px solid #DDD;padding:6px;} tr.total-row td{font-weight:700;background:#F2F2F7;border-top:2px solid #1C1C1E;}
+/* === CONFIGURAÇÕES: SECÇÕES COLAPSÁVEIS === */
+#sec-configuracoes > .card.cfg-collapsible > .card-header {
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.15s ease;
+}
+#sec-configuracoes > .card.cfg-collapsible > .card-header:hover {
+    opacity: 0.88;
+}
+#sec-configuracoes > .card.cfg-collapsible.is-collapsed > .card-header {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+#sec-configuracoes > .card.cfg-collapsible.is-collapsed > :not(.card-header) {
+    display: none !important;
+}
+#sec-configuracoes > .card.cfg-collapsible .cfg-chevron {
+    margin-left: auto;
+    font-size: 0.9rem;
+    color: var(--text-muted, #64748b);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+#sec-configuracoes > .card.cfg-collapsible:not(.is-collapsed) .cfg-chevron {
+    transform: rotate(180deg);
+}
+#sec-configuracoes > .card.cfg-collapsible > .card-header .card-title {
+    flex: 1 1 auto;
+}
+</style></head><body>${exportPreviewState.printHtml}</body></html>`;
             const win = window.open('', '_blank', 'width=900,height=700');
             if (win) {
                 win.document.write(docHtml);
@@ -2901,6 +3422,20 @@
             document.getElementById('cfg-layout-col-horario').checked = l.colHorario;
             document.getElementById('cfg-layout-col-valor-hora').checked = l.colValorHora;
             document.getElementById('cfg-layout-col-notas').checked = l.colNotas;
+            document.getElementById('cfg-layout-col-acrescimos').checked = l.colAcrescimos;
+            document.getElementById('cfg-layout-col-notas-col').checked = l.colNotasCol;
+            document.getElementById('cfg-layout-two-col').checked = l.desktopTwoCol;
+            document.getElementById('cfg-layout-privacy').checked = l.privacyMode;
+            document.getElementById('cfg-layout-date-format').value = l.dateFormat;
+            document.getElementById('cfg-layout-rounding').value = String(l.roundingMinutes);
+            document.getElementById('cfg-layout-rounding-mode').value = l.roundingMode;
+            document.getElementById('cfg-layout-long-shift').value = l.longShiftAlertHours;
+            document.getElementById('cfg-kpi-dias').checked = l.showKpiDias;
+            document.getElementById('cfg-kpi-horas').checked = l.showKpiHoras;
+            document.getElementById('cfg-kpi-noturno').checked = l.showKpiNoturno;
+            document.getElementById('cfg-kpi-bruto').checked = l.showKpiBruto;
+            document.getElementById('cfg-kpi-pendente').checked = l.showKpiPendente;
+            document.getElementById('cfg-kpi-recebido').checked = l.showKpiRecebido;
             populateMobileGesturesForm();
             document.getElementById('cfg-bonus-noturno-ativo').checked = s.bonuses.noturno.enabled; document.getElementById('cfg-bonus-noturno-pct').value = s.bonuses.noturno.pct; document.getElementById('cfg-bonus-noturno-inicio').value = s.bonuses.noturno.start; document.getElementById('cfg-bonus-noturno-fim').value = s.bonuses.noturno.end;
             document.getElementById('cfg-bonus-fds-ativo').checked = s.bonuses.fds.enabled; document.getElementById('cfg-bonus-fds-pct').value = s.bonuses.fds.pct; document.getElementById('cfg-bonus-fds-dias').value = s.bonuses.fds.daysMode;
@@ -2947,6 +3482,10 @@
             document.getElementById('cfg-cli-rate').value = rates[name] !== undefined ? rates[name] : '';
             document.getElementById('cfg-cli-night-start').value = nw.start || '';
             document.getElementById('cfg-cli-night-end').value = nw.end || '';
+            const df = (appData.settings.clienteDefaults && appData.settings.clienteDefaults[name]) || {};
+            document.getElementById('cfg-cli-def-start').value = df.start || '';
+            document.getElementById('cfg-cli-def-end').value = df.end || '';
+            document.getElementById('cfg-cli-def-note').value = df.note || '';
             const cancelBtn = document.getElementById('btn-cancel-edit-cli-cfg');
             const saveTxt = document.getElementById('btn-save-cli-cfg-text');
             if (cancelBtn) cancelBtn.style.display = 'inline-flex';
@@ -2961,6 +3500,9 @@
             document.getElementById('cfg-cli-rate').value = '';
             document.getElementById('cfg-cli-night-start').value = '';
             document.getElementById('cfg-cli-night-end').value = '';
+            if (document.getElementById('cfg-cli-def-start')) document.getElementById('cfg-cli-def-start').value = '';
+            if (document.getElementById('cfg-cli-def-end')) document.getElementById('cfg-cli-def-end').value = '';
+            if (document.getElementById('cfg-cli-def-note')) document.getElementById('cfg-cli-def-note').value = '';
             const cancelBtn = document.getElementById('btn-cancel-edit-cli-cfg');
             const saveTxt = document.getElementById('btn-save-cli-cfg-text');
             if (cancelBtn) cancelBtn.style.display = 'none';
@@ -2991,6 +3533,13 @@
             } else {
                 delete appData.settings.clienteNightWindows[name];
             }
+            if (!appData.settings.clienteDefaults || typeof appData.settings.clienteDefaults !== 'object') appData.settings.clienteDefaults = {};
+            if (origName && origName !== name) delete appData.settings.clienteDefaults[origName];
+            const defStart = (document.getElementById('cfg-cli-def-start')?.value || '').trim();
+            const defEnd = (document.getElementById('cfg-cli-def-end')?.value || '').trim();
+            const defNote = (document.getElementById('cfg-cli-def-note')?.value || '').trim();
+            if (defStart || defEnd || defNote) appData.settings.clienteDefaults[name] = { start: defStart, end: defEnd, note: defNote };
+            else delete appData.settings.clienteDefaults[name];
             cancelEditClienteConfig();
             saveToLocalStorage();
             renderClientesConfigTable();
@@ -3184,7 +3733,7 @@
         function initAppAfterAuth() {
             applyTheme(); refreshClientesUI(); resetRegistoForm(selectedCalendarDate);
             setMobileRegistoFormExpanded(window.innerWidth <= 900 ? Boolean(appData?.settings?.layout?.mobileFormExpanded) : (appData?.settings?.layout?.desktopFormExpanded !== false));
-            renderCalendarCarousel(); renderRegistos(); updateFinancas(); populateExportFilters(); populateSettingsForm(); updateSyncUI();
+            renderQuickViewsBar(); renderExportPresetsBar(); renderCalendarCarousel(); renderRegistos(); updateFinancas(); populateExportFilters(); populateSettingsForm(); updateSyncUI();
             const startTab = appData?.settings?.layout?.defaultTab || 'registos';
             if (startTab !== 'registos') switchTab(startTab);
             if (navigator.onLine && appData.settings.scriptUrl) syncData(false);
@@ -3209,6 +3758,19 @@
                 const loginEl = document.getElementById('login-screen');
                 const isLoginVisible = loginEl && loginEl.style.display !== 'none';
                 const tag = (e.target && e.target.tagName) || '';
+                if (!isLoginVisible && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    if (e.key === '/' && currentTab === 'registos') {
+                        e.preventDefault();
+                        document.getElementById('filters-card')?.classList.remove('mobile-collapsed');
+                        document.getElementById('filter-search')?.focus();
+                        return;
+                    }
+                    if ((e.key === 'n' || e.key === 'N') && currentTab === 'registos') {
+                        e.preventDefault();
+                        focusNewRegisto();
+                        return;
+                    }
+                }
                 if (isLoginVisible && tag !== 'INPUT' && tag !== 'TEXTAREA') {
                     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pressPin(e.key); }
                     else if (e.key === 'Backspace') { e.preventDefault(); backspacePin(); }
@@ -3218,5 +3780,56 @@
             if (sessionStorage.getItem('gh_auth_ok') === '1') { document.getElementById('login-screen').style.display = 'none'; document.getElementById('app-content').style.display = 'flex'; initAppAfterAuth(); }
         });
     </script>
+
+<script>
+(function initCollapsibleSettings() {
+    function setup() {
+        var sec = document.getElementById('sec-configuracoes');
+        if (!sec) return;
+        var cards = sec.querySelectorAll(':scope > .card');
+        cards.forEach(function(card) {
+            if (card.classList.contains('cfg-collapsible')) return;
+            var header = card.querySelector(':scope > .card-header');
+            if (!header) return;
+
+            card.classList.add('cfg-collapsible', 'is-collapsed');
+            header.setAttribute('role', 'button');
+            header.setAttribute('tabindex', '0');
+            header.setAttribute('aria-expanded', 'false');
+
+            if (!header.querySelector('.cfg-chevron')) {
+                var chev = document.createElement('i');
+                chev.className = 'fa-solid fa-chevron-down cfg-chevron';
+                chev.setAttribute('aria-hidden', 'true');
+                header.appendChild(chev);
+            }
+
+            function toggle() {
+                var collapsed = card.classList.toggle('is-collapsed');
+                header.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            }
+
+            header.addEventListener('click', function(e) {
+                if (e.target.closest('button, a, input, select, textarea, label')) return;
+                toggle();
+            });
+
+            header.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.target.closest('button, a, input, select, textarea, label')) return;
+                    e.preventDefault();
+                    toggle();
+                }
+            });
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setup);
+    } else {
+        setup();
+    }
+})();
+</script>
 </body>
 </html>
