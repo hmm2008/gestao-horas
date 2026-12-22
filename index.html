@@ -501,6 +501,11 @@
         .mobile-collapsible-header { display: none; }
         .mobile-collapse-chevron { display: none; }
 
+        #registo-form-card .mobile-collapsible-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; margin-bottom: 0 !important; }
+        #registo-form-card .mobile-collapse-chevron { display: inline-flex; color: var(--text-muted); }
+        #registo-form-card.mobile-collapsed .mobile-collapsible-body { display: none; }
+        #registo-form-card:not(.mobile-collapsed) .mobile-collapsible-header { margin-bottom: 14px !important; }
+
         @media (max-width: 900px) {
             #app-content { height: auto; min-height: 100vh; overflow: visible; }
             .sidebar { display: none; }
@@ -977,6 +982,7 @@
                         <div><label class="field-label" for="cfg-layout-default-tab">Aba Inicial</label><select id="cfg-layout-default-tab"><option value="registos">Registos</option><option value="financas">Finanças</option><option value="agenda">Agenda</option><option value="estatisticas">Estatísticas</option><option value="exportar">Exportar</option></select></div>
                         <div><label class="field-label" for="cfg-layout-fab-pos">Posição do Botão (+)</label><select id="cfg-layout-fab-pos" onchange="previewLayoutFromForm()"><option value="direita">Direita</option><option value="esquerda">Esquerda</option><option value="oculto">Oculto</option></select></div>
                         <div><label class="field-label" for="cfg-layout-mobile-form">Formulário no Mobile</label><select id="cfg-layout-mobile-form"><option value="colapsado">Colapsado</option><option value="expandido">Expandido</option></select></div>
+                        <div><label class="field-label" for="cfg-layout-desktop-form">Formulário no Desktop</label><select id="cfg-layout-desktop-form"><option value="expandido">Expandido</option><option value="colapsado">Colapsado</option></select></div>
                         <div class="col-span-2">
                             <label class="field-label">Blocos e Colunas Visíveis</label>
                             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">
@@ -1203,6 +1209,7 @@
             defaultTab: 'registos',
             fabPos: 'direita',
             mobileFormExpanded: false,
+            desktopFormExpanded: true,
             showProgress: true,
             showCalendar: true,
             showSurchargePreview: true,
@@ -1431,6 +1438,7 @@
                 defaultTab,
                 fabPos,
                 mobileFormExpanded: parseBoolFlag(l.mobileFormExpanded),
+                desktopFormExpanded: l.desktopFormExpanded === undefined ? true : parseBoolFlag(l.desktopFormExpanded),
                 showProgress: l.showProgress === undefined ? true : parseBoolFlag(l.showProgress),
                 showCalendar: l.showCalendar === undefined ? true : parseBoolFlag(l.showCalendar),
                 showSurchargePreview: l.showSurchargePreview === undefined ? true : parseBoolFlag(l.showSurchargePreview),
@@ -1586,6 +1594,7 @@
                 defaultTab: document.getElementById('cfg-layout-default-tab')?.value,
                 fabPos: document.getElementById('cfg-layout-fab-pos')?.value,
                 mobileFormExpanded: document.getElementById('cfg-layout-mobile-form')?.value === 'expandido',
+                desktopFormExpanded: document.getElementById('cfg-layout-desktop-form')?.value !== 'colapsado',
                 showProgress: document.getElementById('cfg-layout-show-progress')?.checked,
                 showCalendar: document.getElementById('cfg-layout-show-calendar')?.checked,
                 showSurchargePreview: document.getElementById('cfg-layout-show-surcharge')?.checked,
@@ -1608,7 +1617,7 @@
             appData.settings.layout = readLayoutFromForm();
             saveToLocalStorage();
             applyTheme();
-            setMobileRegistoFormExpanded(appData.settings.layout.mobileFormExpanded);
+            setMobileRegistoFormExpanded(window.innerWidth <= 900 ? appData.settings.layout.mobileFormExpanded : appData.settings.layout.desktopFormExpanded);
             enqueueSync('saveSettings', appData.settings);
             scheduleImmediateSync();
             showToast('Layout guardado', 'success');
@@ -1631,7 +1640,7 @@
             populateSettingsForm();
             saveToLocalStorage();
             applyTheme();
-            setMobileRegistoFormExpanded(appData.settings.layout.mobileFormExpanded);
+            setMobileRegistoFormExpanded(window.innerWidth <= 900 ? appData.settings.layout.mobileFormExpanded : appData.settings.layout.desktopFormExpanded);
             enqueueSync('saveSettings', appData.settings);
             scheduleImmediateSync();
             showToast('Layout reposto para o padrão', 'info');
@@ -2884,6 +2893,7 @@
             document.getElementById('cfg-layout-default-tab').value = l.defaultTab;
             document.getElementById('cfg-layout-fab-pos').value = l.fabPos;
             document.getElementById('cfg-layout-mobile-form').value = l.mobileFormExpanded ? 'expandido' : 'colapsado';
+            document.getElementById('cfg-layout-desktop-form').value = l.desktopFormExpanded ? 'expandido' : 'colapsado';
             document.getElementById('cfg-layout-show-progress').checked = l.showProgress;
             document.getElementById('cfg-layout-show-calendar').checked = l.showCalendar;
             document.getElementById('cfg-layout-show-surcharge').checked = l.showSurchargePreview;
@@ -3173,7 +3183,7 @@
 
         function initAppAfterAuth() {
             applyTheme(); refreshClientesUI(); resetRegistoForm(selectedCalendarDate);
-            setMobileRegistoFormExpanded(Boolean(appData?.settings?.layout?.mobileFormExpanded));
+            setMobileRegistoFormExpanded(window.innerWidth <= 900 ? Boolean(appData?.settings?.layout?.mobileFormExpanded) : (appData?.settings?.layout?.desktopFormExpanded !== false));
             renderCalendarCarousel(); renderRegistos(); updateFinancas(); populateExportFilters(); populateSettingsForm(); updateSyncUI();
             const startTab = appData?.settings?.layout?.defaultTab || 'registos';
             if (startTab !== 'registos') switchTab(startTab);
