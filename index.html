@@ -553,53 +553,6 @@
             .m-tab-btn.active { color: var(--primary); }
             .m-tab-btn i { font-size: 1.05rem; }
         }
-
-        /* === MELHORIAS DE LAYOUT E ACESSIBILIDADE === */
-        .calendar-nav-group { display: flex; align-items: center; gap: 6px; }
-        .calendar-nav-month .calendar-month-label { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.01em; min-width: 120px; text-align: center; }
-        .calendar-nav-day { padding-left: 10px; border-left: 1px solid var(--border-light); }
-        .calendar-nav-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-right: 2px; }
-
-        /* Foco visível em botões de ícone */
-        .icon-action-btn:focus-visible,
-        .m-action-btn:focus-visible,
-        .page-btn:focus-visible,
-        .preset-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.28); border-color: var(--primary); }
-
-        /* Indicação subtil de scroll horizontal no carrossel */
-        .calendar-carousel { mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%); padding-left: 6px; padding-right: 6px; }
-
-        /* Aviso inline de sobreposição horária */
-        .inline-overlap-warning { display: none; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; color: var(--warning); background: rgba(255, 149, 0, 0.12); border: 1px solid rgba(255, 149, 0, 0.35); }
-        .inline-overlap-warning.visible { display: flex; }
-
-        /* Alinhamento numérico à direita na tabela */
-        table thead th.col-num,
-        #registos-tbody td.col-num,
-        #registos-tbody td.ledger-total-cell { text-align: right; font-variant-numeric: tabular-nums; }
-
-        /* Evitar zoom automático no iOS em inputs */
-        @media (max-width: 900px) {
-            input, select, textarea { font-size: 16px; }
-            .calendar-nav-day { padding-left: 0; border-left: none; }
-            .calendar-nav-month .calendar-month-label { min-width: auto; }
-        }
-
-        /* Patamar intermédio de KPIs para tablets / ecrãs médios */
-        @media (max-width: 1200px) and (min-width: 901px) {
-            .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-
-        /* Scroll horizontal suave para chips de exportação em mobile */
-        @media (max-width: 640px) {
-            .export-chips-wrap { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
-            .export-chips-wrap .export-chip { flex-shrink: 0; }
-        }
-
-        /* Indicador de alterações por guardar nas Configurações */
-        .card.has-unsaved-changes { border-color: rgba(255, 149, 0, 0.55); box-shadow: var(--shadow-card), 0 0 0 1px rgba(255, 149, 0, 0.25); }
-        .unsaved-badge { display: none; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; color: var(--warning); background: rgba(255, 149, 0, 0.14); }
-        .card.has-unsaved-changes .unsaved-badge { display: inline-flex; align-items: center; gap: 4px; }
     </style>
 </head>
 <body class="tema-macos">
@@ -710,13 +663,12 @@
 
                 <div class="calendar-strip-card">
                     <div class="calendar-strip-top">
-                        <div class="calendar-nav-group calendar-nav-month">
-                            <button type="button" class="icon-action-btn" onclick="changeCalendarMonth(-1)" title="Mês anterior" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <button type="button" class="icon-action-btn" onclick="changeCalendarMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
                             <span class="calendar-month-label" id="calendar-month-label">Mês</span>
-                            <button type="button" class="icon-action-btn" onclick="changeCalendarMonth(1)" title="Mês seguinte" aria-label="Mês seguinte"><i class="fa-solid fa-chevron-right"></i></button>
+                            <button type="button" class="icon-action-btn" onclick="changeCalendarMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
                         </div>
-                        <div class="calendar-nav-group calendar-nav-day">
-                            <span class="calendar-nav-label">Dia</span>
+                        <div style="display:flex;align-items:center;gap:6px;">
                             <button type="button" class="icon-action-btn" onclick="changeSelectedDay(-1)" title="Dia anterior" aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
                             <button type="button" class="btn btn-sm" onclick="goToTodayCalendar()">Hoje</button>
                             <button type="button" class="icon-action-btn" onclick="changeSelectedDay(1)" title="Dia seguinte" aria-label="Dia seguinte"><i class="fa-solid fa-chevron-right"></i></button>
@@ -766,7 +718,6 @@
                                 </div>
                                 <div class="col-12"><label class="field-label" for="reg-notas">Notas</label><input type="text" id="reg-notas" placeholder="Observações do turno..." oninput="evaluateFormDirty()" /></div>
                             </div>
-                            <div class="inline-overlap-warning" id="inline-overlap-warning" role="alert"><i class="fa-solid fa-triangle-exclamation"></i><span>Atenção: existe sobreposição horária com outro turno neste dia.</span></div>
                             <div class="shift-presets-row">
                                 <button type="button" class="preset-chip" onclick="applyShiftPreset('08:00','16:00')">08–16h</button>
                                 <button type="button" class="preset-chip" onclick="applyShiftPreset('09:00','17:00')">09–17h</button>
@@ -820,7 +771,7 @@
                             <thead>
                                 <tr>
                                     <th style="width:38px;"><input type="checkbox" id="select-all-page-cb" class="row-select-cb" aria-label="Selecionar todos da página" onchange="toggleSelectCurrentPage(this.checked)" /></th>
-                                    <th>Data</th><th>Cliente</th><th class="col-horario">Início</th><th class="col-horario">Fim</th><th class="col-num">Horas</th><th class="col-valor-hora col-num">Valor/h</th><th class="col-num">Total</th><th>Estado</th><th>Ações</th>
+                                    <th>Data</th><th>Cliente</th><th class="col-horario">Início</th><th class="col-horario">Fim</th><th>Horas</th><th class="col-valor-hora">Valor/h</th><th>Total</th><th>Estado</th><th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="registos-tbody"></tbody>
@@ -834,7 +785,7 @@
             <!-- FINANÇAS -->
             <section class="section-container" id="sec-financas">
                 <div class="finance-kpis">
-                    <div class="stat-card"><div class="stat-label">Receita Base</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div>
+                    <div class="stat-card"><div class="stat-label">Receita Bruta (c/ acréscimos)</div><div class="stat-value" id="fin-receita-bruta">0,00 €</div></div>
                     <div class="stat-card"><div class="stat-label">Despesas</div><div class="stat-value" id="fin-total-despesas" style="color:var(--danger);">0,00 €</div></div>
                     <div class="stat-card"><div class="stat-label">Impostos Est.</div><div class="stat-value" id="fin-impostos" style="color:var(--warning);">0,00 €</div></div>
                     <div class="stat-card is-paid-kpi"><div class="stat-label">Líquido Estimado</div><div class="stat-value" id="fin-liquido" style="color:var(--secondary);">0,00 €</div></div>
@@ -2016,12 +1967,6 @@
             else box.classList.remove('visible');
             document.getElementById('form-live-summary').textContent = `Duração: ${formatHoursLabel(bd.hours)} · Valor base: ${formatCurrency(bd.baseAmount)}`;
             document.getElementById('form-live-total').textContent = `Total: ${formatCurrency(bd.totalAmount)}`;
-            const overlapWarn = document.getElementById('inline-overlap-warning');
-            if (overlapWarn) {
-                const ignoreId = document.getElementById('reg-id')?.value.trim() || '';
-                const showOv = Boolean(draft.data && draft.inicio && draft.fim && hasShiftOverlap(draft, ignoreId));
-                overlapWarn.classList.toggle('visible', showOv);
-            }
             evaluateFormDirty();
         }
         function getCurrentFormSnapshot() { return JSON.stringify({ id: document.getElementById('reg-id').value, data: document.getElementById('reg-data').value, cliente: document.getElementById('reg-cliente').value, inicio: document.getElementById('reg-inicio').value, fim: document.getElementById('reg-fim').value, valorHora: document.getElementById('reg-valor-hora').value, pago: document.getElementById('reg-pago').checked, bonusManualEnabled: document.getElementById('reg-bonus-manual').checked, bonusManualPct: document.getElementById('reg-bonus-manual-pct').value, bonusNightStart: document.getElementById('reg-bonus-night-start')?.value || '', bonusNightEnd: document.getElementById('reg-bonus-night-end')?.value || '', notas: document.getElementById('reg-notas').value }); }
@@ -2180,7 +2125,7 @@
                     isPaid ? 'status-paid-row' : 'status-pending-row',
                     isChecked ? 'is-selected' : ''
                 ].filter(Boolean).join(' ');
-                return `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td class="col-num">${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora col-num">${formatCurrency(bd.rate)}</td><td class="ledger-total-cell col-num">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+                return `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(dateKey)}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
             }).join('');
             mobileList.innerHTML = pageItems.map((r) => {
                 const bd = computeShiftBreakdown(r), isPaid = parseBoolFlag(r.pago), isChecked = selectedRegistoIds.has(String(r.id)), safeId = escapeHTML(r.id);
@@ -2639,12 +2584,25 @@
 
         function printExportPreview() {
             if (!exportPreviewState.printHtml) return;
-            const win = window.open('', '_blank', 'width=900,height=700');
-            if (!win) return showToast('Permita pop-ups para imprimir', 'warning');
             const pageCss = exportPreviewState.orientation === 'landscape' ? '@page { size: A4 landscape; margin: 12mm; }' : '@page { size: A4 portrait; margin: 12mm; }';
-            win.document.write(`<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>${escapeHTML(exportPreviewState.filename)}</title><style>${pageCss} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1C1C1E;margin:0;} h4{margin:0 0 4px;} .preview-meta{font-size:12px;color:#555;margin-bottom:10px;} .preview-kpis{font-size:12px;background:#F4F4F6;padding:8px 10px;border-radius:6px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;font-size:11px;} th{background:#1C1C1E;color:#fff;padding:6px;text-align:left;} td{border-bottom:1px solid #DDD;padding:6px;} tr.total-row td{font-weight:700;background:#F2F2F7;border-top:2px solid #1C1C1E;}</style></head><body>${exportPreviewState.printHtml}</body></html>`);
-            win.document.close(); win.focus();
-            setTimeout(() => { win.print(); win.close(); }, 250);
+            const docHtml = `<!DOCTYPE html><html lang="pt-PT"><head><meta charset="UTF-8"><title>${escapeHTML(exportPreviewState.filename)}</title><style>${pageCss} body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1C1C1E;margin:0;} h4{margin:0 0 4px;} .preview-meta{font-size:12px;color:#555;margin-bottom:10px;} .preview-kpis{font-size:12px;background:#F4F4F6;padding:8px 10px;border-radius:6px;margin-bottom:12px;} table{width:100%;border-collapse:collapse;font-size:11px;} th{background:#1C1C1E;color:#fff;padding:6px;text-align:left;} td{border-bottom:1px solid #DDD;padding:6px;} tr.total-row td{font-weight:700;background:#F2F2F7;border-top:2px solid #1C1C1E;}</style></head><body>${exportPreviewState.printHtml}</body></html>`;
+            const win = window.open('', '_blank', 'width=900,height=700');
+            if (win) {
+                win.document.write(docHtml);
+                win.document.close(); win.focus();
+                setTimeout(() => { win.print(); win.close(); }, 250);
+                return;
+            }
+            // Fallback sem pop-up (iframe oculta)
+            const iframe = document.createElement('iframe');
+            iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+            document.body.appendChild(iframe);
+            const idoc = iframe.contentWindow.document;
+            idoc.open(); idoc.write(docHtml); idoc.close();
+            setTimeout(() => {
+                try { iframe.contentWindow.focus(); iframe.contentWindow.print(); }
+                finally { setTimeout(() => iframe.remove(), 1000); }
+            }, 250);
         }
 
         function downloadExportPreview() {
