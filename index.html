@@ -1086,6 +1086,28 @@
                                 <div><label class="field-label" for="pdf-filter-estado">Estado</label><select id="pdf-filter-estado" onchange="updatePdfFilterPreview()"><option value="todos">Todos</option><option value="pago">Recebido</option><option value="pendente">Por receber</option></select></div>
                             </div>
 
+                            <div style="width:100%;max-width:780px;margin:0 auto;">
+                                <label class="field-label" for="pdf-custom-title">Título Personalizado do PDF</label>
+                                <input type="text" id="pdf-custom-title" placeholder="Ex: Gestão de Horas — Relatório Mensal (vazio = padrão)" oninput="updateExportLivePreview()" style="width:100%;padding:8px 12px;font-size:0.86rem;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);" />
+                            </div>
+
+                            <div style="width:100%;max-width:780px;margin:0 auto;">
+                                <label class="field-label" style="margin-bottom:6px;text-align:center;">Itens Acima das Colunas (Cabeçalho e KPIs do PDF)</label>
+                                <div class="export-chips-wrap" id="export-header-chips">
+                                    <label class="export-chip is-active" data-chip-for="pdf-hdr-cliente"><input type="checkbox" id="pdf-hdr-cliente" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-building"></i> Cliente</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-hdr-periodo"><input type="checkbox" id="pdf-hdr-periodo" checked onchange="updateExportLivePreview()" /><i class="fa-regular fa-calendar"></i> Período</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-hdr-estado"><input type="checkbox" id="pdf-hdr-estado" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-filter"></i> Filtro Estado</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-hdr-gerado"><input type="checkbox" id="pdf-hdr-gerado" checked onchange="updateExportLivePreview()" /><i class="fa-regular fa-clock"></i> Gerado em</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-kpi-turnos"><input type="checkbox" id="pdf-kpi-turnos" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-layer-group"></i> Turnos</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-kpi-horas"><input type="checkbox" id="pdf-kpi-horas" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-hourglass-half"></i> Horas</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-kpi-noturno"><input type="checkbox" id="pdf-kpi-noturno" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-moon"></i> Noturno</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-kpi-base"><input type="checkbox" id="pdf-kpi-base" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-coins"></i> Base</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-kpi-acrescimos"><input type="checkbox" id="pdf-kpi-acrescimos" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-plus"></i> Acréscimos</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-kpi-total"><input type="checkbox" id="pdf-kpi-total" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-euro-sign"></i> Total (€)</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-kpi-recebido"><input type="checkbox" id="pdf-kpi-recebido" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-circle-check"></i> Recebido / Por receber</label>
+                                </div>
+                            </div>
+
                             <div>
                                 <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
                                     <label class="field-label" style="margin-bottom:0;">Secções e Colunas Incluídas</label>
@@ -1095,7 +1117,7 @@
                                     </select>
                                 </div>
                                 <div class="export-chips-wrap" id="export-column-chips">
-                                    <label class="export-chip is-active" data-chip-for="pdf-inc-kpis"><input type="checkbox" id="pdf-inc-kpis" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-gauge-high"></i> Resumo</label>
+                                    <label class="export-chip is-active" data-chip-for="pdf-inc-kpis"><input type="checkbox" id="pdf-inc-kpis" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-gauge-high"></i> Resumo KPIs</label>
                                     <label class="export-chip is-active" data-chip-for="pdf-inc-entrada"><input type="checkbox" id="pdf-inc-entrada" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-right-to-bracket"></i> Hora de Entrada</label>
                                 <label class="export-chip is-active" data-chip-for="pdf-inc-saida"><input type="checkbox" id="pdf-inc-saida" checked onchange="updateExportLivePreview()" /><i class="fa-solid fa-right-from-bracket"></i> Hora de Saída</label>
                                 <label class="export-chip is-active" data-chip-for="pdf-inc-horas"><input type="checkbox" id="pdf-inc-horas" checked onchange="updateExportLivePreview()" /><i class="fa-regular fa-clock"></i> Total de Horas</label>
@@ -3132,6 +3154,18 @@
         function buildReportData() {
             const list = [...getPdfFilteredRegistos()].sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')) || String(a.inicio || '').localeCompare(String(b.inicio || '')));
             const incKpis = document.getElementById('pdf-inc-kpis')?.checked !== false;
+            const customTitle = (document.getElementById('pdf-custom-title')?.value || '').trim();
+            const hdrCliente = document.getElementById('pdf-hdr-cliente')?.checked !== false;
+            const hdrPeriodo = document.getElementById('pdf-hdr-periodo')?.checked !== false;
+            const hdrEstado = document.getElementById('pdf-hdr-estado')?.checked !== false;
+            const hdrGerado = document.getElementById('pdf-hdr-gerado')?.checked !== false;
+            const kpiTurnos = document.getElementById('pdf-kpi-turnos')?.checked !== false;
+            const kpiHoras = document.getElementById('pdf-kpi-horas')?.checked !== false;
+            const kpiNoturno = document.getElementById('pdf-kpi-noturno')?.checked !== false;
+            const kpiBase = document.getElementById('pdf-kpi-base')?.checked !== false;
+            const kpiAcrescimos = document.getElementById('pdf-kpi-acrescimos')?.checked !== false;
+            const kpiTotal = document.getElementById('pdf-kpi-total')?.checked !== false;
+            const kpiRecebido = document.getElementById('pdf-kpi-recebido')?.checked !== false;
             const incEntrada = document.getElementById('pdf-inc-entrada')?.checked !== false;
             const incSaida = document.getElementById('pdf-inc-saida')?.checked !== false;
             const incHoras = document.getElementById('pdf-inc-horas')?.checked !== false;
@@ -3150,7 +3184,7 @@
                 if (isPaid) totalRecebido += bd.totalAmount; else totalPorReceber += bd.totalAmount;
                 return { r, bd, isPaid };
             });
-            return { list, computedRows, incKpis, incEntrada, incSaida, incHoras, incValores, incEstado, incNotas, orientation, clienteSel, mesSel, estadoSel, totalHours, totalNightHours, totalNightExtra, totalBase, totalExtra, totalGeral, totalRecebido, totalPorReceber };
+            return { list, computedRows, customTitle, hdrCliente, hdrPeriodo, hdrEstado, hdrGerado, kpiTurnos, kpiHoras, kpiNoturno, kpiBase, kpiAcrescimos, kpiTotal, kpiRecebido, incKpis, incEntrada, incSaida, incHoras, incValores, incEstado, incNotas, orientation, clienteSel, mesSel, estadoSel, totalHours, totalNightHours, totalNightExtra, totalBase, totalExtra, totalGeral, totalRecebido, totalPorReceber };
         }
 
         function getJsPdfConstructor() { return window.jspdf?.jsPDF || window.jsPDF || null; }
@@ -3159,19 +3193,37 @@
             const JsPDFCtor = getJsPdfConstructor();
             if (!JsPDFCtor) return null;
             const doc = new JsPDFCtor({ orientation: report.orientation, unit: 'pt', format: 'a4' });
-            const filterSummary = [`Cliente: ${report.clienteSel === 'todos' ? 'Todos' : report.clienteSel}`, `Período: ${report.mesSel === 'todos' ? 'Todos' : report.mesSel}`, `Estado: ${report.estadoSel === 'todos' ? 'Todos' : (report.estadoSel === 'pago' ? 'Recebido' : 'Por receber')}`, `Gerado em: ${getTodayISO()}`].join('   •   ');
-            doc.setFontSize(15); doc.text(`${appData.settings.appName} — Relatório de Horas`, 40, 40);
-            doc.setFontSize(9); doc.setTextColor(100); doc.text(filterSummary, 40, 56); doc.setTextColor(20);
-            let startY = 72;
+            const reportTitle = report.customTitle || `${appData.settings.appName} — Relatório de Horas`;
+            const metaParts = [];
+            if (report.hdrCliente) metaParts.push(`Cliente: ${report.clienteSel === 'todos' ? 'Todos' : report.clienteSel}`);
+            if (report.hdrPeriodo) metaParts.push(`Período: ${report.mesSel === 'todos' ? 'Todos' : report.mesSel}`);
+            if (report.hdrEstado) metaParts.push(`Estado: ${report.estadoSel === 'todos' ? 'Todos' : (report.estadoSel === 'pago' ? 'Recebido' : 'Por receber')}`);
+            if (report.hdrGerado) metaParts.push(`Gerado em: ${getTodayISO()}`);
+            const filterSummary = metaParts.join('   •   ');
+            doc.setFontSize(15); doc.text(reportTitle, 40, 40);
+            let startY = 56;
+            if (filterSummary) {
+                doc.setFontSize(9); doc.setTextColor(100); doc.text(filterSummary, 40, startY); doc.setTextColor(20);
+                startY += 16;
+            }
             if (report.incKpis) {
+                const kpiLine1 = [];
+                if (report.kpiTurnos) kpiLine1.push(`Turnos: ${report.list.length}`);
+                if (report.kpiHoras) kpiLine1.push(`Horas: ${formatHoursLabel(report.totalHours)}`);
+                if (report.kpiNoturno) kpiLine1.push(`Noturno: ${formatHoursLabel(report.totalNightHours)} (+${formatCurrency(report.totalNightExtra)})`);
+                if (report.kpiBase) kpiLine1.push(`Base: ${formatCurrency(report.totalBase)}`);
+                if (report.kpiAcrescimos) kpiLine1.push(`Acréscimos: ${formatCurrency(report.totalExtra)}`);
+                if (report.kpiTotal) kpiLine1.push(`Total: ${formatCurrency(report.totalGeral)}`);
                 doc.setFontSize(9.5);
-                doc.text(`Turnos: ${report.list.length}   |   Horas: ${formatHoursLabel(report.totalHours)}   |   Noturno: ${formatHoursLabel(report.totalNightHours)} (+${formatCurrency(report.totalNightExtra)})   |   Base: ${formatCurrency(report.totalBase)}   |   Acréscimos: ${formatCurrency(report.totalExtra)}   |   Total: ${formatCurrency(report.totalGeral)}`, 40, startY);
-                if (report.incEstado) {
-                    doc.text(`Recebido: ${formatCurrency(report.totalRecebido)}   |   Por receber: ${formatCurrency(report.totalPorReceber)}`, 40, startY + 14);
-                    startY += 28;
-                } else {
-                    startY += 16;
+                if (kpiLine1.length) {
+                    doc.text(kpiLine1.join('   |   '), 40, startY);
+                    startY += 14;
                 }
+                if (report.incEstado && report.kpiRecebido) {
+                    doc.text(`Recebido: ${formatCurrency(report.totalRecebido)}   |   Por receber: ${formatCurrency(report.totalPorReceber)}`, 40, startY);
+                    startY += 14;
+                }
+                startY += 2;
             }
             const head = ['Data', 'Cliente', 'Horário'];
             if (report.incHoras) head.push('Horas');
@@ -3278,7 +3330,12 @@
                 const report = buildReportData();
                 const suffix = report.mesSel !== 'todos' ? report.mesSel : getTodayISO();
                 const colSuffix = report.incEstado ? '' : '-sem-estado';
-                const meta = `Cliente: ${report.clienteSel === 'todos' ? 'Todos' : report.clienteSel} • Período: ${report.mesSel === 'todos' ? 'Todos' : report.mesSel} • Estado: ${report.estadoSel === 'todos' ? 'Todos' : (report.estadoSel === 'pago' ? 'Recebido' : 'Por receber')} • Gerado em: ${getTodayISO()}`;
+                const metaParts = [];
+                if (report.hdrCliente) metaParts.push(`Cliente: ${report.clienteSel === 'todos' ? 'Todos' : report.clienteSel}`);
+                if (report.hdrPeriodo) metaParts.push(`Período: ${report.mesSel === 'todos' ? 'Todos' : report.mesSel}`);
+                if (report.hdrEstado) metaParts.push(`Estado: ${report.estadoSel === 'todos' ? 'Todos' : (report.estadoSel === 'pago' ? 'Recebido' : 'Por receber')}`);
+                if (report.hdrGerado) metaParts.push(`Gerado em: ${getTodayISO()}`);
+                const meta = metaParts.join(' • ');
 
                 if (mode === 'pdf') {
                     const filename = `relatorio-horas-${suffix}${colSuffix}.pdf`;
@@ -3297,9 +3354,20 @@
                         if (report.incNotas) row.push(`${bd.tags.length ? `[${bd.tags.join(', ')}] ` : ''}${r.notas || ''}`.trim());
                         return row;
                     });
-                    const kpisBase = `Turnos: ${report.list.length} | Horas: ${formatHoursLabel(report.totalHours)} | Noturno: ${formatHoursLabel(report.totalNightHours)} (+${formatCurrency(report.totalNightExtra)}) | Base: ${formatCurrency(report.totalBase)} | Acréscimos: ${formatCurrency(report.totalExtra)} | Total: ${formatCurrency(report.totalGeral)}`;
-                    const kpis = report.incKpis ? (report.incEstado ? `${kpisBase} | Recebido: ${formatCurrency(report.totalRecebido)} | Por receber: ${formatCurrency(report.totalPorReceber)}` : kpisBase) : '';
-                    const previewHtml = buildPrintDocumentHtml(`${appData.settings.appName} — Relatório de Horas`, meta, kpis, head, rows, null, report.orientation);
+                    const kpiParts = [];
+                    if (report.kpiTurnos) kpiParts.push(`Turnos: ${report.list.length}`);
+                    if (report.kpiHoras) kpiParts.push(`Horas: ${formatHoursLabel(report.totalHours)}`);
+                    if (report.kpiNoturno) kpiParts.push(`Noturno: ${formatHoursLabel(report.totalNightHours)} (+${formatCurrency(report.totalNightExtra)})`);
+                    if (report.kpiBase) kpiParts.push(`Base: ${formatCurrency(report.totalBase)}`);
+                    if (report.kpiAcrescimos) kpiParts.push(`Acréscimos: ${formatCurrency(report.totalExtra)}`);
+                    if (report.kpiTotal) kpiParts.push(`Total: ${formatCurrency(report.totalGeral)}`);
+                    if (report.incEstado && report.kpiRecebido) {
+                        kpiParts.push(`Recebido: ${formatCurrency(report.totalRecebido)}`);
+                        kpiParts.push(`Por receber: ${formatCurrency(report.totalPorReceber)}`);
+                    }
+                    const kpis = report.incKpis ? kpiParts.join(' | ') : '';
+                    const reportTitle = report.customTitle || `${appData.settings.appName} — Relatório de Horas`;
+                    const previewHtml = buildPrintDocumentHtml(reportTitle, meta, kpis, head, rows, null, report.orientation);
                     exportPreviewState = { mode: 'pdf', filename, csvContent: '', pdfDoc: doc, orientation: report.orientation, printHtml: previewHtml };
                     titleEl.innerHTML = '<i class="fa-solid fa-file-pdf" style="color:var(--danger);"></i> Pré-visualização PDF';
                     toggleEl.style.display = 'none';
