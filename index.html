@@ -2304,10 +2304,16 @@
             return new Set([add(-2), add(0), add(60)]).has(dateISO);
         }
 
+        function roundHoursForBilling(h) {
+            const val = Number(h) || 0;
+            return Math.floor(val * 100 + 1e-9) / 100;
+        }
+
         function computeShiftBreakdown(reg) {
             const hours = calculateDurationHours(reg.inicio, reg.fim);
+            const billingHours = roundHoursForBilling(hours);
             const rate = Number(reg.valorHora) || 0;
-            const baseAmount = hours * rate;
+            const baseAmount = billingHours * rate;
             const bonuses = normalizeBonuses(appData.settings.bonuses);
 
             if (parseBoolFlag(reg.bonusManualEnabled)) {
@@ -2317,7 +2323,8 @@
                     const nEnd = String(reg.bonusNightEnd || '').trim();
                     if (nStart && nEnd) {
                         const nHours = calculateNightOverlapHours(reg.inicio, reg.fim, nStart, nEnd);
-                        const nExtra = nHours * rate * (pct / 100);
+                        const billingNightHours = roundHoursForBilling(nHours);
+                        const nExtra = billingNightHours * rate * (pct / 100);
                         return {
                             hours, rate, baseAmount,
                             nightHours: nHours, nightExtra: nExtra,
@@ -2345,7 +2352,8 @@
                     reg.inicio, reg.fim, bonuses.noturno.start, bonuses.noturno.end
                 );
                 if (nightHours > 0) {
-                    nightExtra = nightHours * rate * (bonuses.noturno.pct / 100);
+                    const billingNightHours = roundHoursForBilling(nightHours);
+                    nightExtra = billingNightHours * rate * (bonuses.noturno.pct / 100);
                     extraAmount += nightExtra;
                     tags.push(`Noturno ${formatHoursLabel(nightHours)} (+${formatCurrency(nightExtra)})`);
                 }
