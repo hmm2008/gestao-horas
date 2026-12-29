@@ -103,6 +103,7 @@
         body[data-privacy-mode="1"] .stat-card.kpi-noturno .stat-value,
         body[data-privacy-mode="1"] .stat-card.kpi-bruto .stat-value,
         body[data-privacy-mode="1"] .stat-card.kpi-pendente .stat-value,
+        body[data-privacy-mode="1"] .stat-card.kpi-pendente-sem-noturno .stat-value,
         body[data-privacy-mode="1"] .stat-card.kpi-recebido .stat-value,
         body[data-privacy-mode="1"] #mes-corrente-valor,
         body[data-privacy-mode="1"] #form-live-total,
@@ -365,7 +366,7 @@
         .sync-btn.is-synced { border-color: rgba(52,199,89,0.45); color: var(--secondary); }
 
         /* KPIs & GRADIENTES SUAVES */
-        .stats-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
         .stat-card {
             background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px;
             padding: 18px 20px; box-shadow: var(--shadow-card); min-width: 0;
@@ -396,6 +397,7 @@
         .stats-grid .kpi-noturno { --kpi-color: #5E5CE6; --kpi-glow: rgba(94, 92, 230, 0.24); --kpi-border: rgba(94, 92, 230, 0.42); }
         .stats-grid .kpi-bruto { --kpi-color: #AF52DE; --kpi-glow: rgba(175, 82, 222, 0.22); --kpi-border: rgba(175, 82, 222, 0.36); }
         .stats-grid .kpi-pendente { --kpi-color: #FF9500; --kpi-glow: rgba(255, 149, 0, 0.28); --kpi-border: rgba(255, 149, 0, 0.48); }
+        .stats-grid .kpi-pendente-sem-noturno { --kpi-color: #FF9500; --kpi-glow: rgba(255, 149, 0, 0.20); --kpi-border: rgba(255, 149, 0, 0.38); }
         .stats-grid .kpi-recebido { --kpi-color: #34C759; --kpi-glow: rgba(52, 199, 89, 0.28); --kpi-border: rgba(52, 199, 89, 0.48); }
         .stats-grid.kpi-gradiente-suave .stat-card[class*="kpi-"] {
             border-color: var(--kpi-border);
@@ -407,6 +409,7 @@
         [data-theme="dark"] .stats-grid .kpi-noturno { --kpi-color: #7D7AFF; --kpi-glow: rgba(125, 122, 255, 0.30); }
         [data-theme="dark"] .stats-grid .kpi-bruto { --kpi-color: #BF5AF2; --kpi-glow: rgba(191, 90, 242, 0.26); }
         [data-theme="dark"] .stats-grid .kpi-pendente { --kpi-color: #FF9F0A; --kpi-glow: rgba(255, 159, 10, 0.30); }
+        [data-theme="dark"] .stats-grid .kpi-pendente-sem-noturno { --kpi-color: #FF9F0A; --kpi-glow: rgba(255, 159, 10, 0.22); }
         [data-theme="dark"] .stats-grid .kpi-recebido { --kpi-color: #30D158; --kpi-glow: rgba(48, 209, 88, 0.30); }
 
         .night-value-pill {
@@ -883,6 +886,10 @@
                     <div class="stat-card kpi-pendente is-pending-kpi">
                         <div class="stat-label"><i class="fa-solid fa-hourglass-half"></i> Por Receber</div>
                         <div class="stat-value" id="stat-por-receber">0,00 €</div>
+                    </div>
+                    <div class="stat-card kpi-pendente-sem-noturno is-pending-kpi">
+                        <div class="stat-label"><i class="fa-solid fa-hourglass-half"></i> Por Receber (s/ Noturno)</div>
+                        <div class="stat-value" id="stat-por-receber-sem-noturno">0,00 €</div>
                     </div>
                     <div class="stat-card kpi-recebido is-paid-kpi">
                         <div class="stat-label"><i class="fa-solid fa-circle-check"></i> Recebido</div>
@@ -2917,7 +2924,7 @@
 
         function updateStatsAndBadge(filteredList = null) {
             const sourceRegs = Array.isArray(filteredList) ? filteredList : getFilteredRegistos();
-            let totalHours = 0, totalNightHours = 0, totalNightExtra = 0, bruto = 0, recebido = 0, porReceber = 0;
+            let totalHours = 0, totalNightHours = 0, totalNightExtra = 0, bruto = 0, recebido = 0, porReceber = 0, porReceberSemNoturno = 0;
             const uniqueDays = new Set();
 
             sourceRegs.forEach((r) => {
@@ -2927,7 +2934,10 @@
                 totalNightExtra += bd.nightExtra || 0;
                 bruto += bd.totalAmount;
                 if (parseBoolFlag(r.pago)) recebido += bd.totalAmount;
-                else porReceber += bd.totalAmount;
+                else {
+                    porReceber += bd.totalAmount;
+                    porReceberSemNoturno += (bd.totalAmount - (bd.nightExtra || 0));
+                }
                 const d = String(r.data || '').trim();
                 if (/^\d{4}-\d{2}-\d{2}$/.test(d)) uniqueDays.add(d);
             });
@@ -2951,6 +2961,8 @@
             if (nightHrsEl) nightHrsEl.textContent = `${formatHoursLabel(totalNightHours)} noturnas`;
             document.getElementById('stat-valor-bruto').textContent = formatCurrency(bruto);
             document.getElementById('stat-por-receber').textContent = formatCurrency(porReceber);
+            const porReceberSemNoturnoEl = document.getElementById('stat-por-receber-sem-noturno');
+            if (porReceberSemNoturnoEl) porReceberSemNoturnoEl.textContent = formatCurrency(porReceberSemNoturno);
             document.getElementById('stat-recebido').textContent = formatCurrency(recebido);
 
             document.getElementById('mes-corrente-label').textContent = `Mês (${calendarYearMonth.toLocaleDateString('pt-PT', { month: 'long' })}):`;
