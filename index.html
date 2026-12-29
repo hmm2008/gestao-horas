@@ -760,6 +760,39 @@
             }
         }
 
+
+        /* TOOLTIP FLUTUANTE DO MENU LATERAL COLAPSADO (DESKTOP) */
+        .sidebar-collapsed-tooltip {
+            position: fixed;
+            z-index: 10005;
+            pointer-events: none;
+            background: rgba(28, 28, 30, 0.94);
+            color: #FFFFFF;
+            padding: 6px 11px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+            backdrop-filter: blur(12px);
+            opacity: 0;
+            transform: translate(-6px, -50%);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+        }
+        [data-theme="dark"] .sidebar-collapsed-tooltip {
+            background: rgba(58, 58, 60, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .sidebar-collapsed-tooltip.show {
+            opacity: 1;
+            transform: translate(0, -50%);
+        }
+        @media (max-width: 900px) {
+            .sidebar-collapsed-tooltip {
+                display: none !important;
+            }
+        }
+
 /* === CONFIGURAÇÕES: SECÇÕES COLAPSÁVEIS === */
 #sec-configuracoes > .card.cfg-collapsible > .card-header {
     cursor: pointer;
@@ -4361,6 +4394,62 @@ function toggleThemeMode() {
             applySidebarState(true);
         }
     } catch (_) {}
+})();
+</script>
+
+
+<script>
+(function initSidebarCollapsedTooltips() {
+    var tip = null;
+    function getTip() {
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.className = 'sidebar-collapsed-tooltip';
+            tip.setAttribute('role', 'tooltip');
+            document.body.appendChild(tip);
+        }
+        return tip;
+    }
+    function hideTip() {
+        if (tip) tip.classList.remove('show');
+    }
+    function getLabel(el) {
+        var span = el.querySelector('span');
+        if (span && span.textContent.trim()) return span.textContent.trim();
+        return el.getAttribute('title') || el.getAttribute('aria-label') || '';
+    }
+    function bindTooltips() {
+        var items = document.querySelectorAll('.sidebar .tab-btn, .sidebar .sidebar-footer .btn, .sidebar .sidebar-toggle-btn');
+        items.forEach(function(el) {
+            if (el.dataset.tipBound === '1') return;
+            el.dataset.tipBound = '1';
+            el.addEventListener('mouseenter', function() {
+                if (window.innerWidth <= 900) return;
+                if (!document.body.classList.contains('sidebar-collapsed')) return;
+                var label = getLabel(el);
+                if (!label) return;
+                var t = getTip();
+                t.textContent = label;
+                var rect = el.getBoundingClientRect();
+                t.style.left = (rect.right + 10) + 'px';
+                t.style.top = (rect.top + rect.height / 2) + 'px';
+                t.classList.add('show');
+            });
+            el.addEventListener('mouseleave', hideTip);
+            el.addEventListener('click', hideTip);
+        });
+        var sidebar = document.querySelector('.sidebar');
+        if (sidebar && !sidebar.dataset.tipScrollBound) {
+            sidebar.dataset.tipScrollBound = '1';
+            sidebar.addEventListener('scroll', hideTip, { passive: true });
+        }
+    }
+    window.addEventListener('resize', hideTip);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindTooltips);
+    } else {
+        bindTooltips();
+    }
 })();
 </script>
 
