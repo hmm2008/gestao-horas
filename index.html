@@ -494,6 +494,8 @@
         .period-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
         .period-chip-btn { border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-main); border-radius: 999px; padding: 5px 11px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
         .period-chip-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .multi-client-panel { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-light); }
+        .multi-client-panel.open { display: block; }
 
         .bulk-action-bar {
             display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -999,12 +1001,16 @@
                     <div class="mobile-collapsible-body">
                         <div class="filters-grid">
                             <div><label class="field-label" for="filter-search">Pesquisa</label><input type="search" id="filter-search" oninput="resetAndRenderRegistos()" placeholder="Cliente, notas ou data..." /></div>
-                            <div><label class="field-label" for="filter-cliente">Cliente</label><select id="filter-cliente" onchange="resetAndRenderRegistos()"><option value="todos">Todos os clientes</option></select></div>
+                            <div><label class="field-label" for="filter-cliente">Cliente</label><select id="filter-cliente" onchange="onClientFilterModeChange()"><option value="todos">Todos os clientes</option><option value="varios">Vários clientes</option></select></div>
                             <div><label class="field-label" for="filter-status">Estado</label><select id="filter-status" onchange="resetAndRenderRegistos()"><option value="todos">Todos</option><option value="pago">Recebido</option><option value="pendente">Por receber</option></select></div>
                             <div><label class="field-label" for="filter-period">Período</label><select id="filter-period" onchange="onPeriodFilterModeChange()"><option value="todos">Todos</option><option value="hoje">Dia selecionado</option><option value="mes_selecionado">Mês selecionado</option><option value="anos_meses">Vários anos/meses</option></select></div>
                             <div><label class="field-label" for="filter-sort">Ordenar</label><select id="filter-sort" onchange="resetAndRenderRegistos()"><option value="data_desc">Data (recente)</option><option value="data_asc">Data (antiga)</option><option value="valor_desc">Maior valor</option><option value="horas_desc">Mais horas</option></select></div>
                             <div><label class="field-label" for="filter-group">Agrupar</label><select id="filter-group" onchange="resetAndRenderRegistos()"><option value="nenhum">Lista plana</option><option value="mes">Por mês</option><option value="cliente">Por cliente</option><option value="estado">Por estado</option></select></div>
                             <div><button type="button" class="btn btn-sm" onclick="clearAllFilters()"><i class="fa-solid fa-rotate-left"></i> Limpar</button></div>
+                        </div>
+                        <div class="multi-client-panel" id="multi-client-panel">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:0.8rem;">Clientes selecionados</strong><button type="button" class="btn btn-sm" onclick="clearMultiClientSelection()">Limpar seleção</button></div>
+                            <div class="period-chips-wrap" id="multi-client-chips"></div>
                         </div>
                         <div class="multi-period-panel" id="multi-period-panel">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:0.8rem;">Anos e Meses</strong><button type="button" class="btn btn-sm" onclick="clearMultiPeriodSelection()">Limpar seleção</button></div>
@@ -1612,6 +1618,7 @@
         let currentTab = 'registos';
         let currentPage = 1;
         let selectedRegistoIds = new Set();
+        let selectedClients = new Set();
         let selectedYears = new Set();
         let selectedMonths = new Set();
         let calendarYearMonth = new Date();
@@ -2601,9 +2608,10 @@
             document.getElementById('filter-status').value = 'todos';
             document.getElementById('filter-period').value = 'todos';
             document.getElementById('filter-sort').value = 'data_desc';
-            selectedYears.clear(); selectedMonths.clear();
+            selectedClients.clear(); selectedYears.clear(); selectedMonths.clear();
+            document.getElementById('multi-client-panel')?.classList.remove('open');
             document.getElementById('multi-period-panel').classList.remove('open');
-            renderMultiPeriodChips(); resetAndRenderRegistos();
+            renderMultiClientChips(); renderMultiPeriodChips(); resetAndRenderRegistos();
         }
         function focusNewRegisto() { switchTab('registos'); cancelEditRegisto(); setMobileRegistoFormExpanded(true); document.getElementById('registo-form-card')?.scrollIntoView({ behavior: 'smooth' }); }
         function applyShiftPreset(s, e) { document.getElementById('reg-inicio').value = s; document.getElementById('reg-fim').value = e; onRegistoFormChange(); }
@@ -2746,9 +2754,33 @@
             const clientes = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt'));
             document.getElementById('clientes-datalist').innerHTML = clientes.map((c) => `<option value="${escapeHTML(c)}"></option>`).join('');
             const sel = document.getElementById('filter-cliente'), prev = sel.value || 'todos';
-            sel.innerHTML = '<option value="todos">Todos os clientes</option>' + clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
-            sel.value = clientes.includes(prev) ? prev : 'todos';
-            renderMultiPeriodChips(); updateMobileFiltersBadge();
+            sel.innerHTML = '<option value="todos">Todos os clientes</option><option value="varios">Vários clientes</option>' + clientes.map((c) => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+            sel.value = (prev === 'varios' || clientes.includes(prev)) ? prev : 'todos';
+            renderMultiClientChips(); renderMultiPeriodChips(); updateMobileFiltersBadge();
+        }
+        function onClientFilterModeChange() {
+            const isMulti = document.getElementById('filter-cliente')?.value === 'varios';
+            document.getElementById('multi-client-panel')?.classList.toggle('open', isMulti);
+            if (isMulti) renderMultiClientChips();
+            resetAndRenderRegistos();
+        }
+        function renderMultiClientChips() {
+            const wrap = document.getElementById('multi-client-chips');
+            if (!wrap) return;
+            const map = new Map();
+            appData.registos.forEach((r) => { const c = String(r.cliente || '').trim(); if (c && !map.has(c.toLowerCase())) map.set(c.toLowerCase(), c); });
+            const clientes = Array.from(map.values()).sort((a, b) => a.localeCompare(b, 'pt'));
+            wrap.innerHTML = clientes.map((c) => `<button type="button" class="period-chip-btn ${selectedClients.has(c) ? 'selected' : ''}" data-cli="${escapeHTML(c)}" onclick="toggleFilterClient(this.dataset.cli)">${escapeHTML(c)}</button>`).join('') || '<span style="font-size:0.76rem;color:var(--text-muted);">Sem clientes</span>';
+        }
+        function toggleFilterClient(c) {
+            selectedClients.has(c) ? selectedClients.delete(c) : selectedClients.add(c);
+            renderMultiClientChips();
+            resetAndRenderRegistos();
+        }
+        function clearMultiClientSelection() {
+            selectedClients.clear();
+            renderMultiClientChips();
+            resetAndRenderRegistos();
         }
         function onPeriodFilterModeChange() { document.getElementById('multi-period-panel').classList.toggle('open', document.getElementById('filter-period').value === 'anos_meses'); resetAndRenderRegistos(); }
         function renderMultiPeriodChips() {
@@ -2767,7 +2799,7 @@
             const calPrefix = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
             const list = appData.registos.filter((r) => {
                 if (q && !`${r.cliente || ''} ${r.notas || ''} ${r.data || ''}`.toLowerCase().includes(q)) return false;
-                if (cli !== 'todos' && String(r.cliente || '').trim() !== cli) return false;
+                if (cli === 'varios') { if (selectedClients.size > 0 && !selectedClients.has(String(r.cliente || '').trim())) return false; } else if (cli !== 'todos' && String(r.cliente || '').trim() !== cli) return false;
                 const isPaid = parseBoolFlag(r.pago);
                 if (status === 'pago' && !isPaid) return false; if (status === 'pendente' && isPaid) return false;
                 if (period === 'hoje' && r.data !== selectedCalendarDate) return false;
