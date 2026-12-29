@@ -521,8 +521,11 @@
         .badge-pago.pendente { background: rgba(255,149,0,0.16); color: var(--warning); }
         .action-btns { display: flex; gap: 6px; }
         .pagination-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 0.84rem; }
-        .page-btn { border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-main); border-radius: 9px; padding: 6px 11px; font-weight: 600; cursor: pointer; }
+        .pagination-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .page-btn { border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-main); border-radius: 9px; padding: 6px 11px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s ease, opacity 0.15s ease; }
+        .page-btn:hover:not(:disabled) { background: var(--bg-hover, rgba(120,120,128,0.12)); }
         .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .page-indicator { margin: 0 4px; white-space: nowrap; }
 
         /* MOBILE CARDS & SWIPE */
         .mobile-registos-list { display: none; }
@@ -2932,9 +2935,15 @@
                 return `<div class="swipe-card-wrapper"><div class="swipe-bg-left ${isPaid ? 'is-unpay' : ''}"><i class="fa-solid ${isPaid ? 'fa-clock' : 'fa-circle-check'}"></i><span>${isPaid ? 'Por receber' : 'Recebido'}</span></div><div class="swipe-bg-right"><button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button><button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button></div><div class="${cardClasses}" data-reg-id="${safeId}"><div class="m-reg-top"><div style="display:flex;align-items:flex-start;gap:8px;"><input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /><div><div class="m-reg-client">${escapeHTML(r.cliente || 'Sem cliente')}</div><div class="m-reg-date">${escapeHTML(r.data || '-')} · ${escapeHTML(r.inicio || '')}–${escapeHTML(r.fim || '')}</div></div></div><div class="m-reg-total">${formatCurrency(bd.totalAmount)}</div></div>${r.notas ? `<div class="m-reg-notes" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:30px;">${escapeHTML(r.notas)}</div>` : ''}<div class="m-reg-sub"><div class="m-reg-chips"><span class="m-chip hours">${formatHoursLabel(bd.hours)}</span><span class="m-chip">${formatCurrency(bd.rate)}/h</span>${bd.tags.map((t) => `<span class="m-chip bonus">${escapeHTML(t)}</span>`).join('')}</div><div class="m-reg-actions"><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button><button type="button" class="m-action-btn" onclick="editRegistoInline('${safeId}')" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${safeId}')" title="Apagar" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button></div></div></div></div>`;
             }).join('');
             attachSwipeHandlersToMobileCards(); updateBulkActionBar();
-            pagEl.innerHTML = `<span style="color:var(--text-muted);">A mostrar ${start + 1}–${Math.min(start + pageSize, filtered.length)} de ${filtered.length}</span><div style="display:flex;align-items:center;gap:8px;"><button type="button" class="page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage - 1})"><i class="fa-solid fa-chevron-left"></i> Anterior</button><strong>Página ${currentPage} / ${totalPages}</strong><button type="button" class="page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage + 1})">Seguinte <i class="fa-solid fa-chevron-right"></i></button></div>`;
+            pagEl.innerHTML = `<span style="color:var(--text-muted);">A mostrar ${start + 1}–${Math.min(start + pageSize, filtered.length)} de ${filtered.length}</span><div class="pagination-controls"><button type="button" class="page-btn" title="Primeira página" aria-label="Primeira página" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(1)"><i class="fa-solid fa-angles-left"></i></button><button type="button" class="page-btn" title="Página anterior" aria-label="Página anterior" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage - 1})"><i class="fa-solid fa-chevron-left"></i> Anterior</button><strong class="page-indicator">Página ${currentPage} / ${totalPages}</strong><button type="button" class="page-btn" title="Página seguinte" aria-label="Página seguinte" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage + 1})">Seguinte <i class="fa-solid fa-chevron-right"></i></button><button type="button" class="page-btn" title="Última página" aria-label="Última página" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${totalPages})"><i class="fa-solid fa-angles-right"></i></button></div>`;
         }
-        function goToRegistosPage(p) { currentPage = Math.max(1, p); renderRegistos(); }
+        function goToRegistosPage(p) {
+            const filtered = getFilteredRegistos();
+            const pageSize = Number(appData.settings.pageSize) || 10;
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            currentPage = Math.min(totalPages, Math.max(1, p));
+            renderRegistos();
+        }
 
         function closeActiveSwipeCard(exceptCard = null) {
             if (activeSwipedCard && activeSwipedCard !== exceptCard) {
