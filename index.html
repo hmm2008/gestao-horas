@@ -2101,7 +2101,6 @@
                 };
                 pruneDeletedTombstones();
                 appData.lastSync = parsed.lastSync || null;
-appData.settingsVersion = parsed.settingsVersion || '';
             } catch (_) {}
         }
 
@@ -2936,7 +2935,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
                 return `<div class="swipe-card-wrapper"><div class="swipe-bg-left ${isPaid ? 'is-unpay' : ''}"><i class="fa-solid ${isPaid ? 'fa-clock' : 'fa-circle-check'}"></i><span>${isPaid ? 'Por receber' : 'Recebido'}</span></div><div class="swipe-bg-right"><button type="button" class="swipe-action-btn edit" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i><span>Editar</span></button><button type="button" class="swipe-action-btn del" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i><span>Apagar</span></button></div><div class="${cardClasses}" data-reg-id="${safeId}"><div class="m-reg-top"><div style="display:flex;align-items:flex-start;gap:8px;"><input type="checkbox" class="row-select-cb" style="margin-top:2px;" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /><div><div class="m-reg-client">${escapeHTML(r.cliente || 'Sem cliente')}</div><div class="m-reg-date">${escapeHTML(r.data || '-')} · ${escapeHTML(r.inicio || '')}–${escapeHTML(r.fim || '')}</div></div></div><div class="m-reg-total">${formatCurrency(bd.totalAmount)}</div></div>${r.notas ? `<div class="m-reg-notes" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:6px;padding-left:30px;">${escapeHTML(r.notas)}</div>` : ''}<div class="m-reg-sub"><div class="m-reg-chips"><span class="m-chip hours">${formatHoursLabel(bd.hours)}</span><span class="m-chip">${formatCurrency(bd.rate)}/h</span>${bd.tags.map((t) => `<span class="m-chip bonus">${escapeHTML(t)}</span>`).join('')}</div><div class="m-reg-actions"><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button><button type="button" class="m-action-btn" onclick="editRegistoInline('${safeId}')" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="m-action-btn delete-btn" onclick="deleteRegisto('${safeId}')" title="Apagar" aria-label="Apagar"><i class="fa-solid fa-trash"></i></button></div></div></div></div>`;
             }).join('');
             attachSwipeHandlersToMobileCards(); updateBulkActionBar();
-            pagEl.innerHTML = `<span style="color:var(--text-muted);">A mostrar ${start + 1}–${Math.min(start + pageSize, filtered.length)} de ${filtered.length}</span><div class="pagination-controls"><button type="button" class="page-btn" title="Primeira página" aria-label="Primeira página" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(1)"><i class="fa-solid fa-angles-left"></i></button><button type="button" class="page-btn" title="Página anterior" aria-label="Página anterior" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage - 1})"><i class="fa-solid fa-chevron-left"></i> Anterior</button><strong class="page-indicator">Página ${currentPage} / ${totalPages}</strong><button type="button" class="page-btn" title="Página seguinte" aria-label="Página seguinte" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage + 1})">Seguinte <i class="fa-solid fa-chevron-right"></i></button><button type="button" class="page-btn" title="Última página" aria-label="Última página" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${totalPages})"><i class="fa-solid fa-angles-right"></i></button></div>`;
+            pagEl.innerHTML = `<span style="color:var(--text-muted);">A mostrar ${start + 1}–${Math.min(start + pageSize, filtered.length)} de ${filtered.length}</span><div class="pagination-controls"><button type="button" class="page-btn" title="Primeira página" aria-label="Primeira página" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(1)"><i class="fa-solid fa-angles-left"></i></button><button type="button" class="page-btn" title="Página anterior" aria-label="Página anterior" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage - 1})"><i class="fa-solid fa-chevron-left"></i></button><strong class="page-indicator">Pág. ${currentPage} / ${totalPages}</strong><button type="button" class="page-btn" title="Página seguinte" aria-label="Página seguinte" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${currentPage + 1})"><i class="fa-solid fa-chevron-right"></i></button><button type="button" class="page-btn" title="Última página" aria-label="Última página" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToRegistosPage(${totalPages})"><i class="fa-solid fa-angles-right"></i></button></div>`;
         }
         function goToRegistosPage(p) {
             const filtered = getFilteredRegistos();
@@ -3668,15 +3667,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
                     showCustomConfirm('Restaurar backup JSON', `Substituir dados locais por ${regs.length} registo(s), ${desps.length} despesa(s) e ${ags.length} evento(s)?`, () => {
                         appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
                         appData.despesas = desps; appData.agenda = ags;
-                        if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings, scriptUrl: appData.settings.scriptUrl || parsed.settings.scriptUrl });
-                        const restoredAt = new Date().toISOString();
-                        [appData.registos, appData.despesas, appData.agenda].forEach((list) => list.forEach((x) => { x.updatedAt = restoredAt; }));
-                        // Enviar os dados restaurados para a folha, para a sincronização não os remover
-                        appData.deletedIds = { registos: {}, despesas: {}, agenda: {} };
-                        const stamp = Date.now();
-                        const toQueue = (action, list) => list.filter((x) => x && x.id).map((x, i) => ({ id: `q_${stamp}_${action}_${i}`, action, payload: x }));
-                        appData.syncQueue = [...toQueue('updateRegisto', appData.registos), ...toQueue('updateDespesa', appData.despesas), ...toQueue('updateAgenda', appData.agenda), { id: `q_${stamp}_settings`, action: 'saveSettings', payload: appData.settings }];
-                        scheduleImmediateSync();
+                        if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings });
                         saveToLocalStorage(); applyTheme(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); populateExportFilters(); showToast('Backup JSON restaurado', 'success');
                     }, 'Restaurar', true);
                 } catch (_) { showToast('Ficheiro JSON inválido', 'error'); } finally { e.target.value = ''; }
@@ -3930,12 +3921,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
             return merged;
         }
 
-        function handleSyncNotes(json) {
-if (json.settingsConflict) showToast('As definições não foram enviadas: a folha tem uma versão diferente. Confirme-as e volte a aplicar a alteração.', 'warning');
-else if (json.settingsVersion) appData.settingsVersion = json.settingsVersion;
-if (json.stale) showToast(`${json.stale} alteração(ões) antiga(s) ignorada(s): a folha tem uma versão mais recente`, 'warning');
-}
-async function syncData(showFeedback = false) {
+        async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
             isSyncing = true; updateSyncUI(); let postOk = true;
@@ -3943,16 +3929,16 @@ async function syncData(showFeedback = false) {
                 if (appData.syncQueue.length) {
                     const snap = [...appData.syncQueue], confirmedSet = new Set();
                     for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
-                        const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE), batchPayload = { action: 'batchSync', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.action === 'saveSettings' ? { ...item.payload, baseVersion: appData.settingsVersion || '' } : item.payload })) };
+                        const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE), batchPayload = { action: 'batchSync', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload })) };
                         let chunkHandled = false;
                         try {
                             const postRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(batchPayload) }, 20000);
                             const postJson = await postRes.json().catch(() => null);
-                            if (postRes.ok && postJson && postJson.ok && Array.isArray(postJson.syncedIds)) { postJson.syncedIds.forEach((id) => confirmedSet.add(String(id))); chunkHandled = true; handleSyncNotes(postJson); }
+                            if (postRes.ok && postJson && postJson.ok && Array.isArray(postJson.syncedIds)) { postJson.syncedIds.forEach((id) => confirmedSet.add(String(id))); chunkHandled = true; }
                         } catch (_) {}
                         if (!chunkHandled) {
                             for (const item of chunk) {
-                                try { const singleRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: item.action, data: item.action === 'saveSettings' ? { ...item.payload, baseVersion: appData.settingsVersion || '' } : item.payload }) }, 15000); const singleJson = await singleRes.json().catch(() => null); if (singleRes.ok && singleJson && singleJson.ok) { confirmedSet.add(String(item.id)); handleSyncNotes(singleJson); } else postOk = false; } catch (_) { postOk = false; }
+                                try { const singleRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: item.action, data: item.payload }) }, 15000); const singleJson = await singleRes.json().catch(() => null); if (singleRes.ok && singleJson && singleJson.ok) confirmedSet.add(String(item.id)); else postOk = false; } catch (_) { postOk = false; }
                             }
                         }
                     }
@@ -3974,7 +3960,6 @@ async function syncData(showFeedback = false) {
             finally {
                 isSyncing = false;
                 updateSyncUI();
-                if (postOk && appData.syncQueue.length) scheduleImmediateSync();
                 if (typeof v8UpdateLastSyncUI === 'function') v8UpdateLastSyncUI();
             }
         }
@@ -4008,8 +3993,6 @@ async function syncData(showFeedback = false) {
             const hasPendingSettings = appData.syncQueue.some((q) => q.action === 'saveSettings');
             if (json.settings && typeof json.settings === 'object' && !hasPendingSettings) {
                 appData.settings = normalizeSettings({ ...appData.settings, ...json.settings, scriptUrl: appData.settings.scriptUrl || json.settings.scriptUrl || fallbackUrl });
-const version = json.settings.settingsVersion || '';
-if (version !== (appData.settingsVersion || '')) { appData.settingsVersion = version; populateSettingsForm(); }
             }
         }
 
@@ -4208,31 +4191,75 @@ function toggleThemeMode() {
         v8Toast('A testar ligação...', 'info');
         try {
             const res = await fetch(url, { method: 'GET', mode: 'cors' });
-            const json = await res.json().catch(() => null);
-            if (res.ok && json && json.ok) v8Toast('Ligação ao Google Apps Script OK!', 'success');
-            else v8Toast((json && json.error) || ('Servidor respondeu com estado ' + res.status), 'warning');
+            if (res.ok) v8Toast('Ligação ao Google Apps Script OK!', 'success');
+            else v8Toast('Servidor respondeu com estado ' + res.status, 'warning');
         } catch (err) {
             v8Toast('Não foi possível validar (CORS/rede). Verifica se a Web App está pública.', 'error');
         }
     };
 
+    // 3. Bulk actions
+    function v8GetSelectedIds() {
+        if (window.selectedRegistoIds instanceof Set) return Array.from(window.selectedRegistoIds);
+        return Array.from(document.querySelectorAll('.reg-select-checkbox:checked, input[data-reg-id]:checked')).map(i => i.value || i.dataset.regId);
+    }
+
+    window.v8BulkMarkUnpaid = function() {
+        const ids = v8GetSelectedIds();
+        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
+        if (!confirm('Marcar ' + ids.length + ' registo(s) como "Por receber"?')) return;
+        let changed = 0;
+        window.appData.registos.forEach(r => {
+            if (ids.includes(String(r.id))) { r.pago = false; r.status = 'Por receber'; changed++; }
+        });
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
+        v8Toast(changed + ' registo(s) marcados como Por receber.', 'success');
+    };
+
+    window.v8BulkChangeClient = function() {
+        const ids = v8GetSelectedIds();
+        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
+        const newClient = prompt('Novo nome de cliente para os ' + ids.length + ' registo(s) selecionados:');
+        if (!newClient || !newClient.trim()) return;
+        let changed = 0;
+        window.appData.registos.forEach(r => {
+            if (ids.includes(String(r.id))) { r.cliente = newClient.trim(); changed++; }
+        });
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
+        v8Toast('Cliente atualizado em ' + changed + ' registo(s).', 'success');
+    };
+
+    window.v8BulkDelete = function() {
+        const ids = v8GetSelectedIds();
+        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
+        if (!confirm('Eliminar permanentemente ' + ids.length + ' registo(s)?')) return;
+        const before = window.appData.registos.length;
+        window.appData.registos = window.appData.registos.filter(r => !ids.includes(String(r.id)));
+        const removed = before - window.appData.registos.length;
+        if (window.selectedRegistoIds && window.selectedRegistoIds.clear) window.selectedRegistoIds.clear();
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
+        v8Toast(removed + ' registo(s) eliminados.', 'success');
+    };
+
     // 4. Client Summary Modal
     window.v8OpenClientSummary = function() {
-        const regs = appData.registos;
+        const regs = (window.appData && Array.isArray(window.appData.registos)) ? window.appData.registos : [];
         const map = {};
         regs.forEach(r => {
             const c = r.cliente || 'Sem cliente';
             if (!map[c]) map[c] = { horas: 0, total: 0, recebido: 0, pendente: 0, count: 0 };
-            const b = computeShiftBreakdown(r);
-            const h = b.hours;
-            const t = b.totalAmount;
+            const h = Number(r.horas || r.duracao || 0);
+            const t = Number(r.total || r.valorTotal || 0);
             map[c].horas += h;
             map[c].total += t;
             map[c].count += 1;
-            if (parseBoolFlag(r.pago)) map[c].recebido += t; else map[c].pendente += t;
+            if (r.pago || r.recebido) map[c].recebido += t; else map[c].pendente += t;
         });
         const rows = Object.entries(map).sort((a,b) => b[1].total - a[1].total).map(([c, d]) =>
-            '<tr><td style="padding:6px 8px;border-bottom:1px solid var(--border,#e2e8f0);"><strong>' + escapeHTML(c) + '</strong></td>' +
+            '<tr><td style="padding:6px 8px;border-bottom:1px solid var(--border,#e2e8f0);"><strong>' + c + '</strong></td>' +
             '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + d.count + '</td>' +
             '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + d.horas.toFixed(1) + 'h</td>' +
             '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + v8FmtEur(d.total) + '</td>' +
@@ -4250,21 +4277,20 @@ function toggleThemeMode() {
 
     // 5. Repeat last shift today
     window.v8RepeatLastShiftToday = function() {
-        const last = [...appData.registos].sort((a, b) => (b.data + b.inicio).localeCompare(a.data + a.inicio))[0];
-        if (!last) return v8Toast('Ainda não existem registos para repetir.', 'warning');
-        const now = new Date().toISOString();
-        const today = getTodayISO();
-        const clone = { ...last, id: 'reg_' + Date.now(), data: today, pago: false, createdAt: now, updatedAt: now };
-        appData.registos.unshift(clone);
-        enqueueSync('addRegisto', clone);
-        refreshClientesUI(); renderCalendarCarousel(); renderRegistos();
-        scheduleImmediateSync();
+        const regs = (window.appData && Array.isArray(window.appData.registos)) ? window.appData.registos : [];
+        if (!regs.length) return v8Toast('Ainda não existem registos para repetir.', 'warning');
+        const last = regs[regs.length - 1];
+        const today = new Date().toISOString().slice(0, 10);
+        const clone = Object.assign({}, last, { id: 'reg_' + Date.now(), data: today, pago: false, recebido: false, status: 'Por receber' });
+        window.appData.registos.push(clone);
+        if (typeof saveData === 'function') saveData();
+        if (typeof renderRegistos === 'function') renderRegistos();
         v8Toast('Último turno duplicado para hoje (' + today + ').', 'success');
     };
 
     // 6. Export Expenses CSV
     window.v8ExportExpensesCSV = function() {
-        const desps = appData.despesas;
+        const desps = (window.appData && Array.isArray(window.appData.despesas)) ? window.appData.despesas : [];
         if (!desps.length) return v8Toast('Não há despesas para exportar.', 'warning');
         const header = ['Data', 'Categoria', 'Descrição', 'Valor (€)'];
         const lines = [header.join(';')];
@@ -4307,7 +4333,8 @@ function toggleThemeMode() {
             document.getElementById('v8-dismiss-backup').onclick = () => b.remove();
             document.getElementById('v8-do-backup').onclick = () => {
                 localStorage.setItem(V8_KEYS.lastBackup, String(Date.now()));
-                exportJSON();
+                if (typeof exportBackupJSON === 'function') exportBackupJSON();
+                else if (typeof exportJSONBackup === 'function') exportJSONBackup();
                 b.remove();
             };
         }
@@ -4435,116 +4462,5 @@ function toggleThemeMode() {
 })();
 </script>
 
-<style id="v9-css">
-.v9-card{background:var(--bg-card);border:1px solid var(--border-light);border-radius:16px;padding:14px;margin-bottom:14px;color:var(--text-main)}
-.v9-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0}
-.v9-btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:var(--primary);color:#fff;cursor:pointer;min-height:42px}
-.v9-btn.sec{background:var(--bg-card-alt);color:var(--text-main);border:1px solid var(--border-light)}
-.v9-card small{color:var(--text-muted)} .v9-card input{flex:1;min-width:140px}
-#v9-more-btn{display:none}
-body[data-privacy-mode="1"] .v9-money{filter:blur(6px);user-select:none}
-@media (max-width:900px){
- .mobile-bottom-nav{grid-template-columns:repeat(4,1fr)!important}
- .mobile-bottom-nav [data-tab="estatisticas"],.mobile-bottom-nav [data-tab="exportar"],.mobile-bottom-nav [data-tab="configuracoes"]{display:none!important}
- #v9-more-btn{display:flex}
- #v9-more{position:fixed;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;flex-direction:column;gap:8px}
- #v9-more[hidden]{display:none}
-}
-@media (min-width:901px){#v9-more{display:none}}
-</style>
-<script id="v9-js">
-(function () {
-  const KEY = 'gh_cronometro';
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
-  const write = (v) => v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY);
-  const pad = (n) => String(n).padStart(2, '0');
-  const day = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const time = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const el = (id) => document.getElementById(id);
-  const card = (id, sec, first) => { const d = document.createElement('div'); d.id = id; d.className = 'v9-card'; const s = el(sec); if (s) first ? s.prepend(d) : s.append(d); return d; };
-
-  const timer = card('v9-timer', 'sec-registos', true);
-  function drawTimer() {
-    let t = read();
-    // limpa o cronómetro depois de o turno ter sido guardado
-    if (t && t.fim && appData.registos.some((r) => Date.parse(r.createdAt) >= t.fim && r.data === day(new Date(t.ini)) && (r.cliente === t.cliente || r.inicio === time(new Date(t.ini))))) { write(null); t = null; }
-    if (timer.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
-    if (!t) { timer.innerHTML = '<div class="v9-row"><input id="v9-cliente" list="clientes-datalist" placeholder="Cliente / Local" aria-label="Cliente"><button type="button" class="v9-btn" data-v9="start">▶ Iniciar turno</button></div>'; return; }
-    const mins = Math.floor(((t.fim || Date.now()) - t.ini) / 60000);
-    timer.innerHTML = `<div class="v9-row"><div><strong>${escapeHTML(t.cliente)}</strong><br><small>Início ${time(new Date(t.ini))} · ${Math.floor(mins / 60)}h ${pad(mins % 60)}m${t.fim ? ' · por guardar' : ''}</small></div>
-      <div><button type="button" class="v9-btn" data-v9="stop">${t.fim ? 'Preencher formulário' : '■ Terminar'}</button> <button type="button" class="v9-btn sec" data-v9="drop">Descartar</button></div></div>`;
-  }
-  function fill(t) {
-    const a = new Date(t.ini), b = new Date(t.fim);
-    switchTab('registos'); cancelEditRegisto(); setMobileRegistoFormExpanded(true);
-    el('reg-cliente').value = t.cliente;
-    el('reg-cliente').dispatchEvent(new Event('input', { bubbles: true }));
-    el('reg-data').value = day(a); el('reg-inicio').value = time(a); el('reg-fim').value = time(b);
-    onRegistoFormChange();
-    el('registo-form-card')?.scrollIntoView({ behavior: 'smooth' });
-  }
-  timer.addEventListener('click', (ev) => {
-    const act = ev.target.dataset.v9; if (!act) return;
-    const t = read();
-    if (act === 'start') {
-      const c = el('v9-cliente').value.trim();
-      if (!c) return el('v9-cliente').focus();
-      write({ cliente: c, ini: Date.now() }); document.activeElement.blur();
-    } else if (act === 'drop') {
-      if (!confirm('Descartar este turno?')) return; write(null);
-    } else if (act === 'stop') {
-      if (!t.fim) {
-        if (Date.now() - t.ini < 60000) return alert('O turno tem menos de 1 minuto.');
-        if (Date.now() - t.ini >= 86400000) alert('O cronómetro passou as 24 horas. Confirme as horas antes de guardar.');
-        t.fim = Date.now(); write(t);
-      }
-      fill(t);
-    }
-    drawTimer();
-  });
-
-  const due = card('v9-due', 'sec-financas', true);
-  function drawDue() {
-    const today = day(new Date()), map = {};
-    appData.registos.filter((r) => !parseBoolFlag(r.pago) && r.data <= today).forEach((r) => {
-      const c = r.cliente || 'Sem cliente';
-      const g = map[c] || (map[c] = { total: 0, ids: [], old: r.data });
-      g.total += computeShiftBreakdown(r).totalAmount; g.ids.push(r.id); if (r.data < g.old) g.old = r.data;
-    });
-    const list = Object.entries(map).sort((a, b) => a[1].old.localeCompare(b[1].old));
-    const sum = list.reduce((s, [, g]) => s + g.total, 0);
-    due.innerHTML = `<div class="v9-row"><strong>Valores em atraso</strong><strong class="v9-money">${formatCurrency(sum)}</strong></div>` + (list.length ? '' : '<small>Nada por receber.</small>');
-    list.forEach(([c, g]) => {
-      const days = Math.round((Date.parse(today) - Date.parse(g.old)) / 86400000);
-      const row = document.createElement('div'); row.className = 'v9-row';
-      row.innerHTML = `<div>${escapeHTML(c)}<br><small>${g.ids.length} turno(s) · o mais antigo há ${days} dia(s)</small></div><div><strong class="v9-money">${formatCurrency(g.total)}</strong> <button type="button" class="v9-btn sec">Marcar pago</button></div>`;
-      row.querySelector('button').onclick = () => {
-        if (!confirm(`Marcar ${g.ids.length} turno(s) de ${c} como pagos?`)) return;
-        const now = new Date().toISOString();
-        appData.registos.filter((r) => g.ids.includes(r.id)).forEach((r) => { r.pago = true; r.updatedAt = now; enqueueSync('updateRegisto', r); });
-        renderRegistos(); updateFinancas(); scheduleImmediateSync();
-      };
-      due.append(row);
-    });
-  }
-
-  const nav = document.querySelector('.mobile-bottom-nav');
-  const more = document.createElement('div'); more.id = 'v9-more'; more.hidden = true;
-  [['estatisticas', 'Estatísticas'], ['exportar', 'Exportar'], ['configuracoes', 'Configurações']].forEach(([tab, label]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'v9-btn'; b.textContent = label;
-    b.onclick = () => { more.hidden = true; switchTab(tab); }; more.append(b);
-  });
-  const mb = document.createElement('button'); mb.type = 'button'; mb.id = 'v9-more-btn'; mb.className = 'm-tab-btn';
-  mb.innerHTML = '<i class="fa-solid fa-ellipsis"></i><span>Mais</span>';
-  mb.onclick = () => { more.hidden = !more.hidden; };
-  nav.append(mb); nav.parentNode.append(more);
-  nav.addEventListener('click', (e) => { if (!e.target.closest('#v9-more-btn')) more.hidden = true; });
-
-  const r0 = renderRegistos; renderRegistos = function (...a) { const out = r0.apply(this, a); drawTimer(); drawDue(); return out; };
-  const s0 = switchTab; switchTab = function (...a) { const out = s0.apply(this, a); drawTimer(); drawDue(); return out; };
-  drawTimer(); drawDue();
-  setInterval(drawTimer, 30000);
-})();
-</script>
 </body>
 </html>
