@@ -2894,8 +2894,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
             if (groupMode !== 'nenhum') {
                 const groups = new Map();
                 pageItems.forEach((r) => {
-                    const key = groupMode === 'dia' ? (r.data || 'Sem data')
-                        : groupMode === 'mes' ? (String(r.data || '').slice(0, 7) || 'Sem data')
+                    const key = groupMode === 'mes' ? (String(r.data || '').slice(0, 7) || 'Sem data')
                         : groupMode === 'cliente' ? (String(r.cliente || '').trim() || 'Sem cliente')
                         : (parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber');
                     if (!groups.has(key)) groups.set(key, []);
@@ -4694,100 +4693,17 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 })();
 </script>
 <style id="v14-css">
-#v14-bar{position:sticky;top:var(--safe-top);z-index:40;background:var(--bg-card);border:1px solid var(--border-light);border-radius:14px;padding:6px 8px;margin-bottom:12px;color:var(--text-main)}
-#v14-bar .r{display:flex;align-items:center;justify-content:center;gap:8px}
-#v14-bar button{min-height:40px;min-width:44px;border:0;border-radius:10px;background:var(--bg-card-alt);color:var(--text-main);font-weight:700;cursor:pointer}
-#v14-sum{width:100%;margin-top:4px;font-size:.82rem} #v14-det{font-size:.82rem;padding:4px 6px}
-body[data-privacy-mode="1"] #v14-sum,body[data-privacy-mode="1"] #v14-det{filter:blur(6px)}
 #v14-top,#v14-undo,#v14-sync{position:fixed;z-index:96;border-radius:999px;font-weight:700;border:1px solid var(--border-light);background:var(--bg-card);color:var(--text-main);padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #v14-top{left:14px;bottom:calc(80px + var(--safe-bottom))}
 #v14-undo{left:50%;transform:translateX(-50%);bottom:calc(132px + var(--safe-bottom));white-space:nowrap}
 #v14-sync{right:12px;top:calc(8px + var(--safe-top));font-size:.72rem;padding:4px 10px}
 #v14-top[hidden],#v14-undo[hidden]{display:none}
 @media (min-width:901px){#v14-sync{top:auto;bottom:12px}#v14-top{bottom:16px;left:auto;right:16px}#v14-sync{right:90px}}
-@media (min-width:1120px){
- #registos-workspace-grid{display:grid!important;grid-template-columns:minmax(330px,380px) minmax(0,1fr)!important;gap:16px;align-items:start}
- #registo-form-card{position:sticky;top:80px;max-height:calc(100vh - 96px);overflow-y:auto}
- #sec-registos .table-responsive{max-height:70vh;overflow:auto}
- #sec-registos thead th{position:sticky;top:0;background:var(--bg-card);z-index:2}
- th.v14-sort{cursor:pointer;text-decoration:underline dotted}
-}
 </style>
 <script id="v14-js">
 (function () {
   const el = (id) => document.getElementById(id);
   const make = (tag, id) => { const e = document.createElement(tag); e.id = id; if (tag === 'button') e.type = 'button'; return e; };
-  const prefix = () => `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
-  const STATE = 'gh_ui_state';
-  let byMonth = false, ready = false;
-
-  // Seletor de mês e resumo
-  const bar = make('div', 'v14-bar');
-  bar.innerHTML = '<div class="r"><button data-m="-1" aria-label="Mês anterior">‹</button><strong id="v14-month"></strong><button data-m="1" aria-label="Mês seguinte">›</button><button data-m="0">Todos</button></div><button id="v14-sum"></button><div id="v14-det" hidden></div>';
-  function drawBar() {
-    el('v14-month').textContent = byMonth ? calendarYearMonth.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }) : 'Todos os meses';
-    let h = 0, t = 0, due = 0; const cli = {};
-    appData.registos.filter((r) => !byMonth || String(r.data).startsWith(prefix())).forEach((r) => {
-      const b = computeShiftBreakdown(r); h += b.hours; t += b.totalAmount; if (!parseBoolFlag(r.pago)) due += b.totalAmount;
-      cli[r.cliente || 'Sem cliente'] = (cli[r.cliente || 'Sem cliente'] || 0) + b.totalAmount;
-    });
-    el('v14-sum').textContent = `${formatHoursLabel(h)} · ${formatCurrency(t)} · por receber ${formatCurrency(due)}`;
-    el('v14-det').innerHTML = Object.entries(cli).map(([c, v]) => `<div>${escapeHTML(c)}: ${formatCurrency(v)}</div>`).join('');
-  }
-  function applyMonth() {
-    el('filter-period').value = byMonth ? 'mes_selecionado' : 'todos';
-    el('tax-base').value = byMonth ? 'mes' : 'bruto';
-    onPeriodFilterModeChange(); renderCalendarCarousel();
-    if (currentTab === 'financas') updateFinancas();
-    if (currentTab === 'estatisticas') renderCharts();
-  }
-  bar.onclick = (e) => {
-    if (e.target.id === 'v14-sum') { el('v14-det').hidden = !el('v14-det').hidden; return; }
-    const m = e.target.dataset.m; if (m === undefined) return;
-    if (m === '0') byMonth = false;
-    else { if (byMonth) calendarYearMonth = new Date(calendarYearMonth.getFullYear(), calendarYearMonth.getMonth() + Number(m), 1); byMonth = true; }
-    applyMonth(); drawBar(); save();
-  };
-  const place = () => { const s = el('sec-' + currentTab); if (['registos', 'financas', 'estatisticas'].includes(currentTab) && s) { s.prepend(bar); drawBar(); } };
-  // Estatísticas do mês escolhido
-  const charts = renderCharts;
-  renderCharts = function () {
-    const all = appData.registos;
-    if (byMonth) appData.registos = all.filter((r) => String(r.data).startsWith(prefix()));
-    try { return charts.apply(this, arguments); } finally { appData.registos = all; }
-  };
-
-  // Agrupar por dia
-  el('filter-group').add(new Option('Por dia', 'dia'), 1);
-  // Reabrir onde ficou
-  const ids = ['filter-status', 'filter-sort', 'filter-group'];
-  function save() { if (!ready) return; try { localStorage.setItem(STATE, JSON.stringify({ tab: currentTab, byMonth, f: ids.map((i) => el(i).value) })); } catch (e) {} }
-  function restore() {
-    let s; try { s = JSON.parse(localStorage.getItem(STATE)); } catch (e) {}
-    ids.forEach((i, n) => { el(i).value = s ? s.f[n] : (i === 'filter-group' ? 'dia' : el(i).value); });
-    byMonth = !!(s && s.byMonth); ready = true;
-    switchTab(s?.tab || currentTab); applyMonth(); place();
-  }
-  const sw = switchTab; switchTab = function () { const out = sw.apply(this, arguments); place(); save(); return out; };
-  const rr = renderRegistos; renderRegistos = function () { const out = rr.apply(this, arguments); dayHeaders(); if (bar.isConnected) drawBar(); save(); return out; };
-  function dayHeaders() {
-    if (el('filter-group').value !== 'dia' || !el('filter-sort').value.startsWith('data')) return;
-    const list = getFilteredRegistos(), size = Number(appData.settings.pageSize) || 10;
-    const page = list.slice((currentPage - 1) * size, currentPage * size);
-    const cards = el('registos-mobile-list').querySelectorAll('.swipe-card-wrapper');
-    if (cards.length !== page.length) return;
-    page.forEach((r, i) => {
-      if (i && page[i - 1].data === r.data) return;
-      const sum = list.filter((x) => x.data === r.data).reduce((t, x) => t + computeShiftBreakdown(x).totalAmount, 0);
-      const h = document.createElement('div'); h.className = 'v14-day';
-      h.style.cssText = 'display:flex;justify-content:space-between;font-weight:800;font-size:.82rem;padding:10px 4px 4px;color:var(--text-muted)';
-      h.textContent = String(r.data).split('-').reverse().join('/');
-      const v = document.createElement('span'); v.className = 'v9-money'; v.textContent = formatCurrency(sum); h.append(v);
-      cards[i].before(h);
-    });
-  }
-  const init = initAppAfterAuth; initAppAfterAuth = function () { const out = init.apply(this, arguments); if (!ready) restore(); return out; };
-
   // Anular eliminação
   const undo = make('button', 'v14-undo'); undo.hidden = true; undo.textContent = 'Registo eliminado · Anular'; document.body.append(undo);
   let timer;
@@ -4814,13 +4730,6 @@ body[data-privacy-mode="1"] #v14-sum,body[data-privacy-mode="1"] #v14-det{filter
   setInterval(status, 2000); status();
   window.addEventListener('scroll', () => { top.hidden = window.scrollY < 600; }, { passive: true });
 
-  // Ordenar ao clicar no cabeçalho
-  document.querySelectorAll('#sec-registos thead th').forEach((th) => {
-    const map = { Data: ['data_desc', 'data_asc'], Horas: ['horas_desc', 'data_desc'], Total: ['valor_desc', 'data_desc'] }[th.textContent.trim()];
-    if (!map) return;
-    th.classList.add('v14-sort');
-    th.onclick = () => { const s = el('filter-sort'); s.value = s.value === map[0] ? map[1] : map[0]; resetAndRenderRegistos(); };
-  });
   // Setas mudam de página (N e / já existiam)
   document.addEventListener('keydown', (e) => {
     if (currentTab !== 'registos' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,button')) return;
@@ -4831,10 +4740,10 @@ body[data-privacy-mode="1"] #v14-sum,body[data-privacy-mode="1"] #v14-det{filter
 </script>
 <style id="v16-css">
 :root{--v16-radius:12px}
-.btn,.v9-btn,.page-btn,#v14-bar button,input,select,textarea{border-radius:var(--v16-radius)!important}
+.btn,.v9-btn,.page-btn,input,select,textarea{border-radius:var(--v16-radius)!important}
 .btn,.v9-btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
 .btn-sm{min-height:36px}
-.card,.v9-card,#v14-bar{border-radius:16px!important}
+.card,.v9-card{border-radius:16px!important}
 .card,.v9-card{padding:16px;margin-bottom:14px}
 .v16-empty{display:block;margin:10px auto 0}
 #v16-pin{position:fixed;inset:0;z-index:10000;background:var(--bg-body);color:var(--text-main);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -4843,7 +4752,7 @@ body[data-privacy-mode="1"] #v14-sum,body[data-privacy-mode="1"] #v14-det{filter
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v16', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v17', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -4906,7 +4815,7 @@ body[data-privacy-mode="1"] #v14-sum,body[data-privacy-mode="1"] #v14-det{filter
 
   // Um único estilo de ícones nos botões acrescentados
   const icon = (sel, name, text) => { const b = document.querySelector(sel); if (b) b.innerHTML = `<i class="fa-solid ${name}"></i>${text ? ' ' + text : ''}`; };
-  icon('#v14-top', 'fa-arrow-up', 'Topo'); icon('#v14-bar [data-m="-1"]', 'fa-chevron-left'); icon('#v14-bar [data-m="1"]', 'fa-chevron-right');
+  icon('#v14-top', 'fa-arrow-up', 'Topo');
   const timer = el('v9-timer');
   const timerIcons = () => timer?.querySelectorAll('[data-v9]').forEach((b) => {
     if (/^[▶■]/.test(b.textContent)) { const play = b.textContent.startsWith('▶'); b.textContent = b.textContent.slice(2); b.insertAdjacentHTML('afterbegin', `<i class="fa-solid ${play ? 'fa-play' : 'fa-stop'}" style="pointer-events:none"></i> `); }
