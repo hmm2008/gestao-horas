@@ -8,8 +8,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Gestão de Horas" id="meta-apple-title" />
     <link rel="icon" type="image/svg+xml" id="favicon-link" />
-    <link rel="apple-touch-icon" id="apple-touch-icon-link" />
-    <link rel="manifest" id="pwa-manifest-link" />
+    <link rel="apple-touch-icon" id="apple-touch-icon-link" href="icon-192.png" />
+    <link rel="manifest" id="pwa-manifest-link" href="manifest.webmanifest" />
     <title id="app-title">Gestão de Horas</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -871,7 +871,7 @@
     <!-- APP -->
     <div id="app-content">
         <aside class="sidebar">
-            <div class="sidebar-brand"><span style="width:28px;height:28px;border-radius:8px;overflow:hidden;display:inline-flex;flex-shrink:0;box-shadow:0 2px 8px rgba(20,24,48,0.22);"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#252A4A"/><stop offset="100%" stop-color="#141830"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FF9F43"/><stop offset="100%" stop-color="#FF6B6B"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00D2D3"/><stop offset="100%" stop-color="#01A3A4"/></linearGradient><linearGradient id="gN" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#706FD3"/><stop offset="100%" stop-color="#A55EEA"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#bg3)"/><rect x="16" y="24" width="96" height="22" rx="11" fill="url(#gM)"/><circle cx="29" cy="35" r="5" fill="#FFF7D6"/><rect x="16" y="53" width="96" height="22" rx="11" fill="url(#gT)"/><rect x="16" y="82" width="96" height="22" rx="11" fill="url(#gN)"/><path d="M31 88.5a5.5 5.5 0 1 0 3.5 9.7 4.4 4.4 0 1 1-3.5-9.7z" fill="#EEF2FF"/><circle cx="68" cy="64" r="30" fill="rgba(20,24,48,0.52)" stroke="rgba(255,255,255,0.88)" stroke-width="4.5"/><circle cx="68" cy="41" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="68" cy="87" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="45" cy="64" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="91" cy="64" r="2" fill="#FFFFFF" opacity="0.85"/><path d="M68 47v17l12 9" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="68" cy="64" r="3.5" fill="#FFFFFF"/></svg></span><span id="sidebar-app-title">Gestão de Horas</span><button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" onclick="toggleDesktopSidebar()" title="Colapsar menu lateral" aria-label="Colapsar menu lateral"><i class="fa-solid fa-chevron-left"></i></button></div>
+            <div class="sidebar-brand"><span style="width:38px;height:38px;border-radius:10px;overflow:hidden;display:inline-flex;flex-shrink:0;box-shadow:0 2px 8px rgba(20,24,48,0.22);"><svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bg3-menu" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#252A4A"/><stop offset="100%" stop-color="#141830"/></linearGradient><linearGradient id="gM-menu" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FF9F43"/><stop offset="100%" stop-color="#FF6B6B"/></linearGradient><linearGradient id="gT-menu" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00D2D3"/><stop offset="100%" stop-color="#01A3A4"/></linearGradient><linearGradient id="gN-menu" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#706FD3"/><stop offset="100%" stop-color="#A55EEA"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#bg3-menu)"/><rect x="16" y="24" width="96" height="22" rx="11" fill="url(#gM-menu)"/><circle cx="29" cy="35" r="5" fill="#FFF7D6"/><rect x="16" y="53" width="96" height="22" rx="11" fill="url(#gT-menu)"/><rect x="16" y="82" width="96" height="22" rx="11" fill="url(#gN-menu)"/><path d="M31 88.5a5.5 5.5 0 1 0 3.5 9.7 4.4 4.4 0 1 1-3.5-9.7z" fill="#EEF2FF"/><circle cx="68" cy="64" r="30" fill="rgba(20,24,48,0.52)" stroke="rgba(255,255,255,0.88)" stroke-width="4.5"/><circle cx="68" cy="41" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="68" cy="87" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="45" cy="64" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="91" cy="64" r="2" fill="#FFFFFF" opacity="0.85"/><path d="M68 47v17l12 9" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="68" cy="64" r="3.5" fill="#FFFFFF"/></svg></span><span id="sidebar-app-title">Gestão de Horas</span><button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" onclick="toggleDesktopSidebar()" title="Colapsar menu lateral" aria-label="Colapsar menu lateral"><i class="fa-solid fa-chevron-left"></i></button></div>
             <button type="button" class="tab-btn active" data-tab="registos" onclick="switchTab('registos')"><i class="fa-solid fa-calendar-check"></i><span>Registos</span></button>
             <button type="button" class="tab-btn" data-tab="financas" onclick="switchTab('financas')"><i class="fa-solid fa-wallet"></i><span>Finanças</span></button>
             <button type="button" class="tab-btn" data-tab="agenda" onclick="switchTab('agenda')"><i class="fa-solid fa-calendar-days"></i><span>Agenda</span></button>
@@ -1977,9 +1977,8 @@
                 const svg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#252A4A"/><stop offset="100%" stop-color="#141830"/></linearGradient><linearGradient id="gM" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#FF9F43"/><stop offset="100%" stop-color="#FF6B6B"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00D2D3"/><stop offset="100%" stop-color="#01A3A4"/></linearGradient><linearGradient id="gN" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#706FD3"/><stop offset="100%" stop-color="#A55EEA"/></linearGradient></defs><rect width="128" height="128" rx="28" fill="url(#bg3)"/><rect x="16" y="24" width="96" height="22" rx="11" fill="url(#gM)"/><circle cx="29" cy="35" r="5" fill="#FFF7D6"/><rect x="16" y="53" width="96" height="22" rx="11" fill="url(#gT)"/><rect x="16" y="82" width="96" height="22" rx="11" fill="url(#gN)"/><path d="M31 88.5a5.5 5.5 0 1 0 3.5 9.7 4.4 4.4 0 1 1-3.5-9.7z" fill="#EEF2FF"/><circle cx="68" cy="64" r="30" fill="rgba(20,24,48,0.52)" stroke="rgba(255,255,255,0.88)" stroke-width="4.5"/><circle cx="68" cy="41" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="68" cy="87" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="45" cy="64" r="2" fill="#FFFFFF" opacity="0.85"/><circle cx="91" cy="64" r="2" fill="#FFFFFF" opacity="0.85"/><path d="M68 47v17l12 9" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="68" cy="64" r="3.5" fill="#FFFFFF"/></svg>`);
                 const iconUrl = `data:image/svg+xml,${svg}`;
                 document.getElementById('favicon-link')?.setAttribute('href', iconUrl);
-                document.getElementById('apple-touch-icon-link')?.setAttribute('href', iconUrl);
-                const manifest = { name: appName, short_name: appName, start_url: '.', display: 'standalone', background_color: themeColor, theme_color: themeColor, icons: [{ src: iconUrl, sizes: '128x128', type: 'image/svg+xml' }] };
-                const manifestLink = document.getElementById('pwa-manifest-link');
+                                const manifest = { name: appName, short_name: appName, start_url: '.', display: 'standalone', background_color: themeColor, theme_color: themeColor, icons: [{ src: iconUrl, sizes: '128x128', type: 'image/svg+xml' }] };
+                const manifestLink = null; // manifest estático
                 if (manifestLink) {
                     if (manifestLink.dataset.blobUrl) URL.revokeObjectURL(manifestLink.dataset.blobUrl);
                     const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
@@ -2895,7 +2894,8 @@ appData.settingsVersion = parsed.settingsVersion || '';
             if (groupMode !== 'nenhum') {
                 const groups = new Map();
                 pageItems.forEach((r) => {
-                    const key = groupMode === 'mes' ? (String(r.data || '').slice(0, 7) || 'Sem data')
+                    const key = groupMode === 'dia' ? (r.data || 'Sem data')
+                        : groupMode === 'mes' ? (String(r.data || '').slice(0, 7) || 'Sem data')
                         : groupMode === 'cliente' ? (String(r.cliente || '').trim() || 'Sem cliente')
                         : (parseBoolFlag(r.pago) ? 'Recebido' : 'Por receber');
                     if (!groups.has(key)) groups.set(key, []);
@@ -4691,6 +4691,227 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
   };
   const s1 = switchTab; let restored = false;
   switchTab = function (tab) { const out = s1.apply(this, arguments); if (tab === 'exportar' && !restored) { restored = true; restore(); } return out; };
+})();
+</script>
+<style id="v14-css">
+#v14-bar{position:sticky;top:var(--safe-top);z-index:40;background:var(--bg-card);border:1px solid var(--border-light);border-radius:14px;padding:6px 8px;margin-bottom:12px;color:var(--text-main)}
+#v14-bar .r{display:flex;align-items:center;justify-content:center;gap:8px}
+#v14-bar button{min-height:40px;min-width:44px;border:0;border-radius:10px;background:var(--bg-card-alt);color:var(--text-main);font-weight:700;cursor:pointer}
+#v14-sum{width:100%;margin-top:4px;font-size:.82rem} #v14-det{font-size:.82rem;padding:4px 6px}
+body[data-privacy-mode="1"] #v14-sum,body[data-privacy-mode="1"] #v14-det{filter:blur(6px)}
+#v14-top,#v14-undo,#v14-sync{position:fixed;z-index:96;border-radius:999px;font-weight:700;border:1px solid var(--border-light);background:var(--bg-card);color:var(--text-main);padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#v14-top{left:14px;bottom:calc(80px + var(--safe-bottom))}
+#v14-undo{left:50%;transform:translateX(-50%);bottom:calc(132px + var(--safe-bottom));white-space:nowrap}
+#v14-sync{right:12px;top:calc(8px + var(--safe-top));font-size:.72rem;padding:4px 10px}
+#v14-top[hidden],#v14-undo[hidden]{display:none}
+@media (min-width:901px){#v14-sync{top:auto;bottom:12px}#v14-top{bottom:16px;left:auto;right:16px}#v14-sync{right:90px}}
+@media (min-width:1120px){
+ #registos-workspace-grid{display:grid!important;grid-template-columns:minmax(330px,380px) minmax(0,1fr)!important;gap:16px;align-items:start}
+ #registo-form-card{position:sticky;top:80px;max-height:calc(100vh - 96px);overflow-y:auto}
+ #sec-registos .table-responsive{max-height:70vh;overflow:auto}
+ #sec-registos thead th{position:sticky;top:0;background:var(--bg-card);z-index:2}
+ th.v14-sort{cursor:pointer;text-decoration:underline dotted}
+}
+</style>
+<script id="v14-js">
+(function () {
+  const el = (id) => document.getElementById(id);
+  const make = (tag, id) => { const e = document.createElement(tag); e.id = id; if (tag === 'button') e.type = 'button'; return e; };
+  const prefix = () => `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}`;
+  const STATE = 'gh_ui_state';
+  let byMonth = false, ready = false;
+
+  // Seletor de mês e resumo
+  const bar = make('div', 'v14-bar');
+  bar.innerHTML = '<div class="r"><button data-m="-1" aria-label="Mês anterior">‹</button><strong id="v14-month"></strong><button data-m="1" aria-label="Mês seguinte">›</button><button data-m="0">Todos</button></div><button id="v14-sum"></button><div id="v14-det" hidden></div>';
+  function drawBar() {
+    el('v14-month').textContent = byMonth ? calendarYearMonth.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }) : 'Todos os meses';
+    let h = 0, t = 0, due = 0; const cli = {};
+    appData.registos.filter((r) => !byMonth || String(r.data).startsWith(prefix())).forEach((r) => {
+      const b = computeShiftBreakdown(r); h += b.hours; t += b.totalAmount; if (!parseBoolFlag(r.pago)) due += b.totalAmount;
+      cli[r.cliente || 'Sem cliente'] = (cli[r.cliente || 'Sem cliente'] || 0) + b.totalAmount;
+    });
+    el('v14-sum').textContent = `${formatHoursLabel(h)} · ${formatCurrency(t)} · por receber ${formatCurrency(due)}`;
+    el('v14-det').innerHTML = Object.entries(cli).map(([c, v]) => `<div>${escapeHTML(c)}: ${formatCurrency(v)}</div>`).join('');
+  }
+  function applyMonth() {
+    el('filter-period').value = byMonth ? 'mes_selecionado' : 'todos';
+    el('tax-base').value = byMonth ? 'mes' : 'bruto';
+    onPeriodFilterModeChange(); renderCalendarCarousel();
+    if (currentTab === 'financas') updateFinancas();
+    if (currentTab === 'estatisticas') renderCharts();
+  }
+  bar.onclick = (e) => {
+    if (e.target.id === 'v14-sum') { el('v14-det').hidden = !el('v14-det').hidden; return; }
+    const m = e.target.dataset.m; if (m === undefined) return;
+    if (m === '0') byMonth = false;
+    else { if (byMonth) calendarYearMonth = new Date(calendarYearMonth.getFullYear(), calendarYearMonth.getMonth() + Number(m), 1); byMonth = true; }
+    applyMonth(); drawBar(); save();
+  };
+  const place = () => { const s = el('sec-' + currentTab); if (['registos', 'financas', 'estatisticas'].includes(currentTab) && s) { s.prepend(bar); drawBar(); } };
+  // Estatísticas do mês escolhido
+  const charts = renderCharts;
+  renderCharts = function () {
+    const all = appData.registos;
+    if (byMonth) appData.registos = all.filter((r) => String(r.data).startsWith(prefix()));
+    try { return charts.apply(this, arguments); } finally { appData.registos = all; }
+  };
+
+  // Agrupar por dia
+  el('filter-group').add(new Option('Por dia', 'dia'), 1);
+  // Reabrir onde ficou
+  const ids = ['filter-status', 'filter-sort', 'filter-group'];
+  function save() { if (!ready) return; try { localStorage.setItem(STATE, JSON.stringify({ tab: currentTab, byMonth, f: ids.map((i) => el(i).value) })); } catch (e) {} }
+  function restore() {
+    let s; try { s = JSON.parse(localStorage.getItem(STATE)); } catch (e) {}
+    ids.forEach((i, n) => { el(i).value = s ? s.f[n] : (i === 'filter-group' ? 'dia' : el(i).value); });
+    byMonth = !!(s && s.byMonth); ready = true;
+    switchTab(s?.tab || currentTab); applyMonth(); place();
+  }
+  const sw = switchTab; switchTab = function () { const out = sw.apply(this, arguments); place(); save(); return out; };
+  const rr = renderRegistos; renderRegistos = function () { const out = rr.apply(this, arguments); dayHeaders(); if (bar.isConnected) drawBar(); save(); return out; };
+  function dayHeaders() {
+    if (el('filter-group').value !== 'dia' || !el('filter-sort').value.startsWith('data')) return;
+    const list = getFilteredRegistos(), size = Number(appData.settings.pageSize) || 10;
+    const page = list.slice((currentPage - 1) * size, currentPage * size);
+    const cards = el('registos-mobile-list').querySelectorAll('.swipe-card-wrapper');
+    if (cards.length !== page.length) return;
+    page.forEach((r, i) => {
+      if (i && page[i - 1].data === r.data) return;
+      const sum = list.filter((x) => x.data === r.data).reduce((t, x) => t + computeShiftBreakdown(x).totalAmount, 0);
+      const h = document.createElement('div'); h.className = 'v14-day';
+      h.style.cssText = 'display:flex;justify-content:space-between;font-weight:800;font-size:.82rem;padding:10px 4px 4px;color:var(--text-muted)';
+      h.textContent = String(r.data).split('-').reverse().join('/');
+      const v = document.createElement('span'); v.className = 'v9-money'; v.textContent = formatCurrency(sum); h.append(v);
+      cards[i].before(h);
+    });
+  }
+  const init = initAppAfterAuth; initAppAfterAuth = function () { const out = init.apply(this, arguments); if (!ready) restore(); return out; };
+
+  // Anular eliminação
+  const undo = make('button', 'v14-undo'); undo.hidden = true; undo.textContent = 'Registo eliminado · Anular'; document.body.append(undo);
+  let timer;
+  const refresh = () => { saveToLocalStorage(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); };
+  deleteRegisto = function (id) {
+    closeActiveSwipeCard();
+    const gone = appData.registos.find((r) => String(r.id) === String(id)); if (!gone) return;
+    appData.registos = appData.registos.filter((r) => r !== gone); selectedRegistoIds.delete(String(id));
+    recordDeletedTombstone('registos', id); enqueueSync('deleteRegisto', { id }); refresh(); scheduleImmediateSync();
+    undo.hidden = false; clearTimeout(timer); timer = setTimeout(() => { undo.hidden = true; }, 7000);
+    undo.onclick = () => {
+      undo.hidden = true;
+      const back = { ...gone, updatedAt: new Date().toISOString() };
+      delete appData.deletedIds?.registos?.[id];
+      appData.registos.unshift(back); enqueueSync('updateRegisto', back); refresh(); scheduleImmediateSync();
+    };
+  };
+
+  // Estado da sincronização e voltar ao topo
+  const pill = make('button', 'v14-sync'); pill.onclick = () => syncData(true);
+  const top = make('button', 'v14-top'); top.textContent = '↑ Topo'; top.hidden = true; top.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.append(pill, top);
+  const status = () => { const n = appData.syncQueue?.length || 0; pill.textContent = !navigator.onLine ? 'Sem ligação' : !appData.settings.scriptUrl ? 'Só neste dispositivo' : n ? `${n} pendente(s)` : 'Guardado'; };
+  setInterval(status, 2000); status();
+  window.addEventListener('scroll', () => { top.hidden = window.scrollY < 600; }, { passive: true });
+
+  // Ordenar ao clicar no cabeçalho
+  document.querySelectorAll('#sec-registos thead th').forEach((th) => {
+    const map = { Data: ['data_desc', 'data_asc'], Horas: ['horas_desc', 'data_desc'], Total: ['valor_desc', 'data_desc'] }[th.textContent.trim()];
+    if (!map) return;
+    th.classList.add('v14-sort');
+    th.onclick = () => { const s = el('filter-sort'); s.value = s.value === map[0] ? map[1] : map[0]; resetAndRenderRegistos(); };
+  });
+  // Setas mudam de página (N e / já existiam)
+  document.addEventListener('keydown', (e) => {
+    if (currentTab !== 'registos' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select,textarea,button')) return;
+    if (e.key === 'ArrowLeft') goToRegistosPage(currentPage - 1);
+    if (e.key === 'ArrowRight') goToRegistosPage(currentPage + 1);
+  });
+})();
+</script>
+<style id="v16-css">
+:root{--v16-radius:12px}
+.btn,.v9-btn,.page-btn,#v14-bar button,input,select,textarea{border-radius:var(--v16-radius)!important}
+.btn,.v9-btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.btn-sm{min-height:36px}
+.card,.v9-card,#v14-bar{border-radius:16px!important}
+.card,.v9-card{padding:16px;margin-bottom:14px}
+.v16-empty{display:block;margin:10px auto 0}
+#v16-pin{position:fixed;inset:0;z-index:10000;background:var(--bg-body);color:var(--text-main);display:flex;align-items:center;justify-content:center;padding:20px}
+#v16-pin>div{max-width:320px;width:100%;display:grid;gap:10px}
+.v16-version{font-size:.75rem;color:var(--text-muted);padding:6px 10px}
+</style>
+<script id="v16-js">
+(function () {
+  const VERSION = 'v16', LOCK_KEY = 'gh_lock_minutes';
+  const el = (id) => document.getElementById(id);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // Versão visível e bloqueio automático
+  const foot = document.createElement('div'); foot.className = 'v16-version'; foot.textContent = 'Versão ' + VERSION;
+  document.querySelector('.sidebar')?.append(foot);
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<h2 class="card-title">Segurança e versão</h2><label class="field-label" for="v16-lock">Bloquear após inatividade</label>
+    <select id="v16-lock"><option value="1">1 minuto</option><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="0">Nunca</option></select><div class="v16-version">Versão da aplicação: ${VERSION}</div>`;
+  el('sec-configuracoes').append(card);
+  const minutes = () => Number(localStorage.getItem(LOCK_KEY) ?? 5);
+  el('v16-lock').value = String(minutes());
+  el('v16-lock').onchange = (e) => localStorage.setItem(LOCK_KEY, e.target.value);
+  let last = Date.now();
+  const unlocked = () => sessionStorage.getItem('gh_auth_ok') === '1';
+  const check = () => { if (unlocked() && minutes() > 0 && Date.now() - last > minutes() * 60000) logout(); };
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { check(); last = Date.now(); }, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', check);
+
+  // Obrigar a mudar o PIN predefinido (depois da primeira sincronização, se houver folha)
+  function forcePin() {
+    check();
+    const s = appData.settings;
+    const need = unlocked() && String(s.pin || DEFAULT_PIN) === DEFAULT_PIN && (!s.scriptUrl || appData.lastSync);
+    let box = el('v16-pin');
+    if (!need) { box?.remove(); return; }
+    if (box) return;
+    box = document.createElement('div'); box.id = 'v16-pin';
+    box.innerHTML = '<div><h2>Mude o PIN</h2><p>O PIN 1234 é o predefinido. Escolha outro de 4 dígitos.</p><input type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN" aria-label="Novo PIN"><input type="password" inputmode="numeric" maxlength="4" placeholder="Repetir PIN" aria-label="Repetir PIN"><button type="button" class="btn btn-primary">Guardar PIN</button></div>';
+    box.querySelector('button').onclick = () => {
+      const [a, b] = [...box.querySelectorAll('input')].map((i) => i.value);
+      if (!/^\d{4}$/.test(a) || a !== b || a === DEFAULT_PIN) return showToast('Introduza duas vezes um PIN de 4 dígitos diferente de 1234', 'warning');
+      appData.settings.pin = a; saveToLocalStorage(); enqueueSync('saveSettings', appData.settings); scheduleImmediateSync(); populateSettingsForm(); box.remove();
+    };
+    document.body.append(box);
+  }
+  setInterval(forcePin, 2000);
+
+  // Ecrãs vazios com ação
+  function action(box, label, fn) {
+    if (!box || box.querySelector('.v16-empty')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary v16-empty';
+    b.innerHTML = '<i class="fa-solid fa-plus"></i> ' + label; b.onclick = fn; box.append(b);
+  }
+  const newReg = () => { cancelEditRegisto(); setMobileRegistoFormExpanded(true); el('registo-form-card').scrollIntoView({ behavior: 'smooth' }); el('reg-cliente').focus(); };
+  const showAll = () => { el('filter-search').value = ''; el('filter-cliente').value = 'todos'; el('filter-status').value = 'todos'; el('filter-period').value = 'todos'; onPeriodFilterModeChange(); };
+  function watch(id, fn) {
+    const node = el(id); if (!node) return;
+    const run = () => { if (/^\s*(Sem|Nenhum|Não há)\b/.test(node.textContent) && !node.querySelector('.v16-empty')) fn(node); };
+    new MutationObserver(run).observe(node, { childList: true }); run();
+  }
+  const reg = (node) => {
+    const box = node.querySelector('td') || node.firstElementChild || node;
+    if (appData.registos.length) action(box, 'Limpar filtros', showAll); else action(box, 'Criar o primeiro registo', newReg);
+  };
+  watch('registos-mobile-list', reg);
+  const tableBody = document.querySelector('#sec-registos tbody'); if (tableBody) { tableBody.id = tableBody.id || 'v16-regs'; watch(tableBody.id, reg); }
+  watch('despesas-tbody', (n) => action(n.querySelector('td'), 'Adicionar despesa', () => { const f = el('sec-financas').querySelector('form'); f.scrollIntoView({ behavior: 'smooth' }); f.querySelector('input,select')?.focus(); }));
+  watch('agenda-day-events-list', (n) => action(n.firstElementChild || n, 'Novo evento', () => { const f = el('sec-agenda').querySelector('form'); if (f) { f.scrollIntoView({ behavior: 'smooth' }); f.querySelector('input,select')?.focus(); } }));
+
+  // Um único estilo de ícones nos botões acrescentados
+  const icon = (sel, name, text) => { const b = document.querySelector(sel); if (b) b.innerHTML = `<i class="fa-solid ${name}"></i>${text ? ' ' + text : ''}`; };
+  icon('#v14-top', 'fa-arrow-up', 'Topo'); icon('#v14-bar [data-m="-1"]', 'fa-chevron-left'); icon('#v14-bar [data-m="1"]', 'fa-chevron-right');
+  const timer = el('v9-timer');
+  const timerIcons = () => timer?.querySelectorAll('[data-v9]').forEach((b) => {
+    if (/^[▶■]/.test(b.textContent)) { const play = b.textContent.startsWith('▶'); b.textContent = b.textContent.slice(2); b.insertAdjacentHTML('afterbegin', `<i class="fa-solid ${play ? 'fa-play' : 'fa-stop'}" style="pointer-events:none"></i> `); }
+  });
+  if (timer) { new MutationObserver(timerIcons).observe(timer, { childList: true, subtree: true }); timerIcons(); }
 })();
 </script>
 </body>

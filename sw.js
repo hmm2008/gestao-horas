@@ -1,36 +1,13 @@
-
-const CACHE_NAME = 'gestao-horas-v2';
-const urlsToCache = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.png'
-];
-
-self.addEventListener('install', event => {
-  self.skipWaiting(); // Força a atualização imediata
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-  );
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName); // Apaga a versão 1 antiga
-          }
-        })
-      );
-    })
-  );
-});
-
-self.addEventListener('fetch', event => {
-  // NOVA ESTRATÉGIA: Tenta a internet primeiro, se falhar usa a cache!
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
+const CACHE = 'gestao-horas-v16';
+const CDN = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  // Os pedidos ao Google Apps Script nunca são guardados
+  if (e.request.method !== 'GET' || (url.origin !== location.origin && !CDN.includes(url.hostname))) return;
+  e.respondWith(fetch(e.request).then((res) => {
+    if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    return res;
+  }).catch(() => caches.match(e.request, { ignoreSearch: url.origin === location.origin })));
 });
