@@ -4613,5 +4613,85 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
   sync();
 })();
 </script>
+<style id="v13-css">
+#v13-card .v13-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+#v13-card .btn{min-height:44px;justify-content:center}
+#v13-card .btn.v13-on{outline:2px solid var(--primary)}
+#v13-adv{margin:14px 0}
+#v13-adv>summary{cursor:pointer;font-weight:700;padding:12px 4px;color:var(--text-main)}
+#registos-pagination,.v13-anchor{scroll-margin-top:80px}
+@media (max-width:900px){#v13-actions{position:sticky;bottom:calc(68px + var(--safe-bottom));background:var(--bg-card);padding:8px 0;margin:0;z-index:5}}
+</style>
+<script id="v13-js">
+(function () {
+  // Scroll para o início da lista ao mudar de página
+  const go = goToRegistosPage;
+  goToRegistosPage = function (p) {
+    const out = go.apply(this, arguments);
+    const list = document.getElementById('registos-pagination').closest('.card');
+    list.classList.add('v13-anchor');
+    requestAnimationFrame(() => list.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    return out;
+  };
+
+  const el = (id) => document.getElementById(id);
+  const sec = el('sec-exportar');
+  const builder = el('pdf-filter-cliente').closest('.card');
+  const json = sec.querySelector('[onclick="exportJSON()"]').closest('.export-hero-grid > *');
+  const hero = sec.querySelector('.export-hero-grid');
+  const card = document.createElement('div'); card.className = 'card'; card.id = 'v13-card';
+  card.innerHTML = '<h2 class="card-title">Exportar relatório</h2><div class="v13-grid" id="v13-models"></div><div class="v13-grid" id="v13-filters"></div><div class="v13-grid" id="v13-actions"><button type="button" class="btn btn-primary" data-x="pdf">PDF</button><button type="button" class="btn btn-success" data-x="csv">CSV</button><button type="button" class="btn" data-x="print">Imprimir</button></div>';
+  hero.before(card);
+  ['pdf-filter-cliente', 'pdf-filter-mes', 'pdf-filter-estado'].forEach((id) => el('v13-filters').append(el(id).parentElement));
+  const adv = document.createElement('details'); adv.id = 'v13-adv';
+  adv.innerHTML = '<summary>Personalizar (título, cabeçalho e colunas)</summary>';
+  adv.append(builder); card.after(adv); adv.after(json); hero.remove();
+
+  const KEY = 'gh_export_last';
+  const fields = () => [...card.querySelectorAll('select'), ...builder.querySelectorAll('select, input[id^="pdf-"]')];
+  const remember = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(fields().map((f) => [f.id, f.type === 'checkbox' ? f.checked : f.value])))); } catch (e) {} };
+  function restore() {
+    let v; try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!v) return;
+    fields().forEach((f) => {
+      if (!(f.id in v)) return;
+      if (f.type === 'checkbox') f.checked = v[f.id];
+      else if (f.tagName !== 'SELECT' || [...f.options].some((o) => o.value === v[f.id])) f.value = v[f.id];
+    });
+    updatePdfFilterPreview();
+  }
+  sec.addEventListener('change', remember); sec.addEventListener('input', remember);
+
+  const month = (offset) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const models = [
+    { label: 'Recibo para cliente', title: 'Recibo de serviços', mes: 0, estado: 'todos', notas: false, orient: 0 },
+    { label: 'Resumo mensal', title: 'Resumo mensal', mes: 0, estado: 'todos', notas: false, orient: 0 },
+    { label: 'Valores por receber', title: 'Valores por receber', mes: null, estado: 'pendente', notas: false, orient: 0 },
+    { label: 'Para o contabilista', title: 'Relatório para contabilidade', mes: -1, estado: 'todos', notas: true, orient: 1 }
+  ];
+  models.forEach((m) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = m.label;
+    b.onclick = () => {
+      const want = m.mes === null ? 'todos' : month(m.mes), mes = el('pdf-filter-mes');
+      if (![...mes.options].some((o) => o.value === want)) return showToast('Não há registos nesse mês. Escolha outro.', 'warning');
+      mes.value = want; el('pdf-filter-estado').value = m.estado;
+      el('pdf-custom-title').value = m.title;
+      el('pdf-orientacao').selectedIndex = m.orient;
+      ['kpis', 'entrada', 'saida', 'horas', 'valores', 'estado'].forEach((k) => { el('pdf-inc-' + k).checked = true; });
+      el('pdf-inc-notas').checked = m.notas;
+      card.querySelectorAll('#v13-models .btn').forEach((x) => x.classList.toggle('v13-on', x === b));
+      updatePdfFilterPreview(); remember();
+      if (m.label === 'Recibo para cliente' && el('pdf-filter-cliente').value === 'todos') { showToast('Escolha o cliente do recibo', 'warning'); el('pdf-filter-cliente').focus(); }
+    };
+    el('v13-models').append(b);
+  });
+  el('v13-actions').onclick = (e) => {
+    const x = e.target.dataset.x; if (!x) return;
+    if (x === 'print') printExportPreview(); else openExportDialog(x);
+  };
+  const s1 = switchTab; let restored = false;
+  switchTab = function (tab) { const out = s1.apply(this, arguments); if (tab === 'exportar' && !restored) { restored = true; restore(); } return out; };
+})();
+</script>
 </body>
 </html>
