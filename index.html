@@ -3667,7 +3667,13 @@
                     showCustomConfirm('Restaurar backup JSON', `Substituir dados locais por ${regs.length} registo(s), ${desps.length} despesa(s) e ${ags.length} evento(s)?`, () => {
                         appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
                         appData.despesas = desps; appData.agenda = ags;
-                        if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings });
+                        if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings, scriptUrl: appData.settings.scriptUrl || parsed.settings.scriptUrl });
+                        // Enviar os dados restaurados para a folha, para a sincronização não os remover
+                        appData.deletedIds = { registos: {}, despesas: {}, agenda: {} };
+                        const stamp = Date.now();
+                        const toQueue = (action, list) => list.filter((x) => x && x.id).map((x, i) => ({ id: `q_${stamp}_${action}_${i}`, action, payload: x }));
+                        appData.syncQueue = [...toQueue('updateRegisto', appData.registos), ...toQueue('updateDespesa', appData.despesas), ...toQueue('updateAgenda', appData.agenda), { id: `q_${stamp}_settings`, action: 'saveSettings', payload: appData.settings }];
+                        scheduleImmediateSync();
                         saveToLocalStorage(); applyTheme(); refreshClientesUI(); renderCalendarCarousel(); renderRegistos(); populateExportFilters(); showToast('Backup JSON restaurado', 'success');
                     }, 'Restaurar', true);
                 } catch (_) { showToast('Ficheiro JSON inválido', 'error'); } finally { e.target.value = ''; }
@@ -3960,6 +3966,7 @@
             finally {
                 isSyncing = false;
                 updateSyncUI();
+                if (postOk && appData.syncQueue.length) scheduleImmediateSync();
                 if (typeof v8UpdateLastSyncUI === 'function') v8UpdateLastSyncUI();
             }
         }
@@ -4191,75 +4198,31 @@ function toggleThemeMode() {
         v8Toast('A testar ligação...', 'info');
         try {
             const res = await fetch(url, { method: 'GET', mode: 'cors' });
-            if (res.ok) v8Toast('Ligação ao Google Apps Script OK!', 'success');
-            else v8Toast('Servidor respondeu com estado ' + res.status, 'warning');
+            const json = await res.json().catch(() => null);
+            if (res.ok && json && json.ok) v8Toast('Ligação ao Google Apps Script OK!', 'success');
+            else v8Toast((json && json.error) || ('Servidor respondeu com estado ' + res.status), 'warning');
         } catch (err) {
             v8Toast('Não foi possível validar (CORS/rede). Verifica se a Web App está pública.', 'error');
         }
     };
 
-    // 3. Bulk actions
-    function v8GetSelectedIds() {
-        if (window.selectedRegistoIds instanceof Set) return Array.from(window.selectedRegistoIds);
-        return Array.from(document.querySelectorAll('.reg-select-checkbox:checked, input[data-reg-id]:checked')).map(i => i.value || i.dataset.regId);
-    }
-
-    window.v8BulkMarkUnpaid = function() {
-        const ids = v8GetSelectedIds();
-        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
-        if (!confirm('Marcar ' + ids.length + ' registo(s) como "Por receber"?')) return;
-        let changed = 0;
-        window.appData.registos.forEach(r => {
-            if (ids.includes(String(r.id))) { r.pago = false; r.status = 'Por receber'; changed++; }
-        });
-        if (typeof saveData === 'function') saveData();
-        if (typeof renderRegistos === 'function') renderRegistos();
-        v8Toast(changed + ' registo(s) marcados como Por receber.', 'success');
-    };
-
-    window.v8BulkChangeClient = function() {
-        const ids = v8GetSelectedIds();
-        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
-        const newClient = prompt('Novo nome de cliente para os ' + ids.length + ' registo(s) selecionados:');
-        if (!newClient || !newClient.trim()) return;
-        let changed = 0;
-        window.appData.registos.forEach(r => {
-            if (ids.includes(String(r.id))) { r.cliente = newClient.trim(); changed++; }
-        });
-        if (typeof saveData === 'function') saveData();
-        if (typeof renderRegistos === 'function') renderRegistos();
-        v8Toast('Cliente atualizado em ' + changed + ' registo(s).', 'success');
-    };
-
-    window.v8BulkDelete = function() {
-        const ids = v8GetSelectedIds();
-        if (!ids.length || !window.appData || !Array.isArray(window.appData.registos)) return v8Toast('Seleciona pelo menos um registo.', 'warning');
-        if (!confirm('Eliminar permanentemente ' + ids.length + ' registo(s)?')) return;
-        const before = window.appData.registos.length;
-        window.appData.registos = window.appData.registos.filter(r => !ids.includes(String(r.id)));
-        const removed = before - window.appData.registos.length;
-        if (window.selectedRegistoIds && window.selectedRegistoIds.clear) window.selectedRegistoIds.clear();
-        if (typeof saveData === 'function') saveData();
-        if (typeof renderRegistos === 'function') renderRegistos();
-        v8Toast(removed + ' registo(s) eliminados.', 'success');
-    };
-
     // 4. Client Summary Modal
     window.v8OpenClientSummary = function() {
-        const regs = (window.appData && Array.isArray(window.appData.registos)) ? window.appData.registos : [];
+        const regs = appData.registos;
         const map = {};
         regs.forEach(r => {
             const c = r.cliente || 'Sem cliente';
             if (!map[c]) map[c] = { horas: 0, total: 0, recebido: 0, pendente: 0, count: 0 };
-            const h = Number(r.horas || r.duracao || 0);
-            const t = Number(r.total || r.valorTotal || 0);
+            const b = computeShiftBreakdown(r);
+            const h = b.hours;
+            const t = b.totalAmount;
             map[c].horas += h;
             map[c].total += t;
             map[c].count += 1;
-            if (r.pago || r.recebido) map[c].recebido += t; else map[c].pendente += t;
+            if (parseBoolFlag(r.pago)) map[c].recebido += t; else map[c].pendente += t;
         });
         const rows = Object.entries(map).sort((a,b) => b[1].total - a[1].total).map(([c, d]) =>
-            '<tr><td style="padding:6px 8px;border-bottom:1px solid var(--border,#e2e8f0);"><strong>' + c + '</strong></td>' +
+            '<tr><td style="padding:6px 8px;border-bottom:1px solid var(--border,#e2e8f0);"><strong>' + escapeHTML(c) + '</strong></td>' +
             '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + d.count + '</td>' +
             '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + d.horas.toFixed(1) + 'h</td>' +
             '<td style="padding:6px 8px;text-align:right;border-bottom:1px solid var(--border,#e2e8f0);">' + v8FmtEur(d.total) + '</td>' +
@@ -4277,20 +4240,21 @@ function toggleThemeMode() {
 
     // 5. Repeat last shift today
     window.v8RepeatLastShiftToday = function() {
-        const regs = (window.appData && Array.isArray(window.appData.registos)) ? window.appData.registos : [];
-        if (!regs.length) return v8Toast('Ainda não existem registos para repetir.', 'warning');
-        const last = regs[regs.length - 1];
-        const today = new Date().toISOString().slice(0, 10);
-        const clone = Object.assign({}, last, { id: 'reg_' + Date.now(), data: today, pago: false, recebido: false, status: 'Por receber' });
-        window.appData.registos.push(clone);
-        if (typeof saveData === 'function') saveData();
-        if (typeof renderRegistos === 'function') renderRegistos();
+        const last = [...appData.registos].sort((a, b) => (b.data + b.inicio).localeCompare(a.data + a.inicio))[0];
+        if (!last) return v8Toast('Ainda não existem registos para repetir.', 'warning');
+        const now = new Date().toISOString();
+        const today = getTodayISO();
+        const clone = { ...last, id: 'reg_' + Date.now(), data: today, pago: false, createdAt: now, updatedAt: now };
+        appData.registos.unshift(clone);
+        enqueueSync('addRegisto', clone);
+        refreshClientesUI(); renderCalendarCarousel(); renderRegistos();
+        scheduleImmediateSync();
         v8Toast('Último turno duplicado para hoje (' + today + ').', 'success');
     };
 
     // 6. Export Expenses CSV
     window.v8ExportExpensesCSV = function() {
-        const desps = (window.appData && Array.isArray(window.appData.despesas)) ? window.appData.despesas : [];
+        const desps = appData.despesas;
         if (!desps.length) return v8Toast('Não há despesas para exportar.', 'warning');
         const header = ['Data', 'Categoria', 'Descrição', 'Valor (€)'];
         const lines = [header.join(';')];
@@ -4333,8 +4297,7 @@ function toggleThemeMode() {
             document.getElementById('v8-dismiss-backup').onclick = () => b.remove();
             document.getElementById('v8-do-backup').onclick = () => {
                 localStorage.setItem(V8_KEYS.lastBackup, String(Date.now()));
-                if (typeof exportBackupJSON === 'function') exportBackupJSON();
-                else if (typeof exportJSONBackup === 'function') exportJSONBackup();
+                exportJSON();
                 b.remove();
             };
         }
