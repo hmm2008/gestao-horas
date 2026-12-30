@@ -2101,6 +2101,7 @@
                 };
                 pruneDeletedTombstones();
                 appData.lastSync = parsed.lastSync || null;
+appData.settingsVersion = parsed.settingsVersion || '';
             } catch (_) {}
         }
 
@@ -3668,6 +3669,8 @@
                         appData.registos = regs.map((r) => ({ ...r, pago: parseBoolFlag(r.pago), bonusManualEnabled: parseBoolFlag(r.bonusManualEnabled) }));
                         appData.despesas = desps; appData.agenda = ags;
                         if (parsed.settings && typeof parsed.settings === 'object') appData.settings = normalizeSettings({ ...appData.settings, ...parsed.settings, scriptUrl: appData.settings.scriptUrl || parsed.settings.scriptUrl });
+                        const restoredAt = new Date().toISOString();
+                        [appData.registos, appData.despesas, appData.agenda].forEach((list) => list.forEach((x) => { x.updatedAt = restoredAt; }));
                         // Enviar os dados restaurados para a folha, para a sincronização não os remover
                         appData.deletedIds = { registos: {}, despesas: {}, agenda: {} };
                         const stamp = Date.now();
@@ -3927,7 +3930,12 @@
             return merged;
         }
 
-        async function syncData(showFeedback = false) {
+        function handleSyncNotes(json) {
+if (json.settingsConflict) showToast('As definições não foram enviadas: a folha tem uma versão diferente. Confirme-as e volte a aplicar a alteração.', 'warning');
+else if (json.settingsVersion) appData.settingsVersion = json.settingsVersion;
+if (json.stale) showToast(`${json.stale} alteração(ões) antiga(s) ignorada(s): a folha tem uma versão mais recente`, 'warning');
+}
+async function syncData(showFeedback = false) {
             const url = (appData.settings.scriptUrl || '').trim();
             if (!url || !navigator.onLine || isSyncing) return;
             isSyncing = true; updateSyncUI(); let postOk = true;
@@ -3935,16 +3943,16 @@
                 if (appData.syncQueue.length) {
                     const snap = [...appData.syncQueue], confirmedSet = new Set();
                     for (let i = 0; i < snap.length; i += SYNC_CHUNK_SIZE) {
-                        const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE), batchPayload = { action: 'batchSync', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.payload })) };
+                        const chunk = snap.slice(i, i + SYNC_CHUNK_SIZE), batchPayload = { action: 'batchSync', items: chunk.map((item) => ({ id: item.id, action: item.action, data: item.action === 'saveSettings' ? { ...item.payload, baseVersion: appData.settingsVersion || '' } : item.payload })) };
                         let chunkHandled = false;
                         try {
                             const postRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(batchPayload) }, 20000);
                             const postJson = await postRes.json().catch(() => null);
-                            if (postRes.ok && postJson && postJson.ok && Array.isArray(postJson.syncedIds)) { postJson.syncedIds.forEach((id) => confirmedSet.add(String(id))); chunkHandled = true; }
+                            if (postRes.ok && postJson && postJson.ok && Array.isArray(postJson.syncedIds)) { postJson.syncedIds.forEach((id) => confirmedSet.add(String(id))); chunkHandled = true; handleSyncNotes(postJson); }
                         } catch (_) {}
                         if (!chunkHandled) {
                             for (const item of chunk) {
-                                try { const singleRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: item.action, data: item.payload }) }, 15000); const singleJson = await singleRes.json().catch(() => null); if (singleRes.ok && singleJson && singleJson.ok) confirmedSet.add(String(item.id)); else postOk = false; } catch (_) { postOk = false; }
+                                try { const singleRes = await fetchWithTimeout(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: item.action, data: item.action === 'saveSettings' ? { ...item.payload, baseVersion: appData.settingsVersion || '' } : item.payload }) }, 15000); const singleJson = await singleRes.json().catch(() => null); if (singleRes.ok && singleJson && singleJson.ok) { confirmedSet.add(String(item.id)); handleSyncNotes(singleJson); } else postOk = false; } catch (_) { postOk = false; }
                             }
                         }
                     }
@@ -4000,6 +4008,8 @@
             const hasPendingSettings = appData.syncQueue.some((q) => q.action === 'saveSettings');
             if (json.settings && typeof json.settings === 'object' && !hasPendingSettings) {
                 appData.settings = normalizeSettings({ ...appData.settings, ...json.settings, scriptUrl: appData.settings.scriptUrl || json.settings.scriptUrl || fallbackUrl });
+const version = json.settings.settingsVersion || '';
+if (version !== (appData.settingsVersion || '')) { appData.settingsVersion = version; populateSettingsForm(); }
             }
         }
 
@@ -4432,6 +4442,7 @@ function toggleThemeMode() {
 .v9-btn.sec{background:var(--bg-card-alt);color:var(--text-main);border:1px solid var(--border-light)}
 .v9-card small{color:var(--text-muted)} .v9-card input{flex:1;min-width:140px}
 #v9-more-btn{display:none}
+body[data-privacy-mode="1"] .v9-money{filter:blur(6px);user-select:none}
 @media (max-width:900px){
  .mobile-bottom-nav{grid-template-columns:repeat(4,1fr)!important}
  .mobile-bottom-nav [data-tab="estatisticas"],.mobile-bottom-nav [data-tab="exportar"],.mobile-bottom-nav [data-tab="configuracoes"]{display:none!important}
@@ -4456,7 +4467,7 @@ function toggleThemeMode() {
   function drawTimer() {
     let t = read();
     // limpa o cronómetro depois de o turno ter sido guardado
-    if (t && t.fim && appData.registos.some((r) => r.data === day(new Date(t.ini)) && r.inicio === time(new Date(t.ini)) && r.fim === time(new Date(t.fim)))) { write(null); t = null; }
+    if (t && t.fim && appData.registos.some((r) => Date.parse(r.createdAt) >= t.fim && r.data === day(new Date(t.ini)) && (r.cliente === t.cliente || r.inicio === time(new Date(t.ini))))) { write(null); t = null; }
     if (timer.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
     if (!t) { timer.innerHTML = '<div class="v9-row"><input id="v9-cliente" list="clientes-datalist" placeholder="Cliente / Local" aria-label="Cliente"><button type="button" class="v9-btn" data-v9="start">▶ Iniciar turno</button></div>'; return; }
     const mins = Math.floor(((t.fim || Date.now()) - t.ini) / 60000);
@@ -4502,11 +4513,11 @@ function toggleThemeMode() {
     });
     const list = Object.entries(map).sort((a, b) => a[1].old.localeCompare(b[1].old));
     const sum = list.reduce((s, [, g]) => s + g.total, 0);
-    due.innerHTML = `<div class="v9-row"><strong>Valores em atraso</strong><strong>${formatCurrency(sum)}</strong></div>` + (list.length ? '' : '<small>Nada por receber.</small>');
+    due.innerHTML = `<div class="v9-row"><strong>Valores em atraso</strong><strong class="v9-money">${formatCurrency(sum)}</strong></div>` + (list.length ? '' : '<small>Nada por receber.</small>');
     list.forEach(([c, g]) => {
       const days = Math.round((Date.parse(today) - Date.parse(g.old)) / 86400000);
       const row = document.createElement('div'); row.className = 'v9-row';
-      row.innerHTML = `<div>${escapeHTML(c)}<br><small>${g.ids.length} turno(s) · o mais antigo há ${days} dia(s)</small></div><div><strong>${formatCurrency(g.total)}</strong> <button type="button" class="v9-btn sec">Marcar pago</button></div>`;
+      row.innerHTML = `<div>${escapeHTML(c)}<br><small>${g.ids.length} turno(s) · o mais antigo há ${days} dia(s)</small></div><div><strong class="v9-money">${formatCurrency(g.total)}</strong> <button type="button" class="v9-btn sec">Marcar pago</button></div>`;
       row.querySelector('button').onclick = () => {
         if (!confirm(`Marcar ${g.ids.length} turno(s) de ${c} como pagos?`)) return;
         const now = new Date().toISOString();
