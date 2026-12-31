@@ -4715,7 +4715,7 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v27', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v28', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -5094,6 +5094,35 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
   renderCalendarCarousel = function () { const o = render.apply(this, arguments); place(); return o; };
   // Quando o calendário passa a estar visível (depois do PIN ou de mudar de separador)
   if (window.ResizeObserver) new ResizeObserver(place).observe(car);
+})();
+</script>
+<style id="v28-css">
+#v28-bar{display:none}
+@media (min-width:901px){
+ #calendar-carousel{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+ #calendar-carousel::-webkit-scrollbar{display:none}
+ #v28-bar{display:block;width:100%;margin:10px 0 2px;padding:0;border:0;background:transparent;accent-color:var(--primary);cursor:pointer}
+}
+</style>
+<script id="v28-js">
+(function () {
+  const car = document.getElementById('calendar-carousel');
+  const bar = document.createElement('input');
+  bar.type = 'range'; bar.id = 'v28-bar'; bar.min = 0; bar.step = 1; bar.setAttribute('aria-label', 'Deslizar os dias');
+  car.after(bar);
+  const sync = () => { bar.max = Math.max(0, car.scrollWidth - car.clientWidth); bar.value = car.scrollLeft; };
+  bar.addEventListener('input', () => { car.scrollLeft = +bar.value; });
+  car.addEventListener('scroll', sync, { passive: true });
+  // A roda do rato também desliza os dias
+  car.addEventListener('wheel', (e) => {
+    if (window.innerWidth <= 900 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const before = car.scrollLeft; car.scrollLeft += e.deltaY;
+    if (car.scrollLeft !== before) e.preventDefault();
+  }, { passive: false });
+  const render = renderCalendarCarousel;
+  renderCalendarCarousel = function () { const o = render.apply(this, arguments); sync(); return o; };
+  if (window.ResizeObserver) new ResizeObserver(sync).observe(car);
+  sync();
 })();
 </script>
 </body>
