@@ -4715,7 +4715,7 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v23', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v24', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -4899,5 +4899,137 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
  #sec-registos td .icon-action-btn{width:30px;height:30px;min-width:30px}
 }
 </style>
+<style id="v24-css">
+#v24 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}
+#v24 label{font-size:.78rem;font-weight:700;display:grid;gap:4px}
+#v24 input[type=color]{width:100%;height:40px;padding:2px}
+#v24 .chk{display:flex;align-items:center;gap:6px}#v24 .chk input{width:auto}
+#v24 h3{margin:14px 0 4px;font-size:.95rem}#v24-warn{color:var(--danger);font-weight:700;font-size:.8rem}
+</style>
+<script id="v24-js">
+(function () {
+  const KEY = 'gh_aparencia', THEMES = 'gh_temas';
+  const el = (id) => document.getElementById(id);
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const base = () => ({ zones: {}, accent: {}, density: '', radius: '', clients: {}, hidden: [], statOrder: {}, navOrder: {}, navHidden: [] });
+  let cfg = { ...base(), ...load(KEY, {}) };
+  const ZONES = { all: ['Toda a aplicação', ['body', '#app-content *']], menu: ['Menu lateral', ['.sidebar *']], bottom: ['Barra inferior', ['.mobile-bottom-nav *']], titles: ['Títulos', ['#app-content h1', '#app-content h2', '#app-content h3', '.card-title *']], stats: ['Indicadores', ['.stat-card *']], list: ['Lista de registos', ['#sec-registos table *', '#registos-mobile-list *']], forms: ['Formulários e botões', ['#app-content input', '#app-content select', '#app-content textarea', '#app-content label', '#app-content .btn']], cal: ['Calendário', ['#calendar-carousel *']] };
+  const FONTS = ['', 'system-ui', 'Inter', 'Roboto', 'Open Sans', 'Nunito', 'Merriweather', 'monospace'];
+  const STATS = { dias: 'Dias', horas: 'Horas', noturno: 'Noturno', bruto: 'Valor bruto', pendente: 'Por receber', 'pendente-sem-noturno': 'Por receber s/ noturno', recebido: 'Recebido' };
+  const NAV = { registos: 'Registos', financas: 'Finanças', agenda: 'Agenda' };
+  const PRESETS = { 'Clássico': base(), 'Escuro elegante': { ...base(), accent: { light: '#6d5efc', dark: '#a79bff' }, radius: '18' }, 'Alto contraste': { ...base(), accent: { light: '#0040c0', dark: '#ffd60a' }, zones: { all: { b: true } } }, 'Letra grande': { ...base(), zones: { all: { size: '18' } }, density: 'espaco' } };
+  const mode = () => { const c = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g); return c && c[3] !== '0' && (+c[0] + +c[1] + +c[2]) / 3 < 110 ? 'dark' : 'light'; };
+  const safe = (v) => /^#[0-9a-f]{6}$/i.test(v) ? v : '';
+
+  const style = document.createElement('style'); style.id = 'v24-out';
+  function apply() {
+    const m = mode(); let css = '';
+    Object.entries(ZONES).forEach(([id, [, sels]]) => {
+      const z = cfg.zones[id]; if (!z) return;
+      const sel = sels.map((s) => `html body ${s === 'body' ? '' : s}:not(i):not(.fa-solid):not(.fa-regular)`.replace('body :', 'body:')).join(',');
+      let r = '';
+      if (z.font && FONTS.includes(z.font)) r += `font-family:${z.font.includes(' ') ? `'${z.font}'` : z.font},sans-serif!important;`;
+      if (+z.size) r += `font-size:${Math.min(22, Math.max(10, +z.size))}px!important;`;
+      if (z.b) r += 'font-weight:800!important;'; if (z.i) r += 'font-style:italic!important;';
+      if (z.u) r += 'text-decoration:underline!important;'; if (z.up) r += 'text-transform:uppercase!important;';
+      if (safe(z['color_' + m])) r += `color:${z['color_' + m]}!important;`;
+      if (r) css += `${sel}{${r}}`;
+      if (safe(z['bg_' + m])) css += { menu: '.sidebar', bottom: '.mobile-bottom-nav', stats: '.stat-card', list: '.m-reg-card,#sec-registos table', forms: '#app-content .btn', titles: '.card-title', cal: '.date-item', all: 'body' }[id].split(',').map((s) => s === 'body' ? 'html body' : 'html body ' + s).join(',') + `{background:${z['bg_' + m]}!important}`;
+      if (z.font && !['system-ui', 'monospace', ''].includes(z.font) && !el('v24-f-' + z.font.replace(' ', ''))) { const l = document.createElement('link'); l.id = 'v24-f-' + z.font.replace(' ', ''); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${z.font.replace(' ', '+')}:ital,wght@0,400;0,700;0,800;1,400&display=swap`; document.head.append(l); }
+    });
+    const a = safe(cfg.accent[m]); if (a) css += `html body{--primary:${a}!important}`;
+    if (cfg.density) { const p = cfg.density === 'compacta' ? [9, 8, 4] : [22, 18, 12]; css += `html body .card{padding:${p[0]}px!important;margin-bottom:${p[1]}px!important}html body td{padding-top:${p[2]}px!important;padding-bottom:${p[2]}px!important}`; }
+    if (cfg.radius !== '') css += `html body .card,html body .stat-card,html body .btn,html body .m-reg-card,html body input,html body select{border-radius:${+cfg.radius}px!important}`;
+    cfg.hidden.forEach((k) => { if (STATS[k]) css += `.stat-card.kpi-${k}{display:none!important}`; });
+    Object.entries(cfg.statOrder).forEach(([k, v]) => { if (STATS[k] && +v) css += `.stat-card.kpi-${k}{order:${+v}}`; });
+    cfg.navHidden.forEach((k) => { if (NAV[k]) css += `.mobile-bottom-nav [data-tab="${k}"]{display:none!important}`; });
+    Object.entries(cfg.navOrder).forEach(([k, v]) => { if (NAV[k] && +v) css += `.mobile-bottom-nav [data-tab="${k}"]{order:${+v}}`; });
+    css += '.mobile-bottom-nav #v9-more-btn{order:9}';
+    style.textContent = css; document.body.append(style);
+    paint();
+  }
+  function paint() {
+    const color = (c) => safe(cfg.clients[String(c || '').trim()]);
+    document.querySelectorAll('.m-reg-client, #sec-registos tbody td').forEach((n) => { const c = color(n.textContent); if (c) { n.style.color = c; n.dataset.v24 = 1; } else if (n.dataset.v24) { n.style.color = ''; delete n.dataset.v24; } });
+    document.querySelectorAll('#calendar-carousel .date-item').forEach((n, i) => {
+      const iso = `${calendarYearMonth.getFullYear()}-${String(calendarYearMonth.getMonth() + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+      const r = appData.registos.find((x) => x.data === iso && color(x.cliente));
+      n.style.boxShadow = r ? `inset 0 -5px 0 ${color(r.cliente)}` : '';
+    });
+  }
+  const rr = renderRegistos; renderRegistos = function () { const o = rr.apply(this, arguments); paint(); return o; };
+  const rc = renderCalendarCarousel; renderCalendarCarousel = function () { const o = rc.apply(this, arguments); paint(); return o; };
+  new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode'] });
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
+  // Editor
+  const card = document.createElement('div'); card.className = 'card'; card.id = 'v24';
+  const opts = (o) => Object.entries(o).map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  const chk = (id, t) => `<label class="chk"><input type="checkbox" id="${id}">${t}</label>`;
+  card.innerHTML = `<h2 class="card-title">Editor de aparência</h2><small>Guardado só neste dispositivo. As alterações veem-se logo; toque em Guardar para as manter.</small>
+  <div class="g"><label>Temas<select id="v24-theme"></select></label><label>Zona<select id="v24-zone">${opts(Object.fromEntries(Object.entries(ZONES).map(([k, v]) => [k, v[0]])))}</select></label></div>
+  <div class="g"><label>Tipo de letra<select id="v24-font">${opts(Object.fromEntries(FONTS.map((f) => [f, f || 'Original'])))}</select></label><label>Tamanho: <span id="v24-sv"></span><input type="range" id="v24-size" min="9" max="22"></label><label>Cor do texto<input type="color" id="v24-color"></label><label>Cor do fundo<input type="color" id="v24-bg"></label></div>
+  <div class="g">${chk('v24-b', '<b>Negrito</b>')}${chk('v24-i', '<i>Itálico</i>')}${chk('v24-u', '<u>Sublinhado</u>')}${chk('v24-up', 'MAIÚSCULAS')}</div><div id="v24-warn"></div>
+  <button type="button" class="btn btn-sm" data-a="zone">Repor esta zona</button> <button type="button" class="btn btn-sm" data-a="all">Aplicar a tudo</button>
+  <h3>Geral</h3><small>As cores aplicam-se ao modo (claro ou escuro) que está ativo.</small><div class="g"><label>Cor principal<input type="color" id="v24-accent"></label><label>Densidade<select id="v24-density">${opts({ '': 'Normal', compacta: 'Compacta', espaco: 'Espaçosa' })}</select></label><label>Cantos<select id="v24-radius">${opts({ '': 'Originais', 0: 'Retos', 8: 'Suaves', 18: 'Arredondados' })}</select></label></div>
+  <h3>Cor por cliente</h3><div class="g"><label>Cliente<select id="v24-client"></select></label><label>Cor<input type="color" id="v24-ccolor"></label><button type="button" class="btn btn-sm" data-a="noclient">Retirar cor</button></div>
+  <h3>Indicadores e barra inferior</h3><small>Desmarque para esconder; o número define a ordem.</small><div class="g">${[['s', STATS], ['n', NAV]].map(([p, o]) => Object.entries(o).map(([k, t]) => `<label class="chk"><input type="checkbox" data-show="${p}:${k}"><span style="flex:1">${t}</span><input type="number" min="1" max="8" data-order="${p}:${k}" style="width:56px" aria-label="Ordem de ${t}"></label>`).join('')).join('')}</div>
+  <div class="g"><button type="button" class="btn btn-primary" data-a="save">Guardar</button><button type="button" class="btn" data-a="cancel">Cancelar</button><button type="button" class="btn" data-a="reset">Repor o original</button><button type="button" class="btn" data-a="theme">Guardar como tema</button><button type="button" class="btn" data-a="export">Exportar tema</button><label class="btn">Importar tema<input type="file" id="v24-file" accept=".json" hidden></label></div>`;
+  const layoutCard = [...el('sec-configuracoes').querySelectorAll('.card')].find((c) => /Layout e Interface/i.test(c.querySelector('.card-title, .card-header, h2, h3')?.textContent || ''));
+  layoutCard ? layoutCard.after(card) : el('sec-configuracoes').append(card);
+  const z = () => cfg.zones[el('v24-zone').value] || {};
+  const setZ = (k, v) => { (cfg.zones[el('v24-zone').value] ||= {})[k] = v; };
+  const lum = (h) => { const n = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * n[0] + .7152 * n[1] + .0722 * n[2]; };
+  function fill() {
+    const c = z(), m = mode(), themes = load(THEMES, {});
+    el('v24-theme').innerHTML = '<option value="">Escolher…</option>' + [...Object.keys(PRESETS), ...Object.keys(themes)].map((n) => `<option>${escapeHTML(n)}</option>`).join('');
+    el('v24-font').value = c.font || ''; el('v24-size').value = c.size || 14; el('v24-sv').textContent = c.size ? c.size + ' px' : 'original';
+    ['b', 'i', 'u', 'up'].forEach((k) => { el('v24-' + k).checked = !!c[k]; });
+    el('v24-color').value = c['color_' + m] || (m === 'dark' ? '#ffffff' : '#1c1c1e'); el('v24-bg').value = c['bg_' + m] || (m === 'dark' ? '#1c1c1e' : '#ffffff');
+    el('v24-accent').value = cfg.accent[m] || '#007aff'; el('v24-density').value = cfg.density; el('v24-radius').value = cfg.radius;
+    const names = [...new Set([...appData.registos.map((r) => String(r.cliente || '').trim()), ...Object.keys(appData.settings.clienteRates || {})])].filter(Boolean).sort();
+    const cur = el('v24-client').value;
+    el('v24-client').innerHTML = names.map((n) => `<option>${escapeHTML(n)}</option>`).join(''); if (names.includes(cur)) el('v24-client').value = cur;
+    el('v24-ccolor').value = cfg.clients[el('v24-client').value] || '#007aff';
+    card.querySelectorAll('[data-show]').forEach((i) => { const [p, k] = i.dataset.show.split(':'); i.checked = !(p === 's' ? cfg.hidden : cfg.navHidden).includes(k); });
+    card.querySelectorAll('[data-order]').forEach((i) => { const [p, k] = i.dataset.order.split(':'); i.value = (p === 's' ? cfg.statOrder : cfg.navOrder)[k] || ''; });
+    const t = c['color_' + m], b = c['bg_' + m];
+    el('v24-warn').textContent = t && b && (Math.max(lum(t), lum(b)) + .05) / (Math.min(lum(t), lum(b)) + .05) < 4.5 ? 'Atenção: pouco contraste entre o texto e o fundo.' : '';
+  }
+  card.addEventListener('input', (e) => {
+    const t = e.target, id = t.id.slice(4), m = mode();
+    if (id === 'theme') { const p = PRESETS[t.value] || load(THEMES, {})[t.value]; if (p) cfg = { ...base(), ...clone(p), clients: cfg.clients }; }
+    else if (['font', 'size'].includes(id)) setZ(id, t.value);
+    else if (['b', 'i', 'u', 'up'].includes(id)) setZ(id, t.checked);
+    else if (id === 'color' || id === 'bg') setZ(id + '_' + m, t.value);
+    else if (id === 'accent') cfg.accent[m] = t.value;
+    else if (id === 'density' || id === 'radius') cfg[id] = t.value;
+    else if (id === 'ccolor' && el('v24-client').value) cfg.clients[el('v24-client').value] = t.value;
+    else if (t.dataset.show) { const [p, k] = t.dataset.show.split(':'), key = p === 's' ? 'hidden' : 'navHidden'; cfg[key] = cfg[key].filter((x) => x !== k); if (!t.checked) cfg[key].push(k); }
+    else if (t.dataset.order) { const [p, k] = t.dataset.order.split(':'); (p === 's' ? cfg.statOrder : cfg.navOrder)[k] = t.value; return apply(); }
+    else if (id !== 'zone' && id !== 'client') return;
+    apply(); fill();
+  });
+  card.addEventListener('click', (e) => {
+    const a = e.target.dataset.a; if (!a) return;
+    if (a === 'zone') delete cfg.zones[el('v24-zone').value];
+    if (a === 'all') cfg.zones = { all: clone(z()) };
+    if (a === 'noclient') delete cfg.clients[el('v24-client').value];
+    if (a === 'reset') { if (!confirm('Repor a aparência original?')) return; cfg = base(); }
+    if (a === 'cancel') cfg = { ...base(), ...load(KEY, {}) };
+    if (a === 'save' || a === 'reset') { localStorage.setItem(KEY, JSON.stringify(cfg)); showToast('Aparência guardada', 'success'); }
+    if (a === 'theme') { const n = (prompt('Nome do tema') || '').trim(); if (n) { const t = load(THEMES, {}); t[n] = cfg; localStorage.setItem(THEMES, JSON.stringify(t)); } }
+    if (a === 'export') { const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(cfg)], { type: 'application/json' })); l.download = 'tema-gestao-horas.json'; l.click(); }
+    apply(); fill();
+  });
+  el('v24-file').onchange = async (e) => {
+    try { const p = JSON.parse(await e.target.files[0].text()); if (!p.zones) throw 0; cfg = { ...base(), ...p }; apply(); fill(); } catch (x) { showToast('Ficheiro de tema inválido', 'warning'); }
+    e.target.value = '';
+  };
+  const sw = switchTab; switchTab = function (tab) { const o = sw.apply(this, arguments); if (tab === 'configuracoes') fill(); apply(); return o; };
+  apply(); fill();
+})();
+</script>
 </body>
 </html>
