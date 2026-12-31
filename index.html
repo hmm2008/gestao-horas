@@ -1362,7 +1362,6 @@
                             <label class="field-label" for="cfg-mobile-swipe-right-action">Ação Swipe Direita</label>
                             <select id="cfg-mobile-swipe-right-action">
                                 <option value="toggle_pago">Marcar recebido / pendente</option>
-                                <option value="duplicar">Duplicar turno</option>
                             </select>
                         </div>
                         <div>
@@ -1725,27 +1724,7 @@
         }
         function closeFabMenu() { document.getElementById('fab-quick-menu')?.classList.remove('open'); }
 
-        function duplicateRegisto(id) {
-            const orig = appData.registos.find((r) => String(r.id) === String(id));
-            if (!orig) return;
-            const nowISO = new Date().toISOString();
-            const copy = {
-                ...orig,
-                id: 'reg_' + Date.now(),
-                pago: false,
-                createdAt: nowISO,
-                updatedAt: nowISO
-            };
-            appData.registos.unshift(copy);
-            enqueueSync('addRegisto', copy);
-            saveToLocalStorage();
-            renderCalendarCarousel();
-            renderRegistos();
-            scheduleImmediateSync();
-            showToast('Turno duplicado (por receber)', 'success');
-        }
-
-        function renderQuickViewsBar() {
+                function renderQuickViewsBar() {
             const bar = document.getElementById('quick-views-bar');
             if (!bar) return;
             const builtIn = [
@@ -2032,7 +2011,7 @@
                 showKpiBruto: l.showKpiBruto === undefined ? true : parseBoolFlag(l.showKpiBruto),
                 showKpiPendente: l.showKpiPendente === undefined ? true : parseBoolFlag(l.showKpiPendente),
                 showKpiRecebido: l.showKpiRecebido === undefined ? true : parseBoolFlag(l.showKpiRecebido),
-                swipeRightAction: l.swipeRightAction === 'duplicar' ? 'duplicar' : 'toggle_pago',
+                swipeRightAction: 'toggle_pago',
                 fabMode: l.fabMode === 'menu' ? 'menu' : 'novo',
                 cardTapAction: ['nenhum', 'editar', 'selecionar'].includes(l.cardTapAction) ? l.cardTapAction : 'nenhum',
                 showProgress: l.showProgress === undefined ? true : parseBoolFlag(l.showProgress),
@@ -2912,7 +2891,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
                         const noteBadge = noteText ? `<span class="note-tooltip-badge" title="${escapeHTML(noteText)}"><i class="fa-regular fa-comment-dots"></i></span>` : '';
                         const nightBadgeHtml = bd.nightExtra > 0 ? `<span class="night-value-pill"><i class="fa-solid fa-moon"></i> +${escapeHTML(formatCurrency(bd.nightExtra))}</span>` : '';
                         const acrescText = bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '—';
-                        out.push(`<tr class="${isPaid ? 'status-paid-row' : 'status-pending-row'} ${isChecked ? 'is-selected' : ''}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(formatDateDisplay(dateKey))}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="col-acrescimos">${escapeHTML(acrescText)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td class="col-notas-col" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHTML(noteText)}">${escapeHTML(noteText || '—')}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="duplicateRegisto('${safeId}')" title="Duplicar"><i class="fa-regular fa-copy"></i></button><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`);
+                        out.push(`<tr class="${isPaid ? 'status-paid-row' : 'status-pending-row'} ${isChecked ? 'is-selected' : ''}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(formatDateDisplay(dateKey))}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="col-acrescimos">${escapeHTML(acrescText)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td class="col-notas-col" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHTML(noteText)}">${escapeHTML(noteText || '—')}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`);
                     });
                     out.push(`<tr class="group-subtotal-row"><td colspan="12">Subtotal ${escapeHTML(gKey)}: ${formatHoursLabel(gHours)} · ${formatCurrency(gTotal)}</td></tr>`);
                 });
@@ -2933,7 +2912,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
                     isChecked ? 'is-selected' : ''
                 ].filter(Boolean).join(' ');
                 const acrescText = bd.extraAmount > 0 ? `+${formatCurrency(bd.extraAmount)}` : '—';
-                const rowHtml = `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(formatDateDisplay(dateKey))}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="col-acrescimos">${escapeHTML(acrescText)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td class="col-notas-col" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHTML(noteText)}">${escapeHTML(noteText || '—')}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="duplicateRegisto('${safeId}')" title="Duplicar"><i class="fa-regular fa-copy"></i></button><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
+                const rowHtml = `<tr class="${trClasses}"><td><input type="checkbox" class="row-select-cb" ${isChecked ? 'checked' : ''} onchange="toggleSelectRegistoRow('${safeId}', this.checked)" /></td><td class="ledger-date-cell">${escapeHTML(formatDateDisplay(dateKey))}</td><td title="${escapeHTML(noteText || r.cliente || '-')}">${escapeHTML(r.cliente || '-')}${noteBadge}${bd.tags.length ? `<span class="m-chip bonus" style="margin-left:6px;">${escapeHTML(bd.tags.join(', '))}</span>` : ''}</td><td class="col-horario">${escapeHTML(r.inicio || '-')}</td><td class="col-horario">${escapeHTML(r.fim || '-')}</td><td>${formatHoursLabel(bd.hours)}</td><td class="col-valor-hora">${formatCurrency(bd.rate)}</td><td class="col-acrescimos">${escapeHTML(acrescText)}</td><td class="ledger-total-cell">${formatCurrency(bd.totalAmount)}${nightBadgeHtml}</td><td class="col-notas-col" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${escapeHTML(noteText)}">${escapeHTML(noteText || '—')}</td><td><button type="button" class="badge-pago ${isPaid ? 'pago' : 'pendente'}" onclick="togglePagoStatus('${safeId}')"><i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i>${isPaid ? 'Recebido' : 'Por receber'}</button></td><td><div class="action-btns"><button type="button" class="icon-action-btn" onclick="editRegistoInline('${safeId}')"><i class="fa-solid fa-pen"></i></button><button type="button" class="icon-action-btn delete-btn" onclick="deleteRegisto('${safeId}')"><i class="fa-solid fa-trash"></i></button></div></td></tr>`;
                 return rowHtml;
             }).join('');
             mobileList.innerHTML = pageItems.map((r) => {
@@ -2990,8 +2969,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
                     if (l.swipeRightEnabled && currentX > th.triggerRight) {
                         card.style.transform = ''; activeSwipedCard = null;
                         if (card.dataset.regId) {
-                            if (l.swipeRightAction === 'duplicar') duplicateRegisto(card.dataset.regId);
-                            else togglePagoStatus(card.dataset.regId);
+                            togglePagoStatus(card.dataset.regId);
                         }
                     } else if (l.swipeLeftEnabled && currentX < -th.triggerLeft) {
                         card.style.transform = `translateX(${th.openLeft}px)`; activeSwipedCard = card;
@@ -4255,20 +4233,6 @@ function toggleThemeMode() {
         );
     };
 
-    // 5. Repeat last shift today
-    window.v8RepeatLastShiftToday = function() {
-        const last = [...appData.registos].sort((a, b) => (b.data + b.inicio).localeCompare(a.data + a.inicio))[0];
-        if (!last) return v8Toast('Ainda não existem registos para repetir.', 'warning');
-        const now = new Date().toISOString();
-        const today = getTodayISO();
-        const clone = { ...last, id: 'reg_' + Date.now(), data: today, pago: false, createdAt: now, updatedAt: now };
-        appData.registos.unshift(clone);
-        enqueueSync('addRegisto', clone);
-        refreshClientesUI(); renderCalendarCarousel(); renderRegistos();
-        scheduleImmediateSync();
-        v8Toast('Último turno duplicado para hoje (' + today + ').', 'success');
-    };
-
     // 6. Export Expenses CSV
     window.v8ExportExpensesCSV = function() {
         const desps = appData.despesas;
@@ -4345,7 +4309,6 @@ function toggleThemeMode() {
         qb.className = 'v8-quickbar';
         qb.innerHTML =
             '<span style="font-weight:600;color:var(--text-muted);"><i class="fa-solid fa-bolt"></i> Rápidas:</span>' +
-            '<button type="button" class="btn btn-sm" onclick="v8RepeatLastShiftToday()"><i class="fa-solid fa-copy"></i> Repetir último hoje</button>' +
             '<button type="button" class="btn btn-sm" onclick="v8OpenClientSummary()"><i class="fa-solid fa-chart-pie"></i> Resumo por cliente</button>' +
             '<button type="button" class="btn btn-sm" onclick="v8ExportExpensesCSV()"><i class="fa-solid fa-file-csv"></i> Despesas CSV</button>';
         bar.parentNode.insertBefore(qb, bar);
@@ -4752,7 +4715,7 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v21', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v23', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -4924,6 +4887,17 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
  .m-reg-card .m-reg-sub .m-chip.bonus{order:3}
 }
 @media (max-width:359px){.m-reg-card .m-reg-sub .m-chip,.m-reg-card .m-reg-sub .badge-pago{font-size:.64rem;padding-left:3px;padding-right:3px}.m-reg-card .m-reg-sub .badge-pago i{display:none}}
+</style>
+<style id="v22-css">
+@media (min-width:901px) and (max-width:1439px){
+ .main-shell,.main-shell *{min-width:0}
+ #registos-workspace-grid{display:block!important}
+ :has(> .stat-card){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .stat-card .stat-value{white-space:nowrap;overflow:visible;text-overflow:clip;font-size:1.15rem!important}
+ #sec-registos table,.export-mini-table-wrap table{width:100%;min-width:0!important;font-size:.8rem}
+ #sec-registos th,#sec-registos td,.export-mini-table-wrap th,.export-mini-table-wrap td{padding:7px 4px!important;white-space:normal!important;overflow-wrap:break-word}
+ #sec-registos td .icon-action-btn{width:30px;height:30px;min-width:30px}
+}
 </style>
 </body>
 </html>
