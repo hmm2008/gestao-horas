@@ -4752,7 +4752,7 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v17', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v18', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -4821,6 +4821,65 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
     if (/^[▶■]/.test(b.textContent)) { const play = b.textContent.startsWith('▶'); b.textContent = b.textContent.slice(2); b.insertAdjacentHTML('afterbegin', `<i class="fa-solid ${play ? 'fa-play' : 'fa-stop'}" style="pointer-events:none"></i> `); }
   });
   if (timer) { new MutationObserver(timerIcons).observe(timer, { childList: true, subtree: true }); timerIcons(); }
+})();
+</script>
+<script id="v18-js">
+(function () {
+  const el = (id) => document.getElementById(id);
+  const card = document.createElement('div'); card.className = 'card'; card.id = 'v18-card';
+  card.innerHTML = '<h2 class="card-title">Fecho anual</h2><p style="color:var(--text-muted);font-size:.85rem;margin:6px 0 10px">Totais do ano por mês, por cliente e despesas por categoria, em PDF.</p><label class="field-label" for="v18-year">Ano</label><select id="v18-year"></select><button type="button" class="btn btn-primary" id="v18-go" style="margin-top:10px;width:100%">Descarregar fecho anual</button>';
+  const sec = el('sec-exportar'), adv = el('v13-adv');
+  adv ? adv.after(card) : sec.append(card);
+  const select = el('v18-year');
+  function years() {
+    const current = select.value;
+    const list = [...new Set([...appData.registos, ...appData.despesas].map((x) => String(x.data || '').slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))].sort().reverse();
+    select.innerHTML = list.map((y) => `<option value="${y}">${y}</option>`).join('') || '<option value="">Sem dados</option>';
+    if (list.includes(current)) select.value = current;
+  }
+  const sw = switchTab; switchTab = function (tab) { const out = sw.apply(this, arguments); if (tab === 'exportar') years(); return out; };
+
+  const money = (v) => formatCurrency(v).replace(/\u202f/g, ' ');
+  const sum = () => ({ n: 0, h: 0, base: 0, total: 0, paid: 0 });
+  const add = (g, r) => { const b = computeShiftBreakdown(r); g.n++; g.h += b.hours; g.base += b.baseAmount; g.total += b.totalAmount; if (parseBoolFlag(r.pago)) g.paid += b.totalAmount; };
+  const row = (label, g) => [label, g.n, formatHoursLabel(g.h), money(g.total), money(g.paid), money(g.total - g.paid)];
+
+  el('v18-go').onclick = () => {
+    const year = select.value;
+    if (!year) return showToast('Não há dados para exportar', 'warning');
+    const JsPdf = window.jspdf?.jsPDF;
+    if (!JsPdf) return showToast('A biblioteca de PDF não carregou. Verifique a ligação.', 'warning');
+    const regs = appData.registos.filter((r) => String(r.data).startsWith(year));
+    const desp = appData.despesas.filter((d) => String(d.data).startsWith(year));
+    const all = sum(), months = {}, clients = {}, cats = {};
+    regs.forEach((r) => {
+      add(all, r);
+      add(months[r.data.slice(0, 7)] || (months[r.data.slice(0, 7)] = sum()), r);
+      const c = String(r.cliente || '').trim() || 'Sem cliente';
+      add(clients[c] || (clients[c] = sum()), r);
+    });
+    desp.forEach((d) => { const c = d.categoria || 'Sem categoria'; cats[c] = (cats[c] || 0) + (Number(d.valor) || 0); });
+    const spent = Object.values(cats).reduce((a, b) => a + b, 0);
+
+    const doc = new JsPdf();
+    doc.setFontSize(16); doc.text(`Fecho anual ${year}`, 14, 18);
+    doc.setFontSize(9); doc.text(`${appData.settings.appName || 'Gestão de Horas'} · gerado em ${new Date().toLocaleDateString('pt-PT')}`, 14, 25);
+    let y = 30;
+    const table = (head, body, foot) => {
+      doc.autoTable({ startY: y, head: [head], body, foot: foot ? [foot] : undefined, showFoot: 'lastPage', styles: { fontSize: 9 }, headStyles: { fillColor: [20, 24, 48] }, footStyles: { fillColor: [230, 232, 240], textColor: 20 } });
+      y = doc.lastAutoTable.finalY + 8;
+    };
+    table(['Resumo', 'Valor'], [['Turnos', all.n], ['Horas', formatHoursLabel(all.h)], ['Valor base', money(all.base)], ['Acréscimos', money(all.total - all.base)], ['Total dos turnos', money(all.total)], ['Recebido', money(all.paid)], ['Por receber', money(all.total - all.paid)], ['Despesas', money(spent)], ['Total menos despesas (antes de impostos)', money(all.total - spent)]]);
+    const head = ['Turnos', 'Horas', 'Total', 'Recebido', 'Por receber'];
+    const names = (m) => new Date(m + '-15T12:00:00').toLocaleDateString('pt-PT', { month: 'long' });
+    if (regs.length) {
+      table(['Mês', ...head], Object.keys(months).sort().map((m) => row(names(m), months[m])), row('Total', all));
+      table(['Cliente', ...head], Object.entries(clients).sort((a, b) => b[1].total - a[1].total).map(([c, g]) => row(c, g)), row('Total', all));
+    }
+    if (desp.length) table(['Categoria de despesa', 'Valor'], Object.entries(cats).map(([c, v]) => [c, money(v)]), ['Total', money(spent)]);
+    doc.save(`fecho-anual-${year}.pdf`);
+  };
+  years();
 })();
 </script>
 </body>
