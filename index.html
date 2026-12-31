@@ -2573,7 +2573,7 @@ appData.settingsVersion = parsed.settingsVersion || '';
                 item.onclick = () => selectCalendarDate(iso, true);
                 carousel.appendChild(item);
             }
-            if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            if (activeEl) carousel.scrollLeft += activeEl.getBoundingClientRect().left - carousel.getBoundingClientRect().left - (carousel.clientWidth - activeEl.offsetWidth) / 2;
             updateSelectedDaySummary();
         }
 
@@ -4715,7 +4715,7 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v24', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v25', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -5029,6 +5029,35 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
   };
   const sw = switchTab; switchTab = function (tab) { const o = sw.apply(this, arguments); if (tab === 'configuracoes') fill(); apply(); return o; };
   apply(); fill();
+})();
+</script>
+<script id="v25-js">
+(function () {
+  // Editor de aparência colapsável
+  const card = document.getElementById('v24'), title = card.querySelector('.card-title');
+  const body = document.createElement('div'); body.id = 'v25-body';
+  while (title.nextSibling) body.append(title.nextSibling);
+  card.append(body);
+  const head = document.createElement('button'); head.type = 'button';
+  head.style.cssText = 'display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;padding:0;min-height:44px;cursor:pointer;color:inherit;font:inherit;text-align:left';
+  title.before(head); title.style.margin = '0';
+  const arrow = document.createElement('i'); head.append(title, arrow);
+  const set = (open) => { body.hidden = !open; head.setAttribute('aria-expanded', open); arrow.className = 'fa-solid ' + (open ? 'fa-chevron-up' : 'fa-chevron-down'); };
+  head.onclick = () => set(body.hidden);
+  set(false);
+
+  // Abrir sempre no início
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const init = initAppAfterAuth;
+  initAppAfterAuth = function () {
+    try { localStorage.removeItem(V8_KEYS.sort); localStorage.removeItem(V8_KEYS.group); } catch (e) {}
+    const sort = document.getElementById('filter-sort'), group = document.getElementById('filter-group');
+    sort.selectedIndex = 0; group.selectedIndex = 0; currentPage = 1;
+    switchTab('registos');
+    const out = init.apply(this, arguments);
+    window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
+    return out;
+  };
 })();
 </script>
 </body>
