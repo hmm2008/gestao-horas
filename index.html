@@ -4715,7 +4715,7 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v25', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v27', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -5058,6 +5058,42 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
     window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
     return out;
   };
+})();
+</script>
+<style id="v26-css">
+@media (max-width:900px){
+ .calendar-strip-top{flex-direction:column;align-items:stretch;gap:8px}
+ .calendar-strip-top>div:first-child{align-self:flex-start}
+ .calendar-strip-top>div:last-child{align-self:flex-end}
+ #calendar-carousel::before,#calendar-carousel::after{content:'';flex:0 0 calc(50% - 38px)}
+ .calendar-strip-top>div{gap:3px!important;flex:0 0 auto}
+ .calendar-strip-top .icon-action-btn{width:32px;min-width:32px;height:38px}
+ .calendar-strip-top .btn{min-height:38px;padding-left:10px;padding-right:10px}
+ .calendar-month-label{font-size:.88rem;white-space:nowrap}
+ #calendar-carousel{flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;min-width:0;max-width:100%}
+}
+</style>
+<script id="v26-js">
+(function () {
+  const car = document.getElementById('calendar-carousel'), label = document.getElementById('calendar-month-label');
+  let shown = '', pos = 0;
+  car.addEventListener('scroll', () => { if (car.clientWidth) pos = car.scrollLeft; }, { passive: true });
+  const center = () => {
+    const a = car.querySelector('.date-item.active');
+    if (!a || !car.clientWidth) return false;
+    car.scrollLeft += a.getBoundingClientRect().left - car.getBoundingClientRect().left - (car.clientWidth - a.offsetWidth) / 2;
+    pos = car.scrollLeft; return true;
+  };
+  // Só centra quando muda o mês ou o dia; nas restantes atualizações mantém a posição
+  function place() {
+    if (window.innerWidth <= 900) label.textContent = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'][calendarYearMonth.getMonth()] + ' ' + calendarYearMonth.getFullYear();
+    const key = `${calendarYearMonth.getFullYear()}-${calendarYearMonth.getMonth()}-${selectedCalendarDate}`;
+    if (key !== shown) { if (center()) shown = key; } else if (car.clientWidth) car.scrollLeft = pos;
+  }
+  const render = renderCalendarCarousel;
+  renderCalendarCarousel = function () { const o = render.apply(this, arguments); place(); return o; };
+  // Quando o calendário passa a estar visível (depois do PIN ou de mudar de separador)
+  if (window.ResizeObserver) new ResizeObserver(place).observe(car);
 })();
 </script>
 </body>
