@@ -4752,7 +4752,7 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
 </style>
 <script id="v16-js">
 (function () {
-  const VERSION = 'v19', LOCK_KEY = 'gh_lock_minutes';
+  const VERSION = 'v20', LOCK_KEY = 'gh_lock_minutes';
   const el = (id) => document.getElementById(id);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -4890,6 +4890,26 @@ body[data-privacy-mode="1"] #v11-total{filter:blur(6px)}
     el('export-preview-modal').classList.add('show');
   };
   years();
+})();
+</script>
+<script id="v20-js">
+(function () {
+  const KEY = 'gh_print_size';
+  const sel = document.createElement('select');
+  sel.id = 'v20-size'; sel.setAttribute('aria-label', 'Tamanho da letra na impressão');
+  sel.style.cssText = 'width:auto';
+  sel.innerHTML = '<option value="10">Letra normal</option><option value="12">Letra grande</option><option value="14">Letra muito grande</option>';
+  sel.value = localStorage.getItem(KEY) || '12';
+  sel.onchange = () => localStorage.setItem(KEY, sel.value);
+  document.querySelector('#export-preview-modal .export-modal-footer').prepend(sel);
+  const print = printExportPreview;
+  printExportPreview = function () {
+    const original = exportPreviewState.printHtml;
+    if (!original) return;
+    const s = Number(sel.value) || 12;
+    exportPreviewState.printHtml = `<style>body,table,th,td,p,div,span{font-size:${s}pt!important;line-height:1.35}h1,h2,h3,h4{font-size:${s + 4}pt!important}th,td{padding:5px 4px!important;overflow-wrap:break-word}thead{display:table-header-group}tr{break-inside:avoid}</style>` + original;
+    try { print.apply(this, arguments); } finally { exportPreviewState.printHtml = original; }
+  };
 })();
 </script>
 </body>
